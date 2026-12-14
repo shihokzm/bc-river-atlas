@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { getLatestObservation } from './observations/getLatestObservation';
 import { getObservationsInRange } from './observations/getObservationsInRange';
 import { getLastSuccessfulIngest } from './ingest/getLastSuccessfulIngest';
+import { getSpecies } from './species/getSpecies';
 
 vi.mock('./observations/getLatestObservation', () => ({
   getLatestObservation: vi.fn(),
@@ -13,6 +14,9 @@ vi.mock('./observations/getObservationsInRange', () => ({
 }));
 vi.mock('./ingest/getLastSuccessfulIngest', () => ({
   getLastSuccessfulIngest: vi.fn(),
+}));
+vi.mock('./species/getSpecies', () => ({
+  getSpecies: vi.fn(),
 }));
 
 describe('GET /health', () => {
@@ -160,5 +164,53 @@ describe('GET /stations/:stationNumber/range', () => {
     );
     expect(response.status).toBe(500);
     expect(response.body).toEqual({ error: 'Internal server error' });
+  });
+});
+
+describe('GET /stations/:stationNumber/species', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('returns 200 with the species for the station', async () => {
+    const speciesData = [
+      {
+        species: 'Chinook',
+        sourceTitle:
+          'NuSEDS - New Salmon Escapement Database System, Fisheries and Oceans Canada',
+        sourceUrl:
+          'https://open.canada.ca/data/en/dataset/c48669a3-045b-400d-b730-48aafe8c5ee6',
+        note: 'Recorded in NuSEDS for COWICHAN RIVER; latest year with fish counted: 2024.',
+      },
+    ];
+
+    vi.mocked(getSpecies).mockResolvedValue(speciesData);
+
+    const response = await request(app).get('/stations/08HA011/species');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      stationNumber: '08HA011',
+      species: speciesData,
+    });
+    expect(getSpecies).toHaveBeenCalledWith('08HA011');
+  });
+
+  it('returns 200 with an empty list when there are no species', async () => {
+    vi.mocked(getSpecies).mockResolvedValue([]);
+
+    const response = await request(app).get('/stations/08HA011/species');
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ stationNumber: '08HA011', species: [] });
+    expect(getSpecies).toHaveBeenCalledWith('08HA011');
+  });
+  it('returns 500 if there is an error fetching species', async () => {
+    vi.mocked(getSpecies).mockRejectedValue(new Error('Database error'));
+
+    const response = await request(app).get('/stations/08HA011/species');
+    expect(response.status).toBe(500);
+    expect(response.body).toEqual({
+      error: 'Internal server error',
+    });
+    expect(getSpecies).toHaveBeenCalledWith('08HA011');
   });
 });
