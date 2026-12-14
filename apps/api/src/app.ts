@@ -5,6 +5,7 @@ import { parseRange } from './observations/parseRange';
 import { getObservationsInRange } from './observations/getObservationsInRange';
 import { downsampleHourly } from './observations/downsampleHourly';
 import { getLastSuccessfulIngest } from './ingest/getLastSuccessfulIngest';
+import { getSpecies } from './species/getSpecies';
 
 const originUrl: string = process.env.CORS_ORIGIN || 'http://localhost:3000';
 const app: Express = express();
@@ -76,4 +77,18 @@ app.get('/stations/:stationNumber/range', async (req, res) => {
   }
 });
 
+app.get('/stations/:stationNumber/species', async (req, res) => {
+  const stationNumber = req.params.stationNumber;
+  try {
+    const species = await getSpecies(stationNumber);
+
+    res.status(200).json({ stationNumber: stationNumber, species: species });
+  } catch (error) {
+    console.error(
+      `Unexpected error fetching species for station ${stationNumber}:`,
+      error,
+    );
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 export default app;
