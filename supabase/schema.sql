@@ -1,3 +1,13 @@
+-- Salmon Flow 3D database schema (current state).
+--
+-- Change log (already applied to the Supabase database):
+-- 2026-12-11  species_records: added a unique constraint on (station_number, species).
+--             Not needed: the primary key already enforces it. Dropped on 2026-12-14
+-- 2026-12-14  species_records: add latest_counted_year integer
+--
+-- To change the database: run the change in the Supabase SQL editor,
+-- update the create table below, and add a line to this change log.
+
 create table public.stations (
   station_number text primary key,
   station_name   text not null,
@@ -28,11 +38,12 @@ create table public.ingest_runs (
 );
 
 create table public.species_records (
-  station_number text not null references public.stations,
-  species        text not null,
-  source_title   text not null,
-  source_url     text not null,
-  note           text,
+  station_number      text not null references public.stations,
+  species             text not null,
+  source_title        text not null,
+  source_url          text not null,
+  note                text,
+  latest_counted_year integer,
   primary key (station_number, species)
 );
 

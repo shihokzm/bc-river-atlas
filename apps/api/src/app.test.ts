@@ -181,6 +181,7 @@ describe('GET /stations/:stationNumber/species', () => {
         sourceUrl:
           'https://open.canada.ca/data/en/dataset/c48669a3-045b-400d-b730-48aafe8c5ee6',
         note: 'Recorded in NuSEDS for COWICHAN RIVER; latest year with fish counted: 2024.',
+        latestCountedYear: 2025,
       },
     ];
 
