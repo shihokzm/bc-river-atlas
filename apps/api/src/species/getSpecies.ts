@@ -5,6 +5,7 @@ export type SpeciesType = {
   sourceTitle: string;
   sourceUrl: string;
   note: string;
+  latestCountedYear: number | null;
 };
 
 export async function getSpecies(
@@ -31,6 +32,7 @@ export async function getSpecies(
         sourceTitle: el.source_title,
         sourceUrl: el.source_url,
         note: el.note,
+        latestCountedYear: el.latest_counted_year,
       };
       salmons.push(formatedData);
     });

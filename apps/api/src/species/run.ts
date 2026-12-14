@@ -52,15 +52,14 @@ async function main() {
       );
       continue;
     }
-
     const records = found.map(({ species, latestYear }) => ({
       station_number: stationNumber,
       species,
       source_title: SOURCE_TITLE,
       source_url: SOURCE_URL,
-      note: `Recorded in NuSEDS for ${waterbodies.join(', ')}; latest year with fish counted: ${latestYear}. File: ${basename(csvPath)}`,
+      latest_counted_year: latestYear,
+      note: `Recorded in NuSEDS for ${waterbodies.join(', ')}. File: ${basename(csvPath)}`,
     }));
-
     const { error } = await supabase
       .from('species_records')
       .upsert(records, { onConflict: 'station_number,species' });
