@@ -6,6 +6,7 @@ import type {
   ObservationRange,
   StationSpecies,
 } from '@/src/lib/types';
+import LatestCard from '@/src/lib/components/LatestCard';
 
 export default function Home() {
   const [latest, setLatest] = useState<LatestObservation | null>(null);
@@ -47,15 +48,7 @@ export default function Home() {
       {error && <div>{error}</div>}
       {loading && <div>Loading</div>}
 
-      {latest ? (
-        <div>
-          <p>{latest.level ?? '-'}</p>
-          <p>{latest.discharge ?? '-'}</p>
-          <p>{latest.observedAt ? latest.observedAt : 'No observation'}</p>
-        </div>
-      ) : (
-        <p>No observation</p>
-      )}
+      {!loading && <LatestCard latest={latest} />}
 
       {range ? (
         <div>
