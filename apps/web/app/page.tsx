@@ -8,6 +8,7 @@ import type {
 } from '@/src/lib/types';
 import LatestCard from '@/src/lib/components/LatestCard';
 import SpeciesCard from '@/src/lib/components/SpeciesCard';
+import RangeCard from '@/src/lib/components/RangeCard';
 
 export default function Home() {
   const [latest, setLatest] = useState<LatestObservation | null>(null);
@@ -51,13 +52,7 @@ export default function Home() {
 
       {!loading && <LatestCard latest={latest} />}
 
-      {range ? (
-        <div>
-          <p>{range.from ? range.from : '-'}</p>
-          <p>{range.to ? range.to : '-'}</p>
-          <p>{range.resolution ? range.resolution : '-'}</p>
-        </div>
-      ) : null}
+      {!loading && <RangeCard range={range} />}
 
       {!loading && species ? (
         species.species.length === 0 ? (
