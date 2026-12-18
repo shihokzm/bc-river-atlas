@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import type { ObservationRange } from '../types';
+import type { ObservationRange } from '../lib/types';
 import {
   ResponsiveContainer,
   LineChart,

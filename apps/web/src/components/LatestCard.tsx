@@ -1,4 +1,4 @@
-import type { LatestObservation } from '../types';
+import type { LatestObservation } from '../lib/types';
 
 export default function LatestCard({
   latest,

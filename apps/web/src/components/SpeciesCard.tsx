@@ -1,4 +1,4 @@
-import type { SpeciesRecord } from '../types';
+import type { SpeciesRecord } from '../lib/types';
 
 export default function SpeciesCard({
   salmon,

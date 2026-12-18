@@ -6,9 +6,10 @@ import type {
   ObservationRange,
   StationSpecies,
 } from '@/src/lib/types';
-import LatestCard from '@/src/lib/components/LatestCard';
-import SpeciesCard from '@/src/lib/components/SpeciesCard';
-import RangeCard from '@/src/lib/components/RangeCard';
+import LatestCard from '@/src/components/LatestCard';
+import SpeciesCard from '@/src/components/SpeciesCard';
+import RangeCard from '@/src/components/RangeCard';
+import { AtlasMap } from "@/src/components/map";
 
 export default function Home() {
   const [latest, setLatest] = useState<LatestObservation | null>(null);
@@ -17,7 +18,8 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [stationNumber, setStationNumber] = useState<string>('08HA011');
-
+const [focus, setFocus] = useState("overview");
+const [light, setLight] = useState<"day" | "dawn" | "night">("day");
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
@@ -47,6 +49,9 @@ export default function Home() {
 
   return (
     <>
+    <section style={{ height: "100dvh", position: "relative" }}>
+  <AtlasMap light={light} focus={focus} reducedMotion={false} onSelectRiver={setFocus} />
+</section>
       {error && <div>{error}</div>}
       {loading && <div>Loading</div>}
 
