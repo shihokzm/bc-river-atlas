@@ -7,6 +7,7 @@ import type {
   StationSpecies,
 } from '@/src/lib/types';
 import LatestCard from '@/src/lib/components/LatestCard';
+import SpeciesCard from '@/src/lib/components/SpeciesCard';
 
 export default function Home() {
   const [latest, setLatest] = useState<LatestObservation | null>(null);
@@ -62,11 +63,7 @@ export default function Home() {
         <div>
           {species.species.map((salmon) => (
             <div key={salmon.species}>
-              <p>{salmon.species ? salmon.species : null}</p>
-              <p>{salmon.latestCountedYear ?? '-'}</p>
-              <p>{salmon.sourceTitle ? salmon.sourceTitle : null}</p>
-              <p>{salmon.sourceUrl ? salmon.sourceUrl : null}</p>
-              <p>{salmon.note ? salmon.note : null}</p>
+              <SpeciesCard salmon={salmon} />
             </div>
           ))}
         </div>
