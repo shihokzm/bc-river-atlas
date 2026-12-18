@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import mapboxgl from "mapbox-gl";
-import "mapbox-gl/dist/mapbox-gl.css";
-import { addWaves, atlasStyle, PALETTES, pigment } from "./atlasStyle";
+import { useEffect, useRef, useState } from 'react';
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
+import { addWaves, atlasStyle, PALETTES, pigment } from './atlasStyle';
 import {
   ATLAS_FILES,
   LABEL_PLACEMENT,
@@ -12,12 +12,21 @@ import {
   overviewCamera,
   RIVERS,
   SEA_LABEL,
-} from "./atlasData";
-import type { AtlasMapProps } from "./types";
-import styles from "./AtlasMap.module.css";
+} from './atlasData';
+import type { AtlasMapProps } from './types';
+import styles from './AtlasMap.module.css';
 
-type Label = { name: string; at: [number, number]; kind: "town" | "major" | "sea" };
-type TownFile = { features: { properties: { name: string }; geometry: { coordinates: number[] } }[] };
+type Label = {
+  name: string;
+  at: [number, number];
+  kind: 'town' | 'major' | 'sea';
+};
+type TownFile = {
+  features: {
+    properties: { name: string };
+    geometry: { coordinates: number[] };
+  }[];
+};
 
 const ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · ' +
@@ -27,7 +36,12 @@ const ATTRIBUTION =
   '<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen</a>';
 
 /** Visual-only map. The parent owns light, focus and what happens after a river is chosen. */
-export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMapProps) {
+export function AtlasMap({
+  light,
+  focus,
+  reducedMotion,
+  onSelectRiver,
+}: AtlasMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const labelEls = useRef<(HTMLElement | null)[]>([]);
@@ -56,9 +70,9 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
         const towns: Label[] = fc.features.map((f) => ({
           name: f.properties.name,
           at: f.geometry.coordinates as [number, number],
-          kind: MAJOR_TOWNS.includes(f.properties.name) ? "major" : "town",
+          kind: MAJOR_TOWNS.includes(f.properties.name) ? 'major' : 'town',
         }));
-        setLabels([...towns, { ...SEA_LABEL, kind: "sea" }]);
+        setLabels([...towns, { ...SEA_LABEL, kind: 'sea' }]);
       })
       .catch(() => {
         /* Labels are optional; the map still works without them. */
@@ -74,17 +88,20 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
     if (!el) return;
     const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
     if (!token) {
-      setError("Map unavailable: NEXT_PUBLIC_MAPBOX_TOKEN is not set.");
+      setError('Map unavailable: NEXT_PUBLIC_MAPBOX_TOKEN is not set.');
       return;
     }
     if (!mapboxgl.supported()) {
-      setError("Map unavailable: WebGL is turned off in this browser.");
+      setError('Map unavailable: WebGL is turned off in this browser.');
       return;
     }
     let disposed = false;
     let map: mapboxgl.Map | null = null;
     const start = PALETTES[light];
-    Promise.all([pigment(ATLAS_FILES.relief, start, false), pigment(ATLAS_FILES.tide, start, true)])
+    Promise.all([
+      pigment(ATLAS_FILES.relief, start, false),
+      pigment(ATLAS_FILES.tide, start, true),
+    ])
       .then(([land, coast]) => {
         if (disposed) return;
         map = new mapboxgl.Map({
@@ -92,7 +109,7 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
           accessToken: token,
           style: atlasStyle(start, land, coast),
           ...overviewCamera(el.clientWidth, el.clientHeight),
-          projection: "mercator",
+          projection: 'mercator',
           dragRotate: false,
           pitchWithRotate: false,
           renderWorldCopies: false,
@@ -102,12 +119,18 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
           maxBounds: MAX_BOUNDS,
           attributionControl: false,
           fadeDuration: 0,
+          scrollZoom: false,
         });
         mapRef.current = map;
         map.touchZoomRotate.disableRotation();
         map.touchPitch.disable();
-        map.addControl(new mapboxgl.AttributionControl({ compact: el.clientWidth < 710, customAttribution: ATTRIBUTION }));
-        map.on("style.load", () => {
+        map.addControl(
+          new mapboxgl.AttributionControl({
+            compact: el.clientWidth < 710,
+            customAttribution: ATTRIBUTION,
+          }),
+        );
+        map.on('style.load', () => {
           try {
             addWaves(map!, PALETTES[currentLight.current]);
           } catch {
@@ -115,25 +138,34 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
           }
           setReady(true);
         });
-        map.on("click", "hit", (e) => {
-          const hit = e.features?.[0] as { properties?: { id?: unknown } } | undefined;
+        map.on('click', 'hit', (e) => {
+          const hit = e.features?.[0] as
+            { properties?: { id?: unknown } } | undefined;
           const id = hit?.properties?.id;
-          if (typeof id === "string") latest.current.onSelectRiver?.(id);
+          if (typeof id === 'string') latest.current.onSelectRiver?.(id);
         });
-        map.on("mouseenter", "hit", () => (map!.getCanvas().style.cursor = "pointer"));
-        map.on("mouseleave", "hit", () => (map!.getCanvas().style.cursor = ""));
-        map.on("resize", () => {
-          if (latest.current.focus === "overview") map!.jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
+        map.on(
+          'mouseenter',
+          'hit',
+          () => (map!.getCanvas().style.cursor = 'pointer'),
+        );
+        map.on('mouseleave', 'hit', () => (map!.getCanvas().style.cursor = ''));
+        map.on('resize', () => {
+          if (latest.current.focus === 'overview')
+            map!.jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
         });
-        map.on("render", () => positionOverlays(map!));
-        map.on("error", (e) => {
-          const msg = String(e.error?.message ?? "");
+        map.on('render', () => positionOverlays(map!));
+        map.on('error', (e) => {
+          const msg = String(e.error?.message ?? '');
           if (/401|403|unauthorized|forbidden|access token/i.test(msg))
-            setError("Mapbox rejected the token. Check its scopes and allowed URLs.");
+            setError(
+              'Mapbox rejected the token. Check its scopes and allowed URLs.',
+            );
         });
       })
       .catch(() => {
-        if (!disposed) setError("Map unavailable: the atlas images could not load.");
+        if (!disposed)
+          setError('Map unavailable: the atlas images could not load.');
       });
     return () => {
       disposed = true;
@@ -152,11 +184,13 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
     if (!map) return;
     let stale = false;
     const pal = PALETTES[light];
-    Promise.all([pigment(ATLAS_FILES.relief, pal, false), pigment(ATLAS_FILES.tide, pal, true)]).then(
-      ([land, coast]) => {
-        if (!stale && mapRef.current === map) map.setStyle(atlasStyle(pal, land, coast));
-      },
-    );
+    Promise.all([
+      pigment(ATLAS_FILES.relief, pal, false),
+      pigment(ATLAS_FILES.tide, pal, true),
+    ]).then(([land, coast]) => {
+      if (!stale && mapRef.current === map)
+        map.setStyle(atlasStyle(pal, land, coast));
+    });
     return () => {
       stale = true;
     };
@@ -168,7 +202,9 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
     const el = container.current;
     if (!map || !el || !ready) return;
     const river = RIVERS.find((r) => r.id === focus);
-    const camera = river ? { ...river.camera, bearing: 0 } : overviewCamera(el.clientWidth, el.clientHeight);
+    const camera = river
+      ? { ...river.camera, bearing: 0 }
+      : overviewCamera(el.clientWidth, el.clientHeight);
     map.easeTo({ ...camera, duration: reducedMotion ? 0 : 1250 });
   }, [focus, reducedMotion, ready]);
 
@@ -183,27 +219,35 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
       if (!m) return;
       const a = map.project(r.station);
       m.style.transform = `translate(${a.x - 7.5}px, ${a.y - 22}px)`;
-      m.style.visibility = a.x < -4 || a.x > w + 4 || a.y < -4 || a.y > h + 4 ? "hidden" : "visible";
+      m.style.visibility =
+        a.x < -4 || a.x > w + 4 || a.y < -4 || a.y > h + 4
+          ? 'hidden'
+          : 'visible';
     });
     labelsRef.current.forEach((l, i) => {
       const node = labelEls.current[i];
       if (!node) return;
       const pt = map.project(l.at);
       const place = LABEL_PLACEMENT[l.name];
-      let x = l.kind === "sea" ? pt.x - node.offsetWidth / 2 : pt.x + 9;
+      let x = l.kind === 'sea' ? pt.x - node.offsetWidth / 2 : pt.x + 9;
       let y = pt.y - node.offsetHeight / 2;
-      if (place === "above") y = pt.y - node.offsetHeight - 10;
-      if (place === "belowLeft") {
+      if (place === 'above') y = pt.y - node.offsetHeight - 10;
+      if (place === 'belowLeft') {
         // Tuck the label under the station marker so it does not cover it.
         const s = map.project(RIVERS[0].station);
         x = Math.min(pt.x, s.x) - node.offsetWidth - 12;
         y = Math.max(pt.y + 6, s.y + 12);
       }
-      const west = l.kind !== "sea" && (place === "belowLeft" || x + node.offsetWidth > w - 8);
-      if (west && place !== "belowLeft") x = pt.x - 10 - node.offsetWidth;
+      const west =
+        l.kind !== 'sea' &&
+        (place === 'belowLeft' || x + node.offsetWidth > w - 8);
+      if (west && place !== 'belowLeft') x = pt.x - 10 - node.offsetWidth;
       node.classList.toggle(styles.west, west);
       node.classList.toggle(styles.noDot, place !== undefined);
-      node.style.visibility = y < 0 || y > h - 23 || x < 2 || x + node.offsetWidth > w - 2 ? "hidden" : "visible";
+      node.style.visibility =
+        y < 0 || y > h - 23 || x < 2 || x + node.offsetWidth > w - 2
+          ? 'hidden'
+          : 'visible';
       node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     });
   }
@@ -213,11 +257,21 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
     if (mapRef.current) positionOverlays(mapRef.current);
   });
 
-  const vars = { "--ink": p.ink, "--paper": p.paper, "--rose": p.rose, "--sea": p.sea, "--light": p.light } as React.CSSProperties;
+  const vars = {
+    '--ink': p.ink,
+    '--paper': p.paper,
+    '--rose': p.rose,
+    '--sea': p.sea,
+    '--light': p.light,
+  } as React.CSSProperties;
 
   return (
     <div className={styles.atlas} style={vars} data-light={light}>
-      <div ref={container} className={styles.map} aria-label="Map of southern Vancouver Island and Vancouver" />
+      <div
+        ref={container}
+        className={styles.map}
+        aria-label="Map of southern Vancouver Island and Vancouver"
+      />
       <div className={styles.key} hidden={!ready}>
         {labels.map((l, i) => (
           <div
@@ -225,7 +279,11 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
             ref={(n) => {
               labelEls.current[i] = n;
             }}
-            className={l.kind === "sea" ? styles.marine : `${styles.place} ${l.kind === "major" ? styles.major : ""}`}
+            className={
+              l.kind === 'sea'
+                ? styles.marine
+                : `${styles.place} ${l.kind === 'major' ? styles.major : ''}`
+            }
           >
             {l.name}
           </div>
@@ -246,21 +304,41 @@ export function AtlasMap({ light, focus, reducedMotion, onSelectRiver }: AtlasMa
           </button>
         ))}
       </div>
-      <button type="button" className={styles.credits} hidden={!ready} onClick={() => dialog.current?.showModal()}>
+      <button
+        type="button"
+        className={styles.credits}
+        hidden={!ready}
+        onClick={() => dialog.current?.showModal()}
+      >
         Map sources
       </button>
       <dialog ref={dialog} className={styles.notes}>
         <h2>Map sources</h2>
         <p>
-          © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via{" "}
-          <a href="https://openfreemap.org">OpenFreeMap</a> and <a href="https://openmaptiles.org">OpenMapTiles</a> (ODbL).
-          River line: <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network">BC Freshwater Atlas</a>.
-          Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>.{" "}
-          <a href="https://apps.gov.bc.ca/pub/bcgnws/names/53200.html">Salish Sea</a> · BC Geographical Names.
+          ©{' '}
+          <a href="https://www.openstreetmap.org/copyright">
+            OpenStreetMap contributors
+          </a>{' '}
+          via <a href="https://openfreemap.org">OpenFreeMap</a> and{' '}
+          <a href="https://openmaptiles.org">OpenMapTiles</a> (ODbL). River
+          line:{' '}
+          <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network">
+            BC Freshwater Atlas
+          </a>
+          . Terrain:{' '}
+          <a href="https://registry.opendata.aws/terrain-tiles/">
+            Mapzen Terrain Tiles
+          </a>
+          .{' '}
+          <a href="https://apps.gov.bc.ca/pub/bcgnws/names/53200.html">
+            Salish Sea
+          </a>{' '}
+          · BC Geographical Names.
         </p>
         <p>
-          Terrain facets are derived from elevation data. Water marks are illustrative. Coastal colour indicates
-          distance from shore, not water depth.
+          Terrain facets are derived from elevation data. Water marks are
+          illustrative. Coastal colour indicates distance from shore, not water
+          depth.
         </p>
         <button type="button" onClick={() => dialog.current?.close()}>
           Back to map

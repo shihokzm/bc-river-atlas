@@ -1,4 +1,4 @@
-import * as THREE from "three";
+import * as THREE from 'three';
 import {
   cameraAt,
   createLandscape,
@@ -8,9 +8,9 @@ import {
   riverWidth,
   waterHeight,
   type MeshData,
-} from "./riverGeometry";
-import type { createFishMotion } from "./fishMotion";
-import type { Light } from "./types";
+} from './riverGeometry';
+import type { createFishMotion } from './fishMotion';
+import type { Light } from './types';
 export function createRiverRenderer(
   canvas: HTMLCanvasElement,
   motion: ReturnType<typeof createFishMotion>,
@@ -27,18 +27,18 @@ export function createRiverRenderer(
   );
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
-  const skyCanvas = canvas.ownerDocument.createElement("canvas");
+  const skyCanvas = canvas.ownerDocument.createElement('canvas');
   const skyTexture = new THREE.CanvasTexture(skyCanvas);
   skyTexture.colorSpace = THREE.SRGBColorSpace;
   scene.background = skyTexture;
-  let skyKey = "";
-  const fog = new THREE.Fog("#164c52", 12, 46);
+  let skyKey = '';
+  const fog = new THREE.Fog('#164c52', 12, 46);
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(51, 1, 0.035, 90);
   const toGeometry = (data: MeshData) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute(
-      "position",
+      'position',
       new THREE.Float32BufferAttribute(data.positions, 3),
     );
     const colors: number[] = [];
@@ -51,7 +51,7 @@ export function createRiverRenderer(
       );
       colors.push(c.r, c.g, c.b);
     }
-    g.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     return g;
   };
   const land = new THREE.Mesh(
@@ -87,11 +87,11 @@ export function createRiverRenderer(
   });
   const flowPositions = new Float32Array(80 * 6),
     flowGeo = new THREE.BufferGeometry();
-  flowGeo.setAttribute("position", new THREE.BufferAttribute(flowPositions, 3));
+  flowGeo.setAttribute('position', new THREE.BufferAttribute(flowPositions, 3));
   const flow = new THREE.LineSegments(
     flowGeo,
     new THREE.LineBasicMaterial({
-      color: "#d2f4db",
+      color: '#d2f4db',
       transparent: true,
       opacity: 0.55,
     }),
@@ -116,14 +116,14 @@ export function createRiverRenderer(
       k.underwater > 0.5,
       canvas.clientWidth,
       canvas.clientHeight,
-      k.underwater > 0.5 || light === "night" ? 0 : Math.floor(t / 2),
-    ].join(":");
+      k.underwater > 0.5 || light === 'night' ? 0 : Math.floor(t / 2),
+    ].join(':');
     if (key !== skyKey) {
       skyKey = key;
       skyCanvas.width = Math.max(1, canvas.clientWidth);
       skyCanvas.height = Math.max(1, canvas.clientHeight);
       paintSky(
-        skyCanvas.getContext("2d")!,
+        skyCanvas.getContext('2d')!,
         skyCanvas.width,
         skyCanvas.height,
         light,
@@ -133,12 +133,12 @@ export function createRiverRenderer(
       skyTexture.needsUpdate = true;
       fog.color.set(
         k.underwater > 0.5
-          ? "#569eab"
-          : light === "day"
-            ? "#bbd7d6"
-            : light === "dawn"
-              ? "#a9b4b7"
-              : "#52718a",
+          ? '#569eab'
+          : light === 'day'
+            ? '#bbd7d6'
+            : light === 'dawn'
+              ? '#a9b4b7'
+              : '#52718a',
       );
       fog.near = k.underwater > 0.5 ? 3 : 10;
       fog.far = k.underwater > 0.5 ? 23 : 40;

@@ -30,11 +30,15 @@
   left: 0;
   white-space: nowrap;
   color: var(--ink);
-  font: 400 12px/1.2 system-ui, sans-serif;
-  text-shadow: 0 0 2px var(--light), 0 0 3px var(--light);
+  font:
+    400 12px/1.2 system-ui,
+    sans-serif;
+  text-shadow:
+    0 0 2px var(--light),
+    0 0 3px var(--light);
 }
 .place::before {
-  content: "";
+  content: '';
   position: absolute;
   width: 5px;
   height: 5px;
@@ -76,7 +80,9 @@
   background: var(--rose);
   border: 3px solid var(--paper);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px #773a2738, 0 2px 4px #293c3330;
+  box-shadow:
+    0 0 0 1px #773a2738,
+    0 2px 4px #293c3330;
 }
 .station span {
   position: relative;
@@ -119,7 +125,9 @@
   background: #143e4244;
 }
 .notes h2 {
-  font: 400 25px/1.15 Georgia, serif;
+  font:
+    400 25px/1.15 Georgia,
+    serif;
   margin: 0 0 8px;
 }
 .notes a {

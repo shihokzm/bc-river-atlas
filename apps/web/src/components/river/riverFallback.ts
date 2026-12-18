@@ -15,9 +15,9 @@ import {
   fishMesh,
   salmonSpecies,
   type MeshData,
-} from "./riverGeometry";
-import type { createFishMotion } from "./fishMotion";
-import type { Light } from "./types";
+} from './riverGeometry';
+import type { createFishMotion } from './fishMotion';
+import type { Light } from './types';
 type Face = { p: [number, number][]; z: number; c: number[]; alpha: number };
 export function createRiverFallback(
   canvas: HTMLCanvasElement,
@@ -25,9 +25,9 @@ export function createRiverFallback(
   data: { land: MeshData; water: MeshData },
   motion: ReturnType<typeof createFishMotion>,
 ) {
-  const ctx = canvas.getContext("2d", { alpha: false });
-  const oc = overlay.getContext("2d");
-  if (!ctx || !oc) throw new Error("Canvas unavailable");
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const oc = overlay.getContext('2d');
+  if (!ctx || !oc) throw new Error('Canvas unavailable');
   const fishData = salmonSpecies.map((_, i) => fishMesh(i));
   const { fishPose, fishVariants } = motion;
   let W = 1,
@@ -139,12 +139,12 @@ export function createRiverFallback(
     let mode = light,
       haze = hex(
         cam.underwater > 0.5
-          ? "#569eab"
-          : mode === "day"
-            ? "#bbd7d6"
-            : mode === "dawn"
-              ? "#a9b4b7"
-              : "#52718a",
+          ? '#569eab'
+          : mode === 'day'
+            ? '#bbd7d6'
+            : mode === 'dawn'
+              ? '#a9b4b7'
+              : '#52718a',
       );
     for (let f of list) {
       let c = mix(
@@ -158,7 +158,7 @@ export function createRiverFallback(
       );
       ctx!.globalAlpha = f.alpha;
       ctx!.fillStyle =
-        ctx!.strokeStyle = `rgb(${c.map((v) => Math.round(v * 255)).join(",")})`;
+        ctx!.strokeStyle = `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
       ctx!.beginPath();
       ctx!.moveTo(...f.p[0]);
       for (let p of f.p.slice(1)) ctx!.lineTo(...p);
@@ -192,7 +192,7 @@ export function createRiverFallback(
       if (a[2] < 0.25 || b[2] < 0.25) continue;
       let p = screen(a),
         q = screen(b);
-      oc!.strokeStyle = "rgba(214,247,224,.49)";
+      oc!.strokeStyle = 'rgba(214,247,224,.49)';
       oc!.lineWidth = clamp((3.1 / a[2]) * 2, 0.6, 2.3);
       oc!.beginPath();
       oc!.moveTo(...p);

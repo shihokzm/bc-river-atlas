@@ -24,12 +24,12 @@
 .overlay {
   pointer-events: none;
 }
-.scene[data-light="night"] .canvas,
-.scene[data-light="night"] .overlay {
+.scene[data-light='night'] .canvas,
+.scene[data-light='night'] .overlay {
   filter: brightness(0.58) saturate(0.78) sepia(0.12) hue-rotate(12deg);
 }
-.scene[data-light="dawn"] .canvas,
-.scene[data-light="dawn"] .overlay {
+.scene[data-light='dawn'] .canvas,
+.scene[data-light='dawn'] .overlay {
   filter: brightness(0.86) saturate(0.87) sepia(0.16);
 }
 .diveTint {
@@ -67,14 +67,14 @@
   opacity: 1;
 }
 .landmark::before {
-  content: "";
+  content: '';
   width: 7px;
   height: 7px;
   border: 1px solid #c5e6cb;
   border-radius: 50%;
 }
 .landmark::after {
-  content: "";
+  content: '';
   position: absolute;
   left: 50%;
   top: 100%;
@@ -88,8 +88,8 @@
   outline: 2px solid #e6a17b;
   outline-offset: 3px;
 }
-.scene[data-light="night"] .landmark,
-.scene[data-light="dawn"] .landmark {
+.scene[data-light='night'] .landmark,
+.scene[data-light='dawn'] .landmark {
   background: #203f50e8;
   color: #f5faf6;
 }
@@ -112,8 +112,8 @@
   font: 11px/1.3 system-ui;
   pointer-events: none;
 }
-.scene[data-light="night"] .disclaimer,
-.scene[data-underwater="true"] .disclaimer {
+.scene[data-light='night'] .disclaimer,
+.scene[data-underwater='true'] .disclaimer {
   background: #173e50d9;
   color: #f5faf6;
 }

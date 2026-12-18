@@ -1,4 +1,4 @@
-import type { Light, Landmark } from "./types";
+import type { Light, Landmark } from './types';
 export interface MeshData {
   positions: number[];
   colors: number[];
@@ -127,12 +127,12 @@ export function createLandscape() {
     return waterHeight(x) + 0.014 + smooth(0, 2.6, d) * Math.max(0.04, h);
   }
   const pal = {
-    forest: hex("#739a7c"),
-    grass: hex("#b6c589"),
-    rock: hex("#8fa7ad"),
-    snow: hex("#cbd3c4"),
-    sand: hex("#d1bd99"),
-    bed: hex("#6c9792"),
+    forest: hex('#739a7c'),
+    grass: hex('#b6c589'),
+    rock: hex('#8fa7ad'),
+    snow: hex('#cbd3c4'),
+    sand: hex('#d1bd99'),
+    bed: hex('#6c9792'),
   };
   function landColor(x: number, y: number, z: number) {
     let e = y - waterHeight(x),
@@ -197,11 +197,11 @@ export function createLandscape() {
       quad(a, b, c, d, landColor(a[0], a[1], a[2]));
     }
   const treeColors = [
-    "#537d68",
-    "#648e75",
-    "#79a185",
-    "#8eb394",
-    "#a4bb92",
+    '#537d68',
+    '#648e75',
+    '#79a185',
+    '#8eb394',
+    '#a4bb92',
   ].map(hex);
   function cone(
     x: number,
@@ -232,7 +232,7 @@ export function createLandscape() {
       r = h * (0.2 + rand() * 0.15),
       phase = rand() * TAU,
       col = treeColors[(rand() * treeColors.length) | 0];
-    cone(x, y - 0.02, z, r * 0.15, h * 0.55, 5, hex("#aa8f76"), phase);
+    cone(x, y - 0.02, z, r * 0.15, h * 0.55, 5, hex('#aa8f76'), phase);
     let layers = rand() < 0.48 ? 2 : 3;
     for (let i = 0; i < layers; i++) {
       let f = i / (layers - 1);
@@ -301,7 +301,7 @@ export function createLandscape() {
       tri(top[i], top[j], c, col);
     }
   }
-  const rocks = ["#a9b0a4", "#c2b8a4", "#8da7a5", "#d0c7b1", "#8e9e9e"].map(
+  const rocks = ['#a9b0a4', '#c2b8a4', '#8da7a5', '#d0c7b1', '#8e9e9e'].map(
     hex,
   );
   for (let i = 0; i < 350; i++) {
@@ -332,7 +332,7 @@ export function createLandscape() {
         [x - dz * w, y, z + dx * w],
         [x + dx * h * 0.62, y + h, z + dz * h * 0.62],
         [x + dz * w, y, z - dx * w],
-        hex(j % 2 ? "#96b282" : "#b9c58d"),
+        hex(j % 2 ? '#96b282' : '#b9c58d'),
       );
     }
   }
@@ -364,7 +364,7 @@ export function createLandscape() {
           z = riverCenter(x) + s * (riverWidth(x) + (1 - t) * 4.0);
         pts.push([x, ground(x, z) + 0.055, z]);
       }
-      ribbon(pts, 0.035, hex("#75c3bc"));
+      ribbon(pts, 0.035, hex('#75c3bc'));
     }
   group = groups.water;
   for (let i = 0; i < nx; i++)
@@ -378,8 +378,8 @@ export function createLandscape() {
         b = p(xs[i + 1], j / 9),
         c = p(xs[i + 1], (j + 1) / 9),
         d = p(xs[i], (j + 1) / 9);
-      let col = mix(hex("#64b2bf"), hex("#a1d9cf"), 0.14 + rand() * 0.55);
-      col = mix(col, hex("#5897ad"), smooth(7, 17, xs[i]) * 0.5);
+      let col = mix(hex('#64b2bf'), hex('#a1d9cf'), 0.14 + rand() * 0.55);
+      col = mix(col, hex('#5897ad'), smooth(7, 17, xs[i]) * 0.5);
       tri(a, b, d, col, false);
       tri(
         b,
@@ -394,40 +394,40 @@ export function createLandscape() {
 // Three deliberately abstract fish; no eyes, mouth or gill outlines.
 export const salmonSpecies = [
   {
-    name: "Chinook",
-    colors: ["#466862", "#a5b6a8", "#e1d7b9"],
+    name: 'Chinook',
+    colors: ['#466862', '#a5b6a8', '#e1d7b9'],
     height: 1.13,
     width: 1.1,
     length: 1.09,
     tail: 1.08,
   },
   {
-    name: "Chum",
-    colors: ["#68765b", "#adb8a3", "#e3dac5"],
+    name: 'Chum',
+    colors: ['#68765b', '#adb8a3', '#e3dac5'],
     height: 0.96,
     width: 0.94,
     length: 1.04,
     tail: 1.05,
   },
   {
-    name: "Coho",
-    colors: ["#456a78", "#b7c9c9", "#e8e8d8"],
+    name: 'Coho',
+    colors: ['#456a78', '#b7c9c9', '#e8e8d8'],
     height: 1,
     width: 0.97,
     length: 1,
     tail: 0.92,
   },
   {
-    name: "Pink",
-    colors: ["#65707b", "#c7b4b0", "#e9d1bc"],
+    name: 'Pink',
+    colors: ['#65707b', '#c7b4b0', '#e9d1bc'],
     height: 0.97,
     width: 0.85,
     length: 0.86,
     tail: 1,
   },
   {
-    name: "Sockeye",
-    colors: ["#873e38", "#ce745b", "#e8bd93"],
+    name: 'Sockeye',
+    colors: ['#873e38', '#ce745b', '#e8bd93'],
     height: 0.86,
     width: 0.84,
     length: 0.98,
@@ -532,11 +532,7 @@ export function cameraAt(progress: number) {
   // during the dive so the underwater fish remain at eye level.
   const heading = norm([-1, lerp(pitch, 0, smooth(0.5, 0.75, p)), 0]);
   // Couple underwater lighting to the actual surface crossing.
-  const submerged = smooth(
-    -0.10,
-    0.19,
-    waterHeight(DIVE_X) - eye[1],
-  );
+  const submerged = smooth(-0.1, 0.19, waterHeight(DIVE_X) - eye[1]);
   return {
     eye,
     look: eye.map((v, j) => v + heading[j]),
@@ -554,36 +550,36 @@ export const landmarks: {
   desc: string;
 }[] = [
   {
-    id: "headwaters",
-    name: "Mountain headwaters",
+    id: 'headwaters',
+    name: 'Mountain headwaters',
     x: -12.8,
     z: 2.1,
     y: 3.6,
-    desc: "Mountain streams feed the lake. Schematic landscape.",
+    desc: 'Mountain streams feed the lake. Schematic landscape.',
   },
   {
-    id: "lake",
-    name: "Cowichan Lake",
+    id: 'lake',
+    name: 'Cowichan Lake',
     x: -7.5,
     z: riverCenter(-7.5),
     y: waterHeight(-7.5) + 0.2,
-    desc: "Water collects here before entering the river.",
+    desc: 'Water collects here before entering the river.',
   },
   {
-    id: "river",
-    name: "Cowichan River",
+    id: 'river',
+    name: 'Cowichan River',
     x: -1.0,
     z: riverCenter(-1.0),
     y: waterHeight(-1.0) + 0.18,
-    desc: "Water flows from Cowichan Lake through the valley toward Cowichan Bay.",
+    desc: 'Water flows from Cowichan Lake through the valley toward Cowichan Bay.',
   },
   {
-    id: "bay",
-    name: "Cowichan Bay",
+    id: 'bay',
+    name: 'Cowichan Bay',
     x: 12,
     z: riverCenter(12),
     y: waterHeight(12) + 0.24,
-    desc: "The river reaches the Salish Sea.",
+    desc: 'The river reaches the Salish Sea.',
   },
 ];
 
@@ -597,24 +593,24 @@ export function paintSky(
 ) {
   const g = c.createLinearGradient(0, 0, 0, h);
   let colors = under
-    ? ["#8fc9c6", "#569eab", "#397a90"]
-    : light === "night"
-      ? ["#20364f", "#52718a", "#75919e"]
-      : light === "dawn"
-        ? ["#e8bdb4", "#f2dbbe", "#9dbfc6"]
-        : ["#a8d8ef", "#e3f3f9", "#b9dbe9"];
+    ? ['#8fc9c6', '#569eab', '#397a90']
+    : light === 'night'
+      ? ['#20364f', '#52718a', '#75919e']
+      : light === 'dawn'
+        ? ['#e8bdb4', '#f2dbbe', '#9dbfc6']
+        : ['#a8d8ef', '#e3f3f9', '#b9dbe9'];
   colors.forEach((v, i) => g.addColorStop([0, 0.48, 1][i], v));
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
   if (under) return;
-  if (light !== "night") {
+  if (light !== 'night') {
     c.save();
     for (let i = 0; i < 5; i++) {
       const cx = w * (((0.09 + i * 0.217 + t * 0.002) % 1.15) - 0.07),
         cy = h * (0.09 + 0.035 * (i % 3)),
         r = Math.min(w, h) * (0.045 + 0.012 * (i % 2));
-      c.globalAlpha = light === "day" ? 0.32 : 0.23;
-      c.fillStyle = light === "dawn" ? "#fff0dc" : "#f7fcfc";
+      c.globalAlpha = light === 'day' ? 0.32 : 0.23;
+      c.fillStyle = light === 'dawn' ? '#fff0dc' : '#f7fcfc';
       c.beginPath();
       c.moveTo(cx - r * 2, cy + r * 0.15);
       c.lineTo(cx - r * 1.3, cy - r * 0.18);
@@ -626,7 +622,7 @@ export function paintSky(
       c.closePath();
       c.fill();
       c.globalAlpha = 0.15;
-      c.fillStyle = "#ffffff";
+      c.fillStyle = '#ffffff';
       c.beginPath();
       c.moveTo(cx - r * 1.3, cy - r * 0.18);
       c.lineTo(cx - r * 0.2, cy - r * 0.48);
@@ -642,10 +638,10 @@ export function paintSky(
     y = h * 0.13,
     rad = Math.max(13, Math.min(w, h) * 0.044);
   c.save();
-  if (light === "night") {
+  if (light === 'night') {
     let glow = c.createRadialGradient(x, y, rad * 0.4, x, y, rad * 2.5);
-    glow.addColorStop(0, "#e3effa55");
-    glow.addColorStop(1, "#e3effa00");
+    glow.addColorStop(0, '#e3effa55');
+    glow.addColorStop(1, '#e3effa00');
     c.fillStyle = glow;
     c.fillRect(x - rad * 3, y - rad * 3, rad * 6, rad * 6);
     c.beginPath();
@@ -656,24 +652,24 @@ export function paintSky(
       x + rad * Math.cos(0.65),
       y + rad * Math.sin(0.65),
     );
-    c.fillStyle = "#e4eef7";
+    c.fillStyle = '#e4eef7';
     c.fill();
     for (let i = 0; i < 24; i++) {
       let sx = w * (0.36 + ((i * 67) % 61) / 100),
         sy = h * (0.025 + ((i * 19) % 20) / 100);
       if (Math.hypot(sx - x, sy - y) < rad * 1.8) continue;
-      c.fillStyle = i % 3 ? "#d7e9f5a0" : "#f0f6ff";
+      c.fillStyle = i % 3 ? '#d7e9f5a0' : '#f0f6ff';
       c.fillRect(sx, sy, 1.3, 1.3);
     }
   } else {
     let glow = c.createRadialGradient(x, y, rad * 0.45, x, y, rad * 3);
-    glow.addColorStop(0, "#fff1bcb0");
-    glow.addColorStop(1, "#fff1bc00");
+    glow.addColorStop(0, '#fff1bcb0');
+    glow.addColorStop(1, '#fff1bc00');
     c.fillStyle = glow;
     c.fillRect(x - rad * 3, y - rad * 3, rad * 6, rad * 6);
     c.beginPath();
     c.arc(x, y, rad, 0, Math.PI * 2);
-    c.fillStyle = light === "dawn" ? "#ffd8a2" : "#fff6d4";
+    c.fillStyle = light === 'dawn' ? '#ffd8a2' : '#fff6d4';
     c.fill();
   }
   c.restore();

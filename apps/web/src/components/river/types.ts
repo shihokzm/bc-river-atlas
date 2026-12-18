@@ -1,6 +1,6 @@
-export type Light = "day" | "dawn" | "night";
-export type Species = "Chinook" | "Chum" | "Coho" | "Pink" | "Sockeye";
-export type Landmark = "headwaters" | "lake" | "river" | "bay";
+export type Light = 'day' | 'dawn' | 'night';
+export type Species = 'Chinook' | 'Chum' | 'Coho' | 'Pink' | 'Sockeye';
+export type Landmark = 'headwaters' | 'lake' | 'river' | 'bay';
 export interface RiverSceneProps {
   progress: number;
   light: Light;

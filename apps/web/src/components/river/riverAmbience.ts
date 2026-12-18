@@ -7,11 +7,11 @@ import {
   riverCenter,
   riverWidth,
   waterHeight,
-} from "./riverGeometry";
-import type { Light } from "./types";
+} from './riverGeometry';
+import type { Light } from './types';
 export function createAmbience(canvas: HTMLCanvasElement) {
   const TAU = Math.PI * 2;
-  const ac = canvas.getContext("2d");
+  const ac = canvas.getContext('2d');
   let W = 1,
     H = 1,
     D = 1,
@@ -22,7 +22,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
     up: number[] = [],
     focal = 1,
     reduced = false,
-    mode: Light = "day";
+    mode: Light = 'day';
   function setup(k: ReturnType<typeof cameraAt>) {
     cam = k;
     fw = norm(sub(k.look, k.eye));
@@ -45,7 +45,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
   }
   let lastAmbience = -Infinity,
     lastAmbientProgress = -1,
-    lastAmbientLight = "",
+    lastAmbientLight = '',
     lastReduced: boolean | null = null;
   function drawAmbience(ms: number, t: number) {
     const light = mode;
@@ -74,18 +74,18 @@ export function createAmbience(canvas: HTMLCanvasElement) {
     if (sub > 0.58) {
       const fade =
         smooth(0.58, 0.94, sub) *
-        (light === "night" ? 0.32 : light === "dawn" ? 0.65 : 1);
+        (light === 'night' ? 0.32 : light === 'dawn' ? 0.65 : 1);
       // Soft refracted rays. Screen-space, intentionally illustrative.
       ac!.save();
-      ac!.globalCompositeOperation = "screen";
+      ac!.globalCompositeOperation = 'screen';
       for (let i = 0; i < 5; i++) {
         const x = W * (0.19 + i * 0.19 + 0.022 * Math.sin(t * 0.19 + i)),
           w = W * (0.048 + 0.012 * (i % 2)),
           bend = W * (-0.19 + 0.07 * i);
         const g = ac!.createLinearGradient(0, 0, 0, H * 0.78);
-        g.addColorStop(0, "rgba(225,248,216," + 0.12 * fade + ")");
-        g.addColorStop(0.34, "rgba(210,244,224," + 0.065 * fade + ")");
-        g.addColorStop(1, "rgba(210,244,224,0)");
+        g.addColorStop(0, 'rgba(225,248,216,' + 0.12 * fade + ')');
+        g.addColorStop(0.34, 'rgba(210,244,224,' + 0.065 * fade + ')');
+        g.addColorStop(1, 'rgba(210,244,224,0)');
         ac!.fillStyle = g;
         ac!.beginPath();
         ac!.moveTo(x - w * 0.35, -20);
@@ -101,7 +101,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
         const x = W * ((i * 0.193 + 0.008 * Math.sin(t * 0.8 + i)) % 1),
           y = H * (0.67 + 0.29 * (((i * 7) % 13) / 13)),
           r = W * (0.026 + 0.014 * (i % 4));
-        ac!.strokeStyle = "rgba(206,244,221," + 0.06 * fade + ")";
+        ac!.strokeStyle = 'rgba(206,244,221,' + 0.06 * fade + ')';
         ac!.beginPath();
         ac!.ellipse(
           x,
@@ -122,7 +122,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
             Math.sin(u * 8 + i) * W * 0.018,
           y = H * (1.08 - u * 1.16),
           r = (1 + (i % 4) * 0.62) * Math.min(1.4, W / 700);
-        ac!.strokeStyle = "rgba(228,247,235," + 0.19 * fade + ")";
+        ac!.strokeStyle = 'rgba(228,247,235,' + 0.19 * fade + ')';
         ac!.lineWidth = 0.8;
         ac!.beginPath();
         ac!.arc(x, y, r, 0, TAU);
@@ -150,7 +150,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
         }
         if (pts.length < 2) continue;
         ac!.strokeStyle =
-          "rgba(228,245,225," + 0.24 * (1 - k) * (1 - sub) + ")";
+          'rgba(228,245,225,' + 0.24 * (1 - k) * (1 - sub) + ')';
         ac!.lineWidth = 1;
         ac!.beginPath();
         ac!.moveTo(...pts[0]);

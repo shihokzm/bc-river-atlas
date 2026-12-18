@@ -1,1 +1,35 @@
-{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.938141,49.163859]},"properties":{"name":"Nanaimo"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.815746,48.993622]},"properties":{"name":"Ladysmith"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-124.056244,48.825966]},"properties":{"name":"Lake Cowichan"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.113995,49.260859]},"properties":{"name":"Vancouver"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.708115,48.778705]},"properties":{"name":"Duncan"}},{"type":"Feature","geometry":{"type":"Point","coordinates":[-123.364964,48.428289]},"properties":{"name":"Victoria"}}]}
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-123.938141, 49.163859] },
+      "properties": { "name": "Nanaimo" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-123.815746, 48.993622] },
+      "properties": { "name": "Ladysmith" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-124.056244, 48.825966] },
+      "properties": { "name": "Lake Cowichan" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-123.113995, 49.260859] },
+      "properties": { "name": "Vancouver" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-123.708115, 48.778705] },
+      "properties": { "name": "Duncan" }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [-123.364964, 48.428289] },
+      "properties": { "name": "Victoria" }
+    }
+  ]
+}

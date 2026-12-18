@@ -1,22 +1,22 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState } from "react";
-import { createRiverRenderer } from "./riverRenderer";
-import { createRiverFallback } from "./riverFallback";
-import { createAmbience } from "./riverAmbience";
-import { createFishMotion } from "./fishMotion";
+import { useEffect, useRef, useState } from 'react';
+import { createRiverRenderer } from './riverRenderer';
+import { createRiverFallback } from './riverFallback';
+import { createAmbience } from './riverAmbience';
+import { createFishMotion } from './fishMotion';
 import {
   cameraAt,
   createLandscape,
   landmarks,
   normalizeProgress,
   smooth,
-} from "./riverGeometry";
-import { createFrameLoop } from "./frameLoop";
-import type { RiverSceneProps } from "./types";
-import styles from "./RiverScene.module.css";
-export { VIEW_PROGRESS } from "./types";
-export type { RiverSceneProps, Light, Species, Landmark } from "./types";
+} from './riverGeometry';
+import { createFrameLoop } from './frameLoop';
+import type { RiverSceneProps } from './types';
+import styles from './RiverScene.module.css';
+export { VIEW_PROGRESS } from './types';
+export type { RiverSceneProps, Light, Species, Landmark } from './types';
 
 /** Visual-only scene. Parent owns all navigation, timing and data. */
 export function RiverScene(props: RiverSceneProps) {
@@ -69,7 +69,7 @@ export function RiverScene(props: RiverSceneProps) {
         fb.hidden = false;
         fc.hidden = false;
       } catch {
-        setError("River rendering is unavailable.");
+        setError('River rendering is unavailable.');
         return;
       }
     }
@@ -90,8 +90,7 @@ export function RiverScene(props: RiverSceneProps) {
         const e = pins.current[i];
         if (!e) return;
         const p = renderer.project([a.x, a.y, a.z]),
-          visibility =
-            1 - smooth(0.72, 0.8, current);
+          visibility = 1 - smooth(0.72, 0.8, current);
         const inside =
           p[2] && p[0] > 65 && p[0] < W - 65 && p[1] > 70 && p[1] < H - 100;
         e.hidden = !(visibility > 0.001 && inside);
@@ -130,8 +129,8 @@ export function RiverScene(props: RiverSceneProps) {
               )
             );
           }) ?? offsets[0];
-        e.style.left = p[0] + dx + "px";
-        e.style.top = p[1] + dy + "px";
+        e.style.left = p[0] + dx + 'px';
+        e.style.top = p[1] + dy + 'px';
         occupied.push({
           left: p[0] + dx - w / 2,
           right: p[0] + dx + w / 2,
@@ -176,7 +175,7 @@ export function RiverScene(props: RiverSceneProps) {
     invalidate.current = loop.invalidate;
     const syncVisibility = () =>
       loop.setActive(
-        intersecting && W > 0 && H > 0 && doc.visibilityState !== "hidden",
+        intersecting && W > 0 && H > 0 && doc.visibilityState !== 'hidden',
       );
     const resize = () => {
       const w = el.clientWidth,
@@ -202,14 +201,14 @@ export function RiverScene(props: RiverSceneProps) {
       { threshold: [0, 0.001] },
     );
     intersectionObserver.observe(el);
-    doc.addEventListener("visibilitychange", syncVisibility);
+    doc.addEventListener('visibilitychange', syncVisibility);
     resize();
     return () => {
       loop.dispose();
       invalidate.current = () => {};
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
-      doc.removeEventListener("visibilitychange", syncVisibility);
+      doc.removeEventListener('visibilitychange', syncVisibility);
       renderer.dispose();
       atmosphere.dispose();
       // Clear only the software buffers; Three.js owns its canvas resources.

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchLatest, fetchRange, fetchSpecies } from '@/src/lib/api';
 import type {
   LatestObservation,
@@ -9,7 +9,10 @@ import type {
 import LatestCard from '@/src/components/LatestCard';
 import SpeciesCard from '@/src/components/SpeciesCard';
 import RangeCard from '@/src/components/RangeCard';
-import { AtlasMap } from "@/src/components/map";
+import { AtlasMap } from '@/src/components/map';
+import { RiverScene } from '@/src/components/river';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export default function Home() {
   const [latest, setLatest] = useState<LatestObservation | null>(null);
@@ -18,8 +21,11 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [stationNumber, setStationNumber] = useState<string>('08HA011');
-const [focus, setFocus] = useState("overview");
-const [light, setLight] = useState<"day" | "dawn" | "night">("day");
+  const [focus, setFocus] = useState('overview');
+  const [light, setLight] = useState<'day' | 'dawn' | 'night'>('day');
+  const [progress, setProgress] = useState(0.5);
+  const riverSection = useRef<HTMLElement>(null);
+
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
@@ -46,12 +52,40 @@ const [light, setLight] = useState<"day" | "dawn" | "night">("day");
     }
     fetchData();
   }, [stationNumber]);
-
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const trigger = ScrollTrigger.create({
+      trigger: riverSection.current,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+      onUpdate: (self) => setProgress(0.5 + 0.5 * self.progress),
+    });
+    return () => trigger.kill();
+  }, []);
   return (
     <>
-    <section style={{ height: "100dvh", position: "relative" }}>
-  <AtlasMap light={light} focus={focus} reducedMotion={false} onSelectRiver={setFocus} />
-</section>
+      <section style={{ height: '100dvh', position: 'relative' }}>
+        <AtlasMap
+          light={light}
+          focus={focus}
+          reducedMotion={false}
+          onSelectRiver={setFocus}
+        />
+      </section>
+      <section
+        ref={riverSection}
+        style={{ height: '300vh', position: 'relative' }}
+      >
+        <div style={{ position: 'sticky', top: 0, height: '100dvh' }}>
+          <RiverScene
+            progress={progress}
+            light={light}
+            selectedSpecies={null}
+            reducedMotion={false}
+          />
+        </div>
+      </section>
       {error && <div>{error}</div>}
       {loading && <div>Loading</div>}
 

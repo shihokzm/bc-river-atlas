@@ -1,6 +1,6 @@
-export type Light = "day" | "dawn" | "night";
+export type Light = 'day' | 'dawn' | 'night';
 /** "overview" shows southern BC. Any other value is a river id from RIVERS. */
-export type AtlasFocus = "overview" | string;
+export type AtlasFocus = 'overview' | string;
 
 export interface AtlasMapProps {
   light: Light;

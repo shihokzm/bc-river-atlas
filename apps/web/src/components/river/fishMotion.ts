@@ -11,8 +11,8 @@ import {
   smooth,
   sub,
   waterHeight,
-} from "./riverGeometry";
-import type { Species } from "./types";
+} from './riverGeometry';
+import type { Species } from './types';
 export interface FishPose {
   x: number;
   y: number;
