@@ -7,11 +7,11 @@ export default function SpeciesCard({
 }): React.ReactNode {
   return (
     <div>
-      <p>{salmon.species ? salmon.species : null}</p>
-      <p>{salmon.latestCountedYear ?? '-'}</p>
-      <p>{salmon.sourceTitle ? salmon.sourceTitle : null}</p>
-      <p>{salmon.sourceUrl ? salmon.sourceUrl : null}</p>
-      <p>{salmon.note ? salmon.note : null}</p>
+      <p>{salmon.species}</p>
+      <p>Last counted in NuSEDS: {salmon.latestCountedYear ?? '—'}</p>
+      <a href={salmon.sourceUrl} target="_blank" rel="noopener noreferrer">
+        {salmon.sourceTitle}
+      </a>
     </div>
   );
 }
