@@ -30,6 +30,10 @@ export type SpeciesRecord = {
 };
 
 export type StationSpecies = {
+  note: any;
+  sourceUrl: any;
+  sourceTitle: any;
+  latestCountedYear: string;
   stationNumber: string;
   species: SpeciesRecord[];
 };

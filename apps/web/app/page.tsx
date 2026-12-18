@@ -60,11 +60,15 @@ export default function Home() {
       ) : null}
 
       {!loading && species ? (
-        <div>
-          {species.species.map((salmon) => (
-            <SpeciesCard key={salmon.species} salmon={salmon} />
-          ))}
-        </div>
+        species.species.length === 0 ? (
+          <p>No salmon species recorded in DFO NuSEDS for this river.</p>
+        ) : (
+          <div>
+            {species.species.map((salmon) => (
+              <SpeciesCard key={salmon.species} salmon={salmon} />
+            ))}
+          </div>
+        )
       ) : null}
     </>
   );
