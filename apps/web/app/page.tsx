@@ -59,7 +59,7 @@ export default function Home() {
         </div>
       ) : null}
 
-      {species ? (
+      {!loading && species ? (
         <div>
           {species.species.map((salmon) => (
             <SpeciesCard key={salmon.species} salmon={salmon} />
