@@ -62,9 +62,7 @@ export default function Home() {
       {species ? (
         <div>
           {species.species.map((salmon) => (
-            <div key={salmon.species}>
-              <SpeciesCard salmon={salmon} />
-            </div>
+            <SpeciesCard key={salmon.species} salmon={salmon} />
           ))}
         </div>
       ) : null}
