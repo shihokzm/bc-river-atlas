@@ -1,12 +1,11 @@
 export type Light = 'day' | 'dawn' | 'night';
 /** "overview" shows southern BC. Any other value is a river id from RIVERS. */
 export type AtlasFocus = 'overview' | string;
-
 export interface AtlasMapProps {
   light: Light;
   focus: AtlasFocus;
   reducedMotion: boolean;
-  /** Called with a river id when its marker or line is clicked. */
+  flight?: number;
   onSelectRiver?: (id: string) => void;
 }
 

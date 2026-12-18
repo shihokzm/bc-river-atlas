@@ -40,6 +40,7 @@ export function AtlasMap({
   light,
   focus,
   reducedMotion,
+  flight,
   onSelectRiver,
 }: AtlasMapProps) {
   const container = useRef<HTMLDivElement>(null);
@@ -47,7 +48,7 @@ export function AtlasMap({
   const labelEls = useRef<(HTMLElement | null)[]>([]);
   const markerEls = useRef<(HTMLButtonElement | null)[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
-  const latest = useRef({ focus, reducedMotion, onSelectRiver });
+  const latest = useRef({ focus, reducedMotion, flight, onSelectRiver });
   const [labels, setLabels] = useState<Label[]>([]);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +58,7 @@ export function AtlasMap({
   const p = PALETTES[light];
 
   useEffect(() => {
-    latest.current = { focus, reducedMotion, onSelectRiver };
+    latest.current = { focus, reducedMotion, flight, onSelectRiver };
   });
 
   // Town labels from public/atlas/towns.json.
@@ -119,7 +120,6 @@ export function AtlasMap({
           maxBounds: MAX_BOUNDS,
           attributionControl: false,
           fadeDuration: 0,
-          scrollZoom: false,
         });
         mapRef.current = map;
         map.touchZoomRotate.disableRotation();
@@ -151,7 +151,10 @@ export function AtlasMap({
         );
         map.on('mouseleave', 'hit', () => (map!.getCanvas().style.cursor = ''));
         map.on('resize', () => {
-          if (latest.current.focus === 'overview')
+          if (
+            latest.current.focus === 'overview' &&
+            latest.current.flight === undefined
+          )
             map!.jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
         });
         map.on('render', () => positionOverlays(map!));
@@ -200,13 +203,34 @@ export function AtlasMap({
   useEffect(() => {
     const map = mapRef.current;
     const el = container.current;
-    if (!map || !el || !ready) return;
+    if (!map || !el || !ready || flight !== undefined) return;
     const river = RIVERS.find((r) => r.id === focus);
     const camera = river
       ? { ...river.camera, bearing: 0 }
       : overviewCamera(el.clientWidth, el.clientHeight);
     map.easeTo({ ...camera, duration: reducedMotion ? 0 : 1250 });
-  }, [focus, reducedMotion, ready]);
+  }, [focus, reducedMotion, ready, flight]);
+
+  // Scroll-driven camera: blend from the overview to the river camera.
+  useEffect(() => {
+    const map = mapRef.current;
+    const el = container.current;
+    if (!map || !el || !ready || flight === undefined) return;
+    const t = Math.min(1, Math.max(0, flight));
+    const e = t * t * (3 - 2 * t);
+    const from = overviewCamera(el.clientWidth, el.clientHeight);
+    const to = (RIVERS.find((r) => r.id === focus) ?? RIVERS[0]).camera;
+    const mix = (a: number, b: number) => a + (b - a) * e;
+    map.jumpTo({
+      center: [
+        mix(from.center[0], to.center[0]),
+        mix(from.center[1], to.center[1]),
+      ],
+      zoom: mix(from.zoom, to.zoom),
+      pitch: mix(from.pitch, to.pitch),
+      bearing: 0,
+    });
+  }, [flight, focus, ready]);
 
   // Keep HTML labels and station markers on their coordinates.
   function positionOverlays(map: mapboxgl.Map) {
