@@ -68,10 +68,10 @@ export default function Home() {
       end: 'bottom bottom',
       scrub: true,
       onUpdate: (self) => {
-        const p = self.progress;
-        setScroll(p);
-        setProgress(p < 0.4 ? 0.5 : 0.5 + ((p - 0.4) / 0.6) * 0.5);
-      },
+  const p = self.progress;
+  setScroll(p);
+  setProgress(p < 0.4 ? 0.6 : 0.6 + ((p - 0.4) / 0.6) * 0.4);
+},
     });
     return () => trigger.kill();
   }, []);
