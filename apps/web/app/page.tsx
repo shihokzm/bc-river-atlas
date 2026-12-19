@@ -1,14 +1,25 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchLatest, fetchRange, fetchSpecies } from '@/src/lib/api';
 import type {
   LatestObservation,
   ObservationRange,
   StationSpecies,
 } from '@/src/lib/types';
-import LatestCard from '@/src/lib/components/LatestCard';
-import SpeciesCard from '@/src/lib/components/SpeciesCard';
-import RangeCard from '@/src/lib/components/RangeCard';
+import LatestCard from '@/src/components/LatestCard';
+import SpeciesCard from '@/src/components/SpeciesCard';
+import RangeCard from '@/src/components/RangeCard';
+import { AtlasMap } from '@/src/components/map';
+import { RiverScene, type Species } from '@/src/components/river';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+// RiverScene can draw only these fish models. Species per river come from /species.
+const FISH_MODELS: Species[] = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'];
+
+function toFishModel(name: string): Species | null {
+  return FISH_MODELS.find((s) => s === name) ?? null;
+}
 
 export default function Home() {
   const [latest, setLatest] = useState<LatestObservation | null>(null);
@@ -17,7 +28,12 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [stationNumber, setStationNumber] = useState<string>('08HA011');
-
+  const [focus, setFocus] = useState('overview');
+  const [light, setLight] = useState<'day' | 'dawn' | 'night'>('day');
+  const [progress, setProgress] = useState(0.5);
+  const riverSection = useRef<HTMLElement>(null);
+  const [scroll, setScroll] = useState(0);
+  const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
@@ -44,27 +60,87 @@ export default function Home() {
     }
     fetchData();
   }, [stationNumber]);
-
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const trigger = ScrollTrigger.create({
+      trigger: riverSection.current,
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+      onUpdate: (self) => {
+        const p = self.progress;
+        setScroll(p);
+        setProgress(p < 0.4 ? 0.6 : 0.6 + ((p - 0.4) / 0.6) * 0.4);
+      },
+    });
+    return () => trigger.kill();
+  }, []);
   return (
     <>
-      {error && <div>{error}</div>}
-      {loading && <div>Loading</div>}
-
-      {!loading && <LatestCard latest={latest} />}
-
-      {!loading && <RangeCard range={range} />}
-
-      {!loading && species ? (
-        species.species.length === 0 ? (
-          <p>No salmon species recorded in DFO NuSEDS for this river.</p>
-        ) : (
-          <div>
-            {species.species.map((salmon) => (
-              <SpeciesCard key={salmon.species} salmon={salmon} />
-            ))}
+      <section ref={riverSection} className="relative h-[500vh]">
+        <div className="sticky top-0 h-dvh">
+          <div className="absolute inset-0">
+            <RiverScene
+              progress={progress}
+              light={light}
+              selectedSpecies={selectedSpecies}
+              reducedMotion={false}
+            />
           </div>
-        )
-      ) : null}
+
+          <div
+            className="absolute inset-0 z-[5]"
+            style={{
+              opacity: 1 - Math.min(1, Math.max(0, (scroll - 0.32) / 0.08)),
+            }}
+            hidden={scroll >= 0.4}
+          >
+            <AtlasMap
+              light={light}
+              focus={focus}
+              reducedMotion={false}
+              flight={Math.min(1, scroll / 0.4)}
+              onSelectRiver={setFocus}
+            />
+          </div>
+
+          {scroll >= 0.4 && progress < 0.7 && (
+            <div className="absolute left-4 top-4 z-10 w-[min(520px,calc(100%-2rem))] rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-6">
+              <RangeCard range={range} />
+            </div>
+          )}
+
+          {progress > 0.9 && (
+            <div className="absolute left-4 top-4 z-10 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-6">
+              {!loading && <LatestCard latest={latest} />}
+              {!loading && species ? (
+                species.species.length === 0 ? (
+                  <p>
+                    No salmon species recorded in DFO NuSEDS for this river.
+                  </p>
+                ) : (
+                  <div className="flex flex-col gap-2">
+                    {species.species.map((salmon) => (
+                      <SpeciesCard
+                        key={salmon.species}
+                        salmon={salmon}
+                        selected={selectedSpecies === salmon.species}
+                        onSelect={() =>
+                          setSelectedSpecies(
+                            selectedSpecies === salmon.species
+                              ? null
+                              : toFishModel(salmon.species),
+                          )
+                        }
+                      />
+                    ))}
+                  </div>
+                )
+              ) : null}
+            </div>
+          )}
+        </div>
+      </section>
     </>
   );
 }
