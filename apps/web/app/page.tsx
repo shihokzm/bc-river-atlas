@@ -10,9 +10,16 @@ import LatestCard from '@/src/components/LatestCard';
 import SpeciesCard from '@/src/components/SpeciesCard';
 import RangeCard from '@/src/components/RangeCard';
 import { AtlasMap } from '@/src/components/map';
-import { RiverScene } from '@/src/components/river';
+import { RiverScene, type Species } from '@/src/components/river';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+// RiverScene can draw only these fish models. Species per river come from /species.
+const FISH_MODELS: Species[] = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'];
+
+function toFishModel(name: string): Species | null {
+  return FISH_MODELS.find((s) => s === name) ?? null;
+}
 
 export default function Home() {
   const [latest, setLatest] = useState<LatestObservation | null>(null);
@@ -26,6 +33,7 @@ export default function Home() {
   const [progress, setProgress] = useState(0.5);
   const riverSection = useRef<HTMLElement>(null);
   const [scroll, setScroll] = useState(0);
+  const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
@@ -75,7 +83,7 @@ export default function Home() {
             <RiverScene
               progress={progress}
               light={light}
-              selectedSpecies={null}
+              selectedSpecies={selectedSpecies}
               reducedMotion={false}
             />
           </div>
@@ -113,7 +121,18 @@ export default function Home() {
                 ) : (
                   <div className="flex flex-col gap-2">
                     {species.species.map((salmon) => (
-                      <SpeciesCard key={salmon.species} salmon={salmon} />
+                      <SpeciesCard
+                        key={salmon.species}
+                        salmon={salmon}
+                        selected={selectedSpecies === salmon.species}
+                        onSelect={() =>
+                          setSelectedSpecies(
+                            selectedSpecies === salmon.species
+                              ? null
+                              : toFishModel(salmon.species),
+                          )
+                        }
+                      />
                     ))}
                   </div>
                 )
