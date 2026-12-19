@@ -13,6 +13,7 @@ import { AtlasMap } from '@/src/components/map';
 import { RiverScene, type Species } from '@/src/components/river';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import LightSwitch, { lightForNow, type Light, type LightMode } from "@/src/components/LightSwitch";
 
 // RiverScene can draw only these fish models. Species per river come from /species.
 const FISH_MODELS: Species[] = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'];
@@ -29,11 +30,21 @@ export default function Home() {
   const [loading, setLoading] = useState<boolean>(true);
   const [stationNumber, setStationNumber] = useState<string>('08HA011');
   const [focus, setFocus] = useState('overview');
-  const [light, setLight] = useState<'day' | 'dawn' | 'night'>('day');
   const [progress, setProgress] = useState(0.5);
   const riverSection = useRef<HTMLElement>(null);
   const [scroll, setScroll] = useState(0);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
+const [lightMode, setLightMode] = useState<LightMode>("auto");
+const [autoLight, setAutoLight] = useState<Light>("day");
+
+useEffect(() => {
+  setAutoLight(lightForNow());
+  const id = setInterval(() => setAutoLight(lightForNow()), 60_000);
+  return () => clearInterval(id);
+}, []);
+
+const light = lightMode === "auto" ? autoLight : lightMode;
+
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
@@ -77,6 +88,7 @@ export default function Home() {
   }, []);
   return (
     <>
+    <LightSwitch mode={lightMode} onChange={setLightMode} />
       <section ref={riverSection} className="relative h-[500vh]">
         <div className="sticky top-0 h-dvh">
           <div className="absolute inset-0">
