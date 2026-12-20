@@ -40,7 +40,7 @@ export const RIVERS: AtlasRiver[] = [
     stationNumber: '08HA011',
     // Taken from the prototype. Verify against ECCC station metadata.
     station: [-123.71447, 48.77308],
-    camera: { center: [-123.853, 48.795], zoom: 9.9, pitch: 43 },
+    camera: { center: [-123.853, 48.795], zoom: 10.8, pitch: 45 },
   },
 ];
 

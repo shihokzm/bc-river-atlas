@@ -13,7 +13,11 @@ import { AtlasMap } from '@/src/components/map';
 import { RiverScene, type Species } from '@/src/components/river';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import LightSwitch, { lightForNow, type Light, type LightMode } from "@/src/components/LightSwitch";
+import LightSwitch, {
+  lightForNow,
+  type Light,
+  type LightMode,
+} from '@/src/components/LightSwitch';
 
 // RiverScene can draw only these fish models. Species per river come from /species.
 const FISH_MODELS: Species[] = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'];
@@ -34,16 +38,28 @@ export default function Home() {
   const riverSection = useRef<HTMLElement>(null);
   const [scroll, setScroll] = useState(0);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
-const [lightMode, setLightMode] = useState<LightMode>("auto");
-const [autoLight, setAutoLight] = useState<Light>("day");
+  const [lightMode, setLightMode] = useState<LightMode>('auto');
+  const [autoLight, setAutoLight] = useState<Light>('day');
+  const [entered, setEntered] = useState(false);
+  function selectRiver(id: string) {
+    setFocus(id);
+    // Let the camera fly in before switching to the river view.
+    setTimeout(() => setEntered(true), 1400);
+  }
 
-useEffect(() => {
-  setAutoLight(lightForNow());
-  const id = setInterval(() => setAutoLight(lightForNow()), 60_000);
-  return () => clearInterval(id);
-}, []);
+  function backToMap() {
+    setEntered(false);
+    setFocus('overview');
+    setProgress(0.6);
+    window.scrollTo({ top: 0 });
+  }
+  useEffect(() => {
+    setAutoLight(lightForNow());
+    const id = setInterval(() => setAutoLight(lightForNow()), 60_000);
+    return () => clearInterval(id);
+  }, []);
 
-const light = lightMode === "auto" ? autoLight : lightMode;
+  const light = lightMode === 'auto' ? autoLight : lightMode;
 
   useEffect(() => {
     async function fetchData() {
@@ -72,6 +88,7 @@ const light = lightMode === "auto" ? autoLight : lightMode;
     fetchData();
   }, [stationNumber]);
   useEffect(() => {
+    if (!entered || !riverSection.current) return;
     gsap.registerPlugin(ScrollTrigger);
     const trigger = ScrollTrigger.create({
       trigger: riverSection.current,
@@ -81,15 +98,18 @@ const light = lightMode === "auto" ? autoLight : lightMode;
       onUpdate: (self) => {
         const p = self.progress;
         setScroll(p);
-        setProgress(p < 0.4 ? 0.6 : 0.6 + ((p - 0.4) / 0.6) * 0.4);
+        setProgress(p < 0.3 ? 0.6 : 0.6 + ((p - 0.3) / 0.7) * 0.4);
       },
     });
     return () => trigger.kill();
-  }, []);
+  }, [entered]);
   return (
     <>
-    <LightSwitch mode={lightMode} onChange={setLightMode} />
-      <section ref={riverSection} className="relative h-[500vh]">
+      <LightSwitch mode={lightMode} onChange={setLightMode} />
+      <section
+        ref={riverSection}
+        className={`relative ${entered ? 'h-[400vh]' : 'h-dvh'}`}
+      >
         <div className="sticky top-0 h-dvh">
           <div className="absolute inset-0">
             <RiverScene
@@ -101,29 +121,36 @@ const light = lightMode === "auto" ? autoLight : lightMode;
           </div>
 
           <div
-            className="absolute inset-0 z-[5]"
-            style={{
-              opacity: 1 - Math.min(1, Math.max(0, (scroll - 0.32) / 0.08)),
-            }}
-            hidden={scroll >= 0.4}
+            className={`absolute inset-0 z-[5] transition-opacity duration-700 ${
+              entered ? 'pointer-events-none opacity-0' : 'opacity-100'
+            }`}
           >
             <AtlasMap
               light={light}
               focus={focus}
               reducedMotion={false}
-              flight={Math.min(1, scroll / 0.4)}
-              onSelectRiver={setFocus}
+              onSelectRiver={selectRiver}
             />
           </div>
 
-          {scroll >= 0.4 && progress < 0.7 && (
-            <div className="absolute left-4 top-4 z-10 w-[min(520px,calc(100%-2rem))] rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-6">
+          {entered && (
+            <button
+              type="button"
+              onClick={backToMap}
+              className="absolute left-4 top-4 z-20 flex min-h-11 items-center gap-2 rounded-full bg-[#fffbea]/95 px-4 font-serif text-[15px] text-[#23483f] shadow-[0_2px_10px_#27473b30] ring-1 ring-[#23483f]/10 backdrop-blur hover:bg-white sm:left-6 sm:top-6"
+            >
+              ← Back to map
+            </button>
+          )}
+
+          {entered && scroll < 0.3 && (
+            <div className="absolute left-4 top-20 z-10 w-[min(520px,calc(100%-2rem))] rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
               <RangeCard range={range} />
             </div>
           )}
 
-          {progress > 0.9 && (
-            <div className="absolute left-4 top-4 z-10 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-6">
+          {entered && progress > 0.9 && (
+            <div className="absolute left-4 top-20 z-10 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
               {!loading && <LatestCard latest={latest} />}
               {!loading && species ? (
                 species.species.length === 0 ? (
