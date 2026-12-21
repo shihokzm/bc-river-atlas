@@ -32,7 +32,6 @@ const ATTRIBUTION =
   '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · ' +
   '<a href="https://openfreemap.org/">OpenFreeMap</a> · ' +
   '<a href="https://openmaptiles.org/">© OpenMapTiles</a> · ' +
-  '<a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network">BC FWA</a> · ' +
   '<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen</a>';
 
 /** Visual-only map. The parent owns light, focus and what happens after a river is chosen. */
@@ -334,30 +333,62 @@ export function AtlasMap({
         hidden={!ready}
         onClick={() => dialog.current?.showModal()}
       >
-        Map sources
+        Sources & licences
       </button>
       <dialog ref={dialog} className={styles.notes}>
-        <h2>Map sources</h2>
+        <h2>Sources & licences</h2>
         <p>
           ©{' '}
           <a href="https://www.openstreetmap.org/copyright">
             OpenStreetMap contributors
           </a>{' '}
           via <a href="https://openfreemap.org">OpenFreeMap</a> and{' '}
-          <a href="https://openmaptiles.org">OpenMapTiles</a> (ODbL). River
-          line:{' '}
-          <a href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network">
-            BC Freshwater Atlas
-          </a>
-          . Terrain:{' '}
+          <a href="https://openmaptiles.org">OpenMapTiles</a> (ODbL). Water
+          areas: OpenFreeMap. River line: OpenStreetMap contributors (ODbL).
+          Terrain:{' '}
           <a href="https://registry.opendata.aws/terrain-tiles/">
             Mapzen Terrain Tiles
           </a>
-          .{' '}
-          <a href="https://apps.gov.bc.ca/pub/bcgnws/names/53200.html">
-            Salish Sea
+          .
+        </p>
+        <p>
+          Elevation data, delivered by Mapzen Terrain Tiles: Contains
+          information licensed under the{' '}
+          <a href="https://open.canada.ca/en/open-government-licence-canada">
+            Open Government Licence – Canada
           </a>{' '}
-          · BC Geographical Names.
+          (Natural Resources Canada, CDEM). SRTM and GMTED2010 data courtesy of
+          the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National
+          Oceanic and Atmospheric Administration. Not for navigation.{' '}
+          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">
+            Attribution details
+          </a>
+          .
+        </p>
+        <p>
+          Water level and flow: Data Source: Environment and Climate Change
+          Canada. Contains information licenced under the{' '}
+          <a href="https://eccc-msc.github.io/open-data/licence/readme_en">
+            Data Server End-use Licence
+          </a>{' '}
+          of Environment and Climate Change Canada. Contains information
+          licensed under the{' '}
+          <a href="https://open.canada.ca/en/open-government-licence-canada">
+            Open Government Licence – Canada
+          </a>
+          .
+        </p>
+        <p>
+          Salmon counts: Fisheries and Oceans Canada,{' '}
+          <a href="https://open.canada.ca/data/en/dataset/c48669a3-045b-400d-b730-48aafe8c5ee6">
+            NuSEDS
+          </a>
+          . Contains information licensed under the Open Government Licence –
+          Canada.
+        </p>
+        <p>
+          Software:{' '}
+          <a href="/licenses/THIRD-PARTY-LICENSES.txt">third-party licenses</a>.
         </p>
         <p>
           Terrain facets are derived from elevation data. Water marks are

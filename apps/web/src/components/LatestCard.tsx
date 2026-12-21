@@ -71,7 +71,7 @@ export default function LatestCard({
           rel="noopener noreferrer"
           className="underline decoration-[#23483f]/30 underline-offset-2 hover:decoration-[#cf6748]"
         >
-          ECCC
+          Data Source: Environment and Climate Change Canada
         </a>
       </p>
     </section>
