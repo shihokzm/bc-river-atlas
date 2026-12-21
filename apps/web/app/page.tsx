@@ -19,6 +19,12 @@ import LightSwitch, {
   type LightMode,
 } from '@/src/components/LightSwitch';
 
+// The production build removes license comments from the JavaScript, so the
+// notice from the GSAP package is kept here as text. The GSAP license forbids
+// removing it.
+const GSAP_NOTICE =
+  'GSAP 3.15.1 https://gsap.com @license Copyright 2008-2026, GreenSock. All rights reserved. Subject to the terms at https://gsap.com/standard-license';
+
 // RiverScene can draw only these fish models. Species per river come from /species.
 const FISH_MODELS: Species[] = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'];
 
@@ -105,6 +111,7 @@ export default function Home() {
   }, [entered]);
   return (
     <>
+      <meta name="gsap-license" content={GSAP_NOTICE} />
       <LightSwitch mode={lightMode} onChange={setLightMode} />
       <section
         ref={riverSection}
@@ -173,6 +180,9 @@ export default function Home() {
                         }
                       />
                     ))}
+                    <p className="text-xs text-[#254d41]/70">
+                      Salmon counts: Fisheries and Oceans Canada.
+                    </p>
                   </div>
                 )
               ) : null}
