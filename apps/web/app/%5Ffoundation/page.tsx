@@ -15,6 +15,7 @@ import {
 import AttributeButtons from './AttributeButtons';
 
 const SALMON = ['chinook', 'chum', 'coho', 'pink', 'sockeye'];
+const LOOKS = ['day-standard', 'day-kids', 'night-standard', 'night-kids'];
 const PINS = [
   { name: 'river-pin-desktop', size: 28 },
   { name: 'river-pin-mobile', size: 26 },
@@ -34,6 +35,31 @@ export default function FoundationPage() {
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-10 p-4">
       <AttributeButtons />
+
+      {/* Frames, so each one has its own attributes on <html> and its own width. */}
+      <Section title="Components: desktop">
+        {LOOKS.map((look) => (
+          <iframe
+            key={look}
+            src={`/_foundation/${look}`}
+            title={`${look}, desktop`}
+            className="h-110 w-full border border-line"
+          />
+        ))}
+      </Section>
+
+      <Section title="Components: phone">
+        <div className="flex flex-wrap gap-4">
+          {LOOKS.map((look) => (
+            <iframe
+              key={look}
+              src={`/_foundation/${look}`}
+              title={`${look}, phone`}
+              className="h-180 w-[390px] max-w-full border border-line"
+            />
+          ))}
+        </div>
+      </Section>
 
       <Section title="Logo">
         <div className="self-start bg-sea-light p-4">
