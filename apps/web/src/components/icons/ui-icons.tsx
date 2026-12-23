@@ -17,6 +17,12 @@ export const uiIcons = {
       <path d="M6 3v4m12-4v4M3 10h18M3 5h18v16H3zm5 10h8" />
     </svg>
   ),
+  // Not in design/icons. Drawn to match river-chevron, for a selected RiverLabel.
+  check: (props) => (
+    <svg viewBox="0 0 18 18" strokeWidth="2.15" {...props}>
+      <path d="M3.5 9.5l3.5 3.5 7.5-8" />
+    </svg>
+  ),
   'chevron-down': (props) => (
     <svg viewBox="0 0 24 24" strokeWidth="2" {...props}>
       <path d="M6 9l6 6 6-6" />

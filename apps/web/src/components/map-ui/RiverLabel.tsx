@@ -3,7 +3,7 @@ import { Icon } from '@/src/components/icons';
 type Props = {
   name: string;
   onClick: () => void;
-  /** Just pressed: filled ink. */
+  /** Just pressed: filled ink, with a check mark. */
   selected?: boolean;
   /** Another river is selected. */
   faded?: boolean;
@@ -27,7 +27,7 @@ export default function RiverLabel({
     >
       {name}
       <Icon
-        name="river-chevron"
+        name={selected ? 'check' : 'river-chevron'}
         size={18}
         className={selected ? undefined : 'text-accent'}
       />
