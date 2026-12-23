@@ -33,6 +33,7 @@ When you build a component, list its props in your report so the owner can wire 
 - Colours, fonts, sizes, radius and shadows come from `design/tokens.json`. Do not invent values. Day and Night are the only themes. Standard and Kids are modes.
 - Text: Standard uses Figtree, Kids uses Nunito. The logo is a supplied SVG (Chango outlines): never type it as text, no shadow, no outline.
 - Icons: use the supplied SVGs in `design/icons`. Do not draw new icons. Line icons use `currentColor`.
+- Exception: salmon pictures are `public/salmon/*.svg`, side views of the 3D models in `components/river` (`fishMesh`). Do not use `design/icons/Salmon`. If the models change, export these again.
 - No decoration the design does not show: no extra headings, hints, icon tiles, dashed frames, em dashes in copy.
 - Required wording exactly: "Latest observation" (never "Live"), "Illustrative watershed · Not to scale", "Illustrative fish · not an observation or population count", "Data Source: Environment and Climate Change Canada", "Salmon counts: Fisheries and Oceans Canada.".
 - Missing values show the same dash the app already uses (see `formatValue` in `LatestCard.tsx`). A real 0 stays 0 (use `??`, not `||`).

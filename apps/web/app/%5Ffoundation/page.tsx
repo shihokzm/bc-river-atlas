@@ -184,23 +184,21 @@ export default function FoundationPage() {
         </div>
       </Section>
 
-      {['full', 'selector'].map((set) => (
-        <Section key={set} title={`Salmon: ${set}`}>
-          <div className="grid grid-cols-2 gap-4 text-std-meta sm:grid-cols-3 kids:text-kids-meta">
-            {SALMON.map((name) => (
-              <div key={name}>
-                <Image
-                  src={`/salmon/${set}/${name}.svg`}
-                  alt={name}
-                  width={1000}
-                  height={302}
-                />
-                {name}
-              </div>
-            ))}
-          </div>
-        </Section>
-      ))}
+      <Section title="Salmon">
+        <div className="grid grid-cols-2 gap-4 text-std-meta sm:grid-cols-3 kids:text-kids-meta">
+          {SALMON.map((name) => (
+            <div key={name}>
+              <Image
+                src={`/salmon/${name}.svg`}
+                alt={name}
+                width={1000}
+                height={350}
+              />
+              {name}
+            </div>
+          ))}
+        </div>
+      </Section>
     </main>
   );
 }
