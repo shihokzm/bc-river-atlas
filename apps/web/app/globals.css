@@ -1,26 +1,160 @@
 @import 'tailwindcss';
 @source "../";
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+/* All values come from design/tokens.json. */
+
+/* night:... and kids:... follow the attributes on <html>. */
+@custom-variant night (&:where([data-theme='night'], [data-theme='night'] *));
+@custom-variant kids (&:where([data-mode='kids'], [data-mode='kids'] *));
+
+@theme static {
+  /* Colours: Day. Night overrides are below. */
+  --color-ink: #10302f;
+  --color-ink-2: #37514f;
+  --color-ink-3: #566d6b;
+  --color-surface: #ffffff;
+  --color-surface-2: #edf4f3;
+  --color-line: #d3e0de;
+  --color-accent: #0b6e76;
+  --color-accent-bg: #ddf0ef;
+  --color-on-accent: #ffffff;
+  --color-kids-fill: #ffd54a;
+  --color-kids-line: #10302f;
+  --color-kids-on: #10302f;
+  --color-kids-shadow: #10302f;
+  --color-wash: #e7f8f9;
+  --color-sea-light: #bee5f0;
+  --color-sea: #a6d9e7;
+  --color-sea-deep: #ade0e6;
+  --color-land-light: #c7e1b8;
+  --color-land: #a2cfb1;
+  --color-land-mid: #7fb996;
+  --color-land-dark: #66a787;
+  --color-river-water: #7fc6d6;
+  --color-water-top: #8fd3d9;
+  --color-water-bottom: #5fb5bf;
+  --color-rock: #9dbfa9;
+  --color-tree: #4f8f6e;
+  --color-sun: #fff6d0;
+  --color-sky-night: #16324a;
+  --color-water-night: #1b4f72;
+
+  /* Type: Standard */
+  --text-std-metric: 36px;
+  --text-std-metric--line-height: 40px;
+  --text-std-metric--font-weight: 650;
+  --text-std-chart-value: 32px;
+  --text-std-chart-value--line-height: 36px;
+  --text-std-chart-value--font-weight: 650;
+  --text-std-heading: 20px;
+  --text-std-heading--line-height: 26px;
+  --text-std-heading--font-weight: 650;
+  --text-std-title: 17px;
+  --text-std-title--line-height: 22px;
+  --text-std-title--font-weight: 650;
+  --text-std-label: 16px;
+  --text-std-label--line-height: 22px;
+  --text-std-label--font-weight: 650;
+  --text-std-button: 15px;
+  --text-std-button--line-height: 20px;
+  --text-std-button--font-weight: 650;
+  --text-std-body: 14px;
+  --text-std-body--line-height: 20px;
+  --text-std-body--font-weight: 450;
+  --text-std-small: 13px;
+  --text-std-small--line-height: 18px;
+  --text-std-small--font-weight: 450;
+  --text-std-meta: 12px;
+  --text-std-meta--line-height: 16px;
+  --text-std-meta--font-weight: 450;
+  --text-std-axis: 11px;
+  --text-std-axis--line-height: 14px;
+  --text-std-axis--font-weight: 450;
+
+  /* Type: Kids */
+  --text-kids-metric: 36px;
+  --text-kids-metric--line-height: 40px;
+  --text-kids-metric--font-weight: 800;
+  --text-kids-compare: 22px;
+  --text-kids-compare--line-height: 28px;
+  --text-kids-compare--font-weight: 800;
+  --text-kids-heading: 20px;
+  --text-kids-heading--line-height: 26px;
+  --text-kids-heading--font-weight: 800;
+  --text-kids-title: 17px;
+  --text-kids-title--line-height: 22px;
+  --text-kids-title--font-weight: 800;
+  --text-kids-button: 15px;
+  --text-kids-button--line-height: 20px;
+  --text-kids-button--font-weight: 750;
+  --text-kids-body: 15px;
+  --text-kids-body--line-height: 22px;
+  --text-kids-body--font-weight: 550;
+  --text-kids-small: 13px;
+  --text-kids-small--line-height: 18px;
+  --text-kids-small--font-weight: 550;
+  --text-kids-meta: 12px;
+  --text-kids-meta--line-height: 16px;
+  --text-kids-meta--font-weight: 550;
+
+  /* Spacing */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-kids: 13px;
+  --radius-panel: 20px;
+  --radius-full: 999px;
 }
 
+/* "inline" makes the utilities read these variables when the page runs.
+   Without it Tailwind copies the Day shadow into the class and Night is lost. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-kids: var(--font-nunito), system-ui, sans-serif;
+  --shadow-panel: var(--panel);
+  --shadow-kids-box: var(--kids-box);
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    color-scheme: light;
+    --panel: 0 1px 4px rgba(16, 48, 47, 0.28);
+    --kids-box: 0 3px 0 #10302f;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  [data-theme='night'] {
+    color-scheme: dark;
+    --color-ink: #e6f4f2;
+    --color-ink-2: #bdd6d3;
+    --color-ink-3: #9db8b5;
+    --color-surface: #10302f;
+    --color-surface-2: #1b4543;
+    --color-line: #2d5957;
+    --color-accent: #6fd0d8;
+    --color-accent-bg: #1b4543;
+    --color-on-accent: #10302f;
+    --color-kids-fill: #e2c16a;
+    --color-kids-line: #6f9e9a;
+    --color-kids-shadow: #081c1b;
+    --color-wash: #10302f;
+    --panel: 0 1px 4px rgba(0, 0, 0, 0.45);
+    --kids-box: 0 3px 0 #081c1b;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-figtree), system-ui, sans-serif;
+  }
+
+  [data-mode='kids'] body {
+    font-family: var(--font-nunito), system-ui, sans-serif;
+  }
 }
