@@ -1,0 +1,6 @@
+<svg font-family="Figtree, Arial, sans-serif" font-weight="600" viewBox="0 0 330 96" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#10302f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M20 28l34-17 34 17v40L54 85 20 68zM20 28l34 17 34-17M54 45v40"/>
+ <path d="M54 11v39M20 68l34-18 34 18" stroke-dasharray="3 4" stroke-width="1.1"/>
+ <path d="M27 48q4-3 8 2t9 3m-17 3q4-3 8 2t9 3" stroke-width="1.5"/>
+ <g stroke="none"><text fill="#10302F" x="115" y="44" font-size="22" letter-spacing="-.7">1 m³ = 1,000 L</text>
+ <text fill="#10302F" x="115" y="66" style="font-weight:540" font-size="14">One cubic metre of water</text></g></svg>

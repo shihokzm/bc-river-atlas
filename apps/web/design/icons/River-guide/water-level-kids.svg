@@ -1,0 +1,9 @@
+<svg font-family="Figtree, Arial, sans-serif" font-weight="600" viewBox="0 0 330 110" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#10302f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M4 33q8-6 16 0t16 0M55 33q8-6 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0"/>
+ <path d="M4 100l17-4 16 3M55 100l33-3 24 4 34-1 19 3 33-1 19-4 36 3 17-2 20 3 16-5 20 2" stroke-width="1.25"/>
+ <path d="M122 100q2-9 9-9t11 9M271 99q6-10 12 1M206 99l-4-7m4 7 2-11m-2 11 6-5" stroke-width="1.3"/>
+ <rect x="36" y="8" width="19" height="96" rx="3"/>
+ <path d="M55 20h-6m6 13H42m13 12h-6m6 12h-9m9 12h-6m6 12H42m13 12h-6"/>
+ <path d="M55 81h271" stroke-dasharray="4 4" stroke-width="1.2"/>
+ <path d="M87 36v42m-5-36 5-6 5 6m-10 30 5 6 5-6"/>
+ <g stroke="none"><text fill="#10302F" x="104" y="61" font-size="15">Water level</text><text fill="#10302F" x="20" y="85" font-size="13">0</text><text fill="#10302F" x="205" y="19" font-size="13">Water surface</text><text fill="#10302F" text-anchor="end" x="320" y="74" font-size="12.5">Zero mark</text></g></svg>
