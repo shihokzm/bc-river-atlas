@@ -91,7 +91,7 @@ function MapPage() {
           )}
 
           {entered && scroll < 0.3 && (
-            <div className="absolute left-4 top-20 z-10 w-[min(520px,calc(100%-2rem))] rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
+            <div className="absolute left-4 top-32 z-10 w-[min(520px,calc(100%-2rem))] rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
               <RangeCard range={range} />
             </div>
           )}
