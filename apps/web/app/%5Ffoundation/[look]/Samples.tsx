@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import InfoBar from '@/src/components/cards/InfoBar';
+import StatusCard from '@/src/components/cards/StatusCard';
 import { Icon } from '@/src/components/icons';
 import RiverBar from '@/src/components/map-ui/RiverBar';
 import RiverLabel from '@/src/components/map-ui/RiverLabel';
@@ -23,6 +25,15 @@ const METRICS = [
   { value: 'level', label: 'Water level' },
   { value: 'flow', label: 'Flow rate' },
 ] as const;
+
+const LATEST = {
+  stationNumber: '08HA011',
+  observedAt: '2026-12-22T18:00:00Z',
+  level: 1.24,
+  discharge: 48.6,
+  levelSymbol: null,
+  dischargeSymbol: null,
+};
 
 const noop = () => {};
 const row = 'flex flex-wrap items-center gap-4';
@@ -105,6 +116,20 @@ export default function Samples({ theme, mode }: Props) {
           onChange={setMetric}
           look="outline"
         />
+      </div>
+
+      <div className="flex flex-wrap items-start gap-4 bg-land-light p-4">
+        <InfoBar latest={LATEST} onTrendsClick={noop} />
+        <InfoBar latest={{ ...LATEST, level: null }} onTrendsClick={noop} />
+        <InfoBar
+          latest={LATEST}
+          onTrendsClick={noop}
+          olderText="Last reading 3 hours ago"
+        />
+        <InfoBar latest={{ ...LATEST, discharge: 0 }} onTrendsClick={noop} />
+        <StatusCard status="loading" onRetry={noop} />
+        <StatusCard status="error" onRetry={noop} />
+        <StatusCard status="empty" onRetry={noop} />
       </div>
     </main>
   );
