@@ -118,9 +118,11 @@ function MapPage() {
               <SpeciesPanel
                 species={species.species}
                 selected={selectedSpecies}
-                onSelect={(name) => {
-                  /* 同じ種なら null、違う種なら toFishModel(name) */
-                }}
+                onSelect={(name) =>
+                  setSelectedSpecies(
+                    name === selectedSpecies ? null : toFishModel(name),
+                  )
+                }
                 open={salmonOpen}
                 onOpenChange={setSalmonOpen}
               />
