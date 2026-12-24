@@ -37,7 +37,7 @@ function MapPage() {
   const [entered, setEntered] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
-const [salmonOpen, setSalmonOpen] = useState(true);
+  const [salmonOpen, setSalmonOpen] = useState(true);
 
   const river = RIVERS.find((r) => r.id === focus);
   const { latest, range, species, error, loading, retry } =
@@ -113,19 +113,19 @@ const [salmonOpen, setSalmonOpen] = useState(true);
             </div>
           )}
 
-         {entered && progress > 0.9 && species && (
-  <div className="absolute left-4 top-32 z-10 max-w-[calc(100%-2rem)] sm:top-24">
-    <SpeciesPanel
-      species={species.species}
-      selected={selectedSpecies}
-      onSelect={(name) => {
-        /* 同じ種なら null、違う種なら toFishModel(name) */
-      }}
-      open={salmonOpen}
-      onOpenChange={setSalmonOpen}
-    />
-  </div>
-)}
+          {entered && progress > 0.9 && species && (
+            <div className="absolute left-4 top-32 z-10 max-w-[calc(100%-2rem)] sm:top-24">
+              <SpeciesPanel
+                species={species.species}
+                selected={selectedSpecies}
+                onSelect={(name) => {
+                  /* 同じ種なら null、違う種なら toFishModel(name) */
+                }}
+                open={salmonOpen}
+                onOpenChange={setSalmonOpen}
+              />
+            </div>
+          )}
         </div>
       </section>
     </>
