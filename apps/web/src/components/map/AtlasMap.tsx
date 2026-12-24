@@ -1,8 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import RiverLabel from '@/src/components/map-ui/RiverLabel';
 import { addWaves, atlasStyle, PALETTES, pigment } from './atlasStyle';
 import {
   ATLAS_FILES,
@@ -45,7 +47,7 @@ export function AtlasMap({
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const labelEls = useRef<(HTMLElement | null)[]>([]);
-  const markerEls = useRef<(HTMLButtonElement | null)[]>([]);
+  const markerEls = useRef<(HTMLDivElement | null)[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
   const latest = useRef({ focus, reducedMotion, flight, onSelectRiver });
   const [labels, setLabels] = useState<Label[]>([]);
@@ -241,7 +243,7 @@ export function AtlasMap({
       const m = markerEls.current[i];
       if (!m) return;
       const a = map.project(r.station);
-      m.style.transform = `translate(${a.x - 7.5}px, ${a.y - 22}px)`;
+      m.style.transform = `translate(${a.x}px, ${a.y}px)`;
       m.style.visibility =
         a.x < -4 || a.x > w + 4 || a.y < -4 || a.y > h + 4
           ? 'hidden'
@@ -312,19 +314,40 @@ export function AtlasMap({
           </div>
         ))}
         {RIVERS.map((r, i) => (
-          <button
+          // A point at the station: the pin is centred on it, the label is beside it.
+          <div
             key={r.id}
-            type="button"
             ref={(n) => {
               markerEls.current[i] = n;
             }}
             className={styles.station}
-            aria-label={`Select the ${r.name} (station ${r.stationNumber})`}
-            onClick={() => onSelectRiver?.(r.id)}
           >
-            <i />
-            <span>{r.name}</span>
-          </button>
+            {/* Pressing the pin is the same as pressing the label. */}
+            <Image
+              src="/map-pins/river-pin-mobile.svg"
+              alt=""
+              width={26}
+              height={26}
+              className="absolute max-w-none -translate-1/2 sm:hidden"
+              onClick={() => onSelectRiver?.(r.id)}
+            />
+            <Image
+              src="/map-pins/river-pin-desktop.svg"
+              alt=""
+              width={28}
+              height={28}
+              className="absolute hidden max-w-none -translate-1/2 sm:block"
+              onClick={() => onSelectRiver?.(r.id)}
+            />
+            <div className="absolute left-5 -translate-y-1/2">
+              <RiverLabel
+                name={r.name}
+                selected={focus === r.id}
+                faded={focus !== r.id && RIVERS.some((o) => o.id === focus)}
+                onClick={() => onSelectRiver?.(r.id)}
+              />
+            </div>
+          </div>
         ))}
       </div>
       <button
