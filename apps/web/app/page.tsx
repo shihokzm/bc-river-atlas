@@ -14,6 +14,8 @@ import { RIVERS } from '@/src/components/map';
 import RiverBar from '@/src/components/map-ui/RiverBar';
 import { useStationData } from '@/src/hooks/useStationData';
 import { useRiverScroll } from '@/src/hooks/useRiverScroll';
+import InfoBar from '@/src/components/cards/InfoBar';
+import StatusCard from '@/src/components/cards/StatusCard';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -34,11 +36,11 @@ function MapPage() {
   const [focus, setFocus] = useState('overview');
   const riverSection = useRef<HTMLElement>(null);
   const [entered, setEntered] = useState(false);
-
+  const [trendsOpen, setTrendsOpen] = useState(false);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
 
   const river = RIVERS.find((r) => r.id === focus);
-  const { latest, range, species, error, loading } =
+  const { latest, range, species, error, loading, retry } =
     useStationData(stationNumber);
   const { scroll, progress, reset } = useRiverScroll(riverSection, entered);
 
@@ -89,10 +91,25 @@ function MapPage() {
               <RiverBar riverName={river.name} onBack={backToMap} />
             </div>
           )}
-
           {entered && scroll < 0.3 && (
-            <div className="absolute left-4 top-32 z-10 w-[min(520px,calc(100%-2rem))] rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
-              <RangeCard range={range} />
+            <div className="absolute left-4 top-32 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 sm:top-24">
+              {loading ? (
+                <StatusCard status="loading" onRetry={retry} />
+              ) : latest ? (
+                <InfoBar
+                  latest={latest}
+                  onTrendsClick={() => setTrendsOpen((current) => !current)}
+                />
+              ) : error ? (
+                <StatusCard status="error" onRetry={retry} />
+              ) : (
+                <StatusCard status="empty" onRetry={retry} />
+              )}
+              {trendsOpen && range && (
+                <div className="w-[520px] max-w-full rounded-panel bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-panel">
+                  <RangeCard range={range} />
+                </div>
+              )}
             </div>
           )}
 
