@@ -12,7 +12,7 @@ export function useStationData(stationNumber: string) {
   const [species, setSpecies] = useState<StationSpecies | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let cancelled = false;
     async function fetchData() {
@@ -55,7 +55,11 @@ export function useStationData(stationNumber: string) {
     return () => {
       cancelled = true;
     };
-  }, [stationNumber]);
+  }, [attempt, stationNumber]);
 
-  return { latest, range, species, error, loading };
+  function retry() {
+    setAttempt((prev) => prev + 1);
+  }
+
+  return { latest, range, species, error, loading, retry };
 }
