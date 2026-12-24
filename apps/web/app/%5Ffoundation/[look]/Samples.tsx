@@ -4,9 +4,19 @@ import { useEffect, useState } from 'react';
 import InfoBar from '@/src/components/cards/InfoBar';
 import SpeciesPanel from '@/src/components/cards/SpeciesPanel';
 import StatusCard from '@/src/components/cards/StatusCard';
+import ChartPanel from '@/src/components/charts/ChartPanel';
+import ChartShell, { type Metric } from '@/src/components/charts/ChartShell';
+import FlowCompare from '@/src/components/charts/FlowCompare';
+import WaterCompare from '@/src/components/charts/WaterCompare';
+import GuideAccordion, {
+  type GuideTopic,
+} from '@/src/components/dialogs/GuideAccordion';
+import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 import { Icon } from '@/src/components/icons';
+import MapHero from '@/src/components/map-ui/MapHero';
 import RiverBar from '@/src/components/map-ui/RiverBar';
 import RiverLabel from '@/src/components/map-ui/RiverLabel';
+import SceneControls from '@/src/components/map-ui/SceneControls';
 import TopControls from '@/src/components/map-ui/TopControls';
 import Button from '@/src/components/ui/Button';
 import SegmentedControl from '@/src/components/ui/SegmentedControl';
@@ -45,6 +55,16 @@ const SPECIES = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'].map((name) => ({
   latestCountedYear: 2015,
 }));
 
+// Made-up hourly values, with a gap of 20 hours.
+const HOURS = { '24h': 24, '7d': 168, '30d': 720 };
+const POINTS = Array.from({ length: 721 }, (_, i) => ({
+  observedAt: new Date(
+    Date.UTC(2026, 11, 22, 18) - (720 - i) * 3_600_000,
+  ).toISOString(),
+  level: 1.24 + Math.sin(i / 40) * 0.2 - (720 - i) / 2000,
+  discharge: 48.6 + Math.sin(i / 40) * 15 - (720 - i) / 40,
+})).filter((_, i) => i < 610 || i > 630);
+
 const noop = () => {};
 const row = 'flex flex-wrap items-center gap-4';
 
@@ -57,6 +77,8 @@ export default function Samples({ theme, mode }: Props) {
   const [period, setPeriod] = useState<'24h' | '7d' | '30d'>('7d');
   const [kidsPeriod, setKidsPeriod] = useState<'1h' | '1d'>('1d');
   const [metric, setMetric] = useState<'level' | 'flow'>('level');
+  const [chart, setChart] = useState<Metric>('level');
+  const [guide, setGuide] = useState<GuideTopic | null>('water-level');
   const [salmon, setSalmon] = useState<string | null>('Sockeye');
   const [salmonOpen, setSalmonOpen] = useState(true);
 
@@ -173,6 +195,73 @@ export default function Samples({ theme, mode }: Props) {
           open={false}
           onOpenChange={noop}
         />
+      </div>
+
+      <div className="flex flex-wrap items-start gap-4 bg-land-light p-4">
+        {[POINTS.slice(-HOURS[period]), []].map((points) => (
+          <ChartPanel
+            key={points.length}
+            metric={chart}
+            onMetricChange={setChart}
+            period={period}
+            onPeriodChange={setPeriod}
+            points={points}
+            value={points.at(-1)?.[chart] ?? null}
+            onClose={noop}
+            place="Cowichan River"
+            stationNumber="08HA011"
+          />
+        ))}
+        {(['level', 'discharge'] as const).map((metric) => (
+          <ChartShell
+            key={metric}
+            metric={metric}
+            onMetricChange={noop}
+            onClose={noop}
+            place="Cowichan River"
+            stationNumber="08HA011"
+          >
+            {metric === 'level' ? (
+              <WaterCompare
+                earlierLabel="Yesterday"
+                nowLabel="Today"
+                earlier={1.058}
+                now={1.24}
+                changeText="+18.2 cm"
+                sentence="The water rose by 18.2 cm in the last day!"
+              />
+            ) : (
+              <FlowCompare
+                earlierLabel="Yesterday"
+                nowLabel="Today"
+                earlier={36.2}
+                now={48.6}
+                sentence="At this rate, the river could fill a swimming pool in about 5 minutes and 12 seconds."
+              />
+            )}
+          </ChartShell>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-start gap-4 bg-land-light p-4">
+        <GuideAccordion
+          open={guide}
+          onOpenChange={setGuide}
+          onSourcesClick={noop}
+          onClose={noop}
+        />
+        <SourcesPanel onClose={noop} />
+      </div>
+
+      <div className="flex flex-col gap-4 bg-sea-light">
+        {/* Sample copy. */}
+        <MapHero title="Discover" highlight="BC rivers">
+          Water levels, flow rates and salmon records on one map.
+        </MapHero>
+        <SceneControls underwater={false} onBackToSurface={noop} />
+        <div className="p-4">
+          <SceneControls underwater onBackToSurface={noop} />
+        </div>
       </div>
     </main>
   );
