@@ -1,23 +1,19 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
-import { fetchLatest, fetchRange, fetchSpecies } from '@/src/lib/api';
-import type {
-  LatestObservation,
-  ObservationRange,
-  StationSpecies,
-} from '@/src/lib/types';
+import { useState, useRef } from 'react';
 import LatestCard from '@/src/components/LatestCard';
 import SpeciesCard from '@/src/components/SpeciesCard';
 import RangeCard from '@/src/components/RangeCard';
 import { AtlasMap } from '@/src/components/map';
 import { RiverScene, type Species } from '@/src/components/river';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import LightSwitch, {
-  lightForNow,
-  type Light,
-  type LightMode,
-} from '@/src/components/LightSwitch';
+import {
+  DisplaySettingsProvider,
+  useSettings,
+} from '@/src/lib/SettingsContext';
+import TopControls from '@/src/components/map-ui/TopControls';
+import { RIVERS } from '@/src/components/map';
+import RiverBar from '@/src/components/map-ui/RiverBar';
+import { useStationData } from '@/src/hooks/useStationData';
+import { useRiverScroll } from '@/src/hooks/useRiverScroll';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -32,21 +28,20 @@ function toFishModel(name: string): Species | null {
   return FISH_MODELS.find((s) => s === name) ?? null;
 }
 
-export default function Home() {
-  const [latest, setLatest] = useState<LatestObservation | null>(null);
-  const [range, setRange] = useState<ObservationRange | null>(null);
-  const [species, setSpecies] = useState<StationSpecies | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+function MapPage() {
+  const settings = useSettings();
   const [stationNumber, setStationNumber] = useState<string>('08HA011');
   const [focus, setFocus] = useState('overview');
-  const [progress, setProgress] = useState(0.5);
   const riverSection = useRef<HTMLElement>(null);
-  const [scroll, setScroll] = useState(0);
-  const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
-  const [lightMode, setLightMode] = useState<LightMode>('auto');
-  const [autoLight, setAutoLight] = useState<Light>('day');
   const [entered, setEntered] = useState(false);
+
+  const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
+
+  const river = RIVERS.find((r) => r.id === focus);
+  const { latest, range, species, error, loading } =
+    useStationData(stationNumber);
+  const { scroll, progress, reset } = useRiverScroll(riverSection, entered);
+
   function selectRiver(id: string) {
     setFocus(id);
     // Let the camera fly in before switching to the river view.
@@ -56,63 +51,13 @@ export default function Home() {
   function backToMap() {
     setEntered(false);
     setFocus('overview');
-    setProgress(0.6);
+    reset();
     window.scrollTo({ top: 0 });
   }
-  useEffect(() => {
-    setAutoLight(lightForNow());
-    const id = setInterval(() => setAutoLight(lightForNow()), 60_000);
-    return () => clearInterval(id);
-  }, []);
 
-  const light = lightMode === 'auto' ? autoLight : lightMode;
-
-  useEffect(() => {
-    async function fetchData() {
-      setLoading(true);
-      setError(null);
-      try {
-        const latestData = await fetchLatest(stationNumber);
-        if (latestData) {
-          setLatest(latestData);
-        }
-        const rangeData = await fetchRange(stationNumber);
-        if (rangeData) {
-          setRange(rangeData);
-        }
-        const speciesData = await fetchSpecies(stationNumber);
-        if (speciesData) {
-          setSpecies(speciesData);
-        }
-      } catch (e) {
-        setError('Failed to fetch data');
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchData();
-  }, [stationNumber]);
-  useEffect(() => {
-    if (!entered || !riverSection.current) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const trigger = ScrollTrigger.create({
-      trigger: riverSection.current,
-      start: 'top top',
-      end: 'bottom bottom',
-      scrub: true,
-      onUpdate: (self) => {
-        const p = self.progress;
-        setScroll(p);
-        setProgress(p < 0.3 ? 0.6 : 0.6 + ((p - 0.3) / 0.7) * 0.4);
-      },
-    });
-    return () => trigger.kill();
-  }, [entered]);
   return (
     <>
       <meta name="gsap-license" content={GSAP_NOTICE} />
-      <LightSwitch mode={lightMode} onChange={setLightMode} />
       <section
         ref={riverSection}
         className={`relative ${entered ? 'h-[400vh]' : 'h-dvh'}`}
@@ -121,7 +66,7 @@ export default function Home() {
           <div className="absolute inset-0">
             <RiverScene
               progress={progress}
-              light={light}
+              light={settings.theme}
               selectedSpecies={selectedSpecies}
               reducedMotion={false}
             />
@@ -133,21 +78,16 @@ export default function Home() {
             }`}
           >
             <AtlasMap
-              light={light}
+              light={settings.theme}
               focus={focus}
               reducedMotion={false}
               onSelectRiver={selectRiver}
             />
           </div>
-
-          {entered && (
-            <button
-              type="button"
-              onClick={backToMap}
-              className="absolute left-4 top-4 z-20 flex min-h-11 items-center gap-2 rounded-full bg-[#fffbea]/95 px-4 font-serif text-[15px] text-[#23483f] shadow-[0_2px_10px_#27473b30] ring-1 ring-[#23483f]/10 backdrop-blur hover:bg-white sm:left-6 sm:top-6"
-            >
-              ← Back to map
-            </button>
+          {entered && river && (
+            <div className="absolute left-4 top-4 z-20 max-w-[calc(100%-138px)]">
+              <RiverBar riverName={river.name} onBack={backToMap} />
+            </div>
           )}
 
           {entered && scroll < 0.3 && (
@@ -191,5 +131,33 @@ export default function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+function HomeContext() {
+  const settings = useSettings();
+  const [aboutOpen, setAboutOpen] = useState<boolean>(false);
+  return (
+    <>
+      <div className="fixed right-4 top-4 z-20">
+        <TopControls
+          mode={settings.mode}
+          onModeChange={settings.setMode}
+          theme={settings.theme}
+          onThemeChange={settings.setTheme}
+          aboutOpen={aboutOpen}
+          onAboutClick={() => setAboutOpen((prev) => !prev)}
+        />
+      </div>
+      <MapPage />
+    </>
+  );
+}
+
+export default function Home() {
+  return (
+    <DisplaySettingsProvider>
+      <HomeContext />
+    </DisplaySettingsProvider>
   );
 }

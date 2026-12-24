@@ -3,15 +3,18 @@
 This is the Next.js front end of BC River Atlas (Next.js App Router, Tailwind v4, Mapbox GL JS 3.33.0, Three.js, GSAP ScrollTrigger, Recharts). The design is in `design/` (read `design/design-system.md` first).
 
 ## The owner writes the logic. You write the look.
+
 - Do NOT change the data flow or state in `app/page.tsx`: fetching (`fetchLatest`, `fetchRange`, `fetchSpecies`), `stationNumber`, `focus`, `entered`, `progress`, `scroll`, `selectedSpecies`, the GSAP ScrollTrigger. If a visual change needs a new prop or state, stop and say what you need. Do not edit it yourself.
 - Do NOT touch `apps/api`, `supabase/`, `.github/`, `public/map/*.json`, `public/licenses/`.
 - Do NOT touch the internals of `components/map` and `components/river` (Mapbox style and Three.js). Props may be added only when asked.
 - Components for the look take props and draw. No fetching inside them.
 
 ## Who writes what
+
 The owner is using this project to learn, so the split matters.
 
 Owner writes (do not write these, even if it looks quick; explain or review if asked):
+
 - custom hooks: `useStationData` (fetching and loading/error state), `useRiverScroll` (ScrollTrigger, scroll and progress)
 - the Context for mode (standard/kids) and theme (day/night) and its handlers
 - wiring in `app/page.tsx`: which state goes to which component, what happens on click
@@ -19,6 +22,7 @@ Owner writes (do not write these, even if it looks quick; explain or review if a
 - tests and accessibility logic (keyboard, reduced motion) unless asked
 
 Claude Code writes (the owner reviews every diff):
+
 - CSS, Tailwind setup, tokens, fonts, icons
 - presentational components: props in, markup out (cards, panels, buttons, the chart's look, dialogs, status cards)
 - the Recharts styling (colours, axes, tooltip), not the data
@@ -26,10 +30,12 @@ Claude Code writes (the owner reviews every diff):
 When you build a component, list its props in your report so the owner can wire it. If the owner asks "how does this work", explain in plain words and point to the file and line. Do not rewrite the owner's code unless asked; suggest changes as a short diff.
 
 ## Never read or print secrets
+
 - Do not open `.env*` files. Do not print environment values. If a value is missing, say which variable name is missing.
 - Never commit `.env*` (only `.env.example`, names without values).
 
 ## Rules from the design
+
 - Colours, fonts, sizes, radius and shadows come from `design/tokens.json`. Do not invent values. Day and Night are the only themes. Standard and Kids are modes.
 - Text: Standard uses Figtree, Kids uses Nunito. The logo is a supplied SVG (Chango outlines): never type it as text, no shadow, no outline.
 - Icons: use the supplied SVGs in `design/icons`. Do not draw new icons. Line icons use `currentColor`. (`check` is the one approved addition: it is only in `ui-icons.tsx`.)
@@ -41,6 +47,7 @@ When you build a component, list its props in your report so the owner can wire 
 - Respect `prefers-reduced-motion`.
 
 ## Working method
+
 - Read `node_modules/next/dist/docs/` for anything Next.js specific before writing it (this Next.js version has breaking changes).
 - Work in small steps. Run `pnpm install` once at the repo root first. After each step run, from `apps/web`: `pnpm exec tsc --noEmit`, `pnpm lint` and `pnpm build`, and fix what you broke. (There is no `typecheck` script in this package.)
 - Commit one step at a time with a clear message. Push only to the branch you are working on (`feat/redesign` or a branch made from it). Never push to `main`. Never merge or open a pull request unless asked.

@@ -1,4 +1,5 @@
 ## Button
+
 Three buttons, all 44px or higher.
 
 - **Primary** (one per panel): Standard is a filled `accent` pill or 12px rounded button with `on-accent` text. Kids is `kids-fill` with `kids-on` text, a 3px `kids-line` outline and the hard shadow.
@@ -6,13 +7,17 @@ Three buttons, all 44px or higher.
 - **Round icon button** (44px, 36px on phone): moon or sun, (i), zoom plus and minus. `surface` fill with an `ink` icon. Kids adds the outline and hard shadow. The (i) button is filled `ink` while its dialog is open.
 
 Icons are 2.2px round-cap strokes, no tile behind them.
+
 ## SegmentedControl
+
 A pill with 2 or 3 options, used for the chart period.
 
 - Standard: 24h, 7d, 30d. The selected option is a filled `accent` pill with `on-accent` text. Quiet track in `surface-2`.
 - Kids: only "1 hour" and "1 day". The selected option is `kids-fill`.
 - The Standard / Kids switch in the top right is the same pill with `ink` as the selected fill (see TopControls).
+
 ## Logo
+
 The logo, placed straight on the map with no box behind it. Top left, 16px from the edges, 48px high on the map screen.
 
 - On the map screen it sits on the soft wash that fades in from the left (MapHero), so use the ink artwork (`assets/Logo/logo-ink.svg`), the same in Standard and Kids. Use the white artwork (`logo-white.svg`) only on dark areas such as Night.
@@ -21,6 +26,7 @@ The logo, placed straight on the map with no box behind it. Top left, 16px from 
 - Never put the logo in a white box and never add a tagline to it.
 
 ## TopControls
+
 The three controls at the top right of every screen: the Standard / Kids switch, the day and night button, and the (i) About button. 16px from the screen edges, 10px apart.
 
 - The switch is a pill on `surface`. The selected side is filled with `ink` (Standard) or `kids-fill` (Kids). Changing it keeps the current screen: only the look changes.
@@ -28,40 +34,33 @@ The three controls at the top right of every screen: the Standard / Kids switch,
 - The (i) button opens one panel with the licences and what the data is. It is the same on every screen.
 - Buttons are 44px. Do not add other controls here.
 
+On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
 On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
+On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
 On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
+On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
 On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
-
 On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
-
 On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
 
 On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
 
 ## RiverBar
+
 The top-left box on river screens: a back button (‹ Map), a divider and the river name. 52px high, `surface`, `radius-md`, `panel` shadow.
 
 - It replaces the logo on every screen after the map.
 - In Kids the box has the 3px `kids-line` outline, `radius-kids` and the `kids-box` shadow.
 
 ## RiverLabel
+
 The label next to a river pin on the map. Pressing it opens that river straight away: there is no card and no choice of mode.
 
 - Default: `surface`, `radius-sm`, a small arrow in `accent`.
@@ -71,6 +70,7 @@ The label next to a river pin on the map. Pressing it opens that river straight 
 - Labels are only river names. Town names on the map are plain text, never boxed.
 
 ## MapHero
+
 The introduction on the left of the map screen: it says what the app does. Text sits straight on the map, over a soft wash from `surface` that fades to nothing on the right. No box.
 
 - First line `ink`, second line `accent`. Large heading 64px on desktop (`std-title` scaled up), body 18px in `ink-2`.
@@ -78,6 +78,7 @@ The introduction on the left of the map screen: it says what the app does. Text 
 - In Kids the heading and body use Nunito, and the second line uses `kids-fill` behind the text as a highlight.
 
 ## SceneControls
+
 Small things that sit on the 3D scene.
 
 - **Back to surface** and **Salmon** pills (white, 48px high).
@@ -85,13 +86,17 @@ Small things that sit on the 3D scene.
 - **Note**: "Illustrative watershed · Not to scale" or "Illustrative fish · not an observation or population count", 12px `ink-2`. Required wording, always visible.
 
 The bottom of every scene fades into the `wash` colour so these stay readable. No dark overlays.
+
 ## InfoBar
+
 The river screen's resting panel (Level 1 and Level 2). The same card in Standard and Kids: Kids changes only how the chart is drawn (bars and plain comparisons) and the fonts.
 
 The latest observation card. Two cells separated by a hairline: Water level and Flow rate, each an icon, a label and a big tabular number with a small unit. Below, "Observed Dec 22 · 10:00 am PT" with a clock, then one primary button ("30-day trends" in Standard, "Compare" in Kids) and "Sample data" on the right.
 
 Standard and Kids use the same card. Only the outline, shadow and button style differ. Never write "Live".
+
 ## StatusCard
+
 The same card in every data state, never a blank space.
 
 - **Loading**: grey bars where the numbers go and "Loading river data…".
@@ -100,27 +105,41 @@ The same card in every data state, never a blank space.
 - **Missing value**: a dash in `ink-3` with a line saying which reading is missing. The other value stays.
 - **Older reading**: "Last reading 3 hours ago" with a 3px `ink` bar on the left.
 - **Zero flow**: shows 0 m³/s as a normal value.
+
 ## SpeciesPanel
+
 The species selector over the underwater scene. Title (species name) with a chevron to fold it away, five thumbnails (the selected one outlined, 2px `ink` in Standard, 3px `kids-line` in Kids) and one line: "Last recorded in 2015" with "Sample data". When folded, only a "Salmon" pill remains.
+
 ## ChartPanel
+
 Standard mode chart panel. Metric tabs (Water level, Flow rate) with a chevron to close, the current value as the one big number, the period switch, a single line chart and the place and "Sample data" footer.
 
 - Line and end point are `accent` (3px line); the area under it is `accent` at 16%. Gridlines are dashed `line`. Axis text is `ink-3` 11px.
 - The selected tab has a 2px `ink` outline, never a filled tile.
 - Do not colour a rise or a fall.
+
 ## WaterCompare
+
 Kids water level: two blocks of water side by side, "1 hour ago" and "Now" (or "Yesterday" and "Today"). Each block has a wavy surface drawn in `ink`, filled with a soft `accent` gradient (darker for now). A dashed line carries the earlier level across, an up arrow shows the gain and a pill inside the new block says "+18.2 cm". Below, one plain sentence with a tape-measure icon: "The water rose by 18.2 cm in the last day!".
 
 Numbers are `ink`, 800 weight. The wave and the gradient are the only decoration.
+
 ## FlowCompare
+
 Kids flow rate: two horizontal bars for "How much water flows by in one second?", earlier and now, in litres. The earlier bar is `accent-bg` with an `accent` end mark; the new bar is solid `accent`, both with a soft stripe. One plain comparison underneath, with a swimming-pool icon: "At this rate, the river could fill a swimming pool in about 5 minutes and 12 seconds."
+
 ## GuideAccordion
+
 The River guide dialog: a title with a close button and three accordions: "What is water level?", "What is flow rate?", "How to read salmon records", then "Sources and licences" as a link row. One accordion is open at a time. Each opens to one sentence, a small line diagram in `ink` strokes (a gauge with a reference mark, a 1 m³ = 1,000 L cube, an example fish) and one more line. Rows are separated by `line` hairlines. Content is the same in Standard and Kids.
+
 ## SourcesPanel
+
 Sources and licences. Each section sits in its own rounded box (surface-2, radius 12; Kids add the 2px ink outline). Desktop: Water level and flow rate beside Salmon records, then Map and Elevation side by side in one box with a line between them, then Software. Mobile: one column of boxes. Headings are 14px bold, lines 12px, links in accent bold with an external-link icon. It opens from the (i) button and the River guide, and is the same on every screen. Keep all required credits and licence names here, and keep Mapbox's own logo and attribution visible on the map.
+
 ## Scene
+
 Colours for the map and the 3D scenes. They are soft and light: pale blue water, green land that gets slightly darker with height. The UI never uses these as fills; panels stay white (`surface`). The river line on the map is `accent`, 4px, with round caps.
 
 Night keeps the same shapes and darkens the whole scene; the panels switch to the night tokens.
-## Cover
 
+## Cover
