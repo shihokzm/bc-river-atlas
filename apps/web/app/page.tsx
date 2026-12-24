@@ -97,7 +97,7 @@ function MapPage() {
           )}
 
           {entered && progress > 0.9 && (
-            <div className="absolute left-4 top-20 z-10 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
+            <div className="absolute left-4 top-32 z-10 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
               {!loading && <LatestCard latest={latest} />}
               {!loading && species ? (
                 species.species.length === 0 ? (
