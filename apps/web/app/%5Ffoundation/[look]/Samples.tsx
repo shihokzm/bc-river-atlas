@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import InfoBar from '@/src/components/cards/InfoBar';
+import SpeciesPanel from '@/src/components/cards/SpeciesPanel';
 import StatusCard from '@/src/components/cards/StatusCard';
 import { Icon } from '@/src/components/icons';
 import RiverBar from '@/src/components/map-ui/RiverBar';
@@ -35,6 +36,15 @@ const LATEST = {
   dischargeSymbol: null,
 };
 
+const SPECIES = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'].map((name) => ({
+  species: name,
+  sourceTitle: 'NuSEDS',
+  sourceUrl:
+    'https://open.canada.ca/data/en/dataset/c48669a3-045b-400d-b730-48aafe8c5ee6',
+  note: null,
+  latestCountedYear: 2015,
+}));
+
 const noop = () => {};
 const row = 'flex flex-wrap items-center gap-4';
 
@@ -47,6 +57,8 @@ export default function Samples({ theme, mode }: Props) {
   const [period, setPeriod] = useState<'24h' | '7d' | '30d'>('7d');
   const [kidsPeriod, setKidsPeriod] = useState<'1h' | '1d'>('1d');
   const [metric, setMetric] = useState<'level' | 'flow'>('level');
+  const [salmon, setSalmon] = useState<string | null>('Sockeye');
+  const [salmonOpen, setSalmonOpen] = useState(true);
 
   return (
     <main className="flex flex-col gap-6 p-4">
@@ -130,6 +142,37 @@ export default function Samples({ theme, mode }: Props) {
         <StatusCard status="loading" onRetry={noop} />
         <StatusCard status="error" onRetry={noop} />
         <StatusCard status="empty" onRetry={noop} />
+      </div>
+
+      <div className="flex flex-wrap items-start gap-4 bg-water-bottom p-4">
+        <SpeciesPanel
+          species={SPECIES}
+          selected={salmon}
+          onSelect={setSalmon}
+          open={salmonOpen}
+          onOpenChange={setSalmonOpen}
+        />
+        <SpeciesPanel
+          species={SPECIES.slice(1, 3)}
+          selected={null}
+          onSelect={noop}
+          open
+          onOpenChange={noop}
+        />
+        <SpeciesPanel
+          species={[]}
+          selected={null}
+          onSelect={noop}
+          open
+          onOpenChange={noop}
+        />
+        <SpeciesPanel
+          species={SPECIES}
+          selected={null}
+          onSelect={noop}
+          open={false}
+          onOpenChange={noop}
+        />
       </div>
     </main>
   );

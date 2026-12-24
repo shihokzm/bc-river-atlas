@@ -43,7 +43,7 @@ export default function FoundationPage() {
             key={look}
             src={`/_foundation/${look}`}
             title={`${look}, desktop`}
-            className="h-300 w-full border border-line"
+            className="h-400 w-full border border-line"
           />
         ))}
       </Section>
