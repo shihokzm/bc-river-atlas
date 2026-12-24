@@ -1,6 +1,7 @@
 import Image from 'next/image';
-import { Icon } from '@/src/components/icons';
 import Panel from '@/src/components/ui/Panel';
+import PanelIconButton from '@/src/components/ui/PanelIconButton';
+import Pill from '@/src/components/ui/Pill';
 import type { SpeciesRecord } from '@/src/lib/types';
 
 type Props = {
@@ -27,15 +28,13 @@ export default function SpeciesPanel({
 }: Props) {
   if (!open) {
     return (
-      <button
-        type="button"
+      <Pill
+        icon="salmon"
         aria-expanded={false}
         onClick={() => onOpenChange(true)}
-        className={`inline-flex h-12 items-center gap-1 rounded-full bg-surface px-4 text-std-button text-ink shadow-panel kids:border-3 kids:border-kids-line kids:text-kids-button kids:shadow-kids-box ${focusRing}`}
       >
-        <Icon name="salmon" />
         Salmon
-      </button>
+      </Pill>
     );
   }
 
@@ -46,15 +45,12 @@ export default function SpeciesPanel({
         <h2 className="text-std-title kids:text-kids-title">
           {record?.species ?? 'Salmon'}
         </h2>
-        <button
-          type="button"
-          aria-label="Hide salmon"
+        <PanelIconButton
+          icon="hide-salmon"
+          label="Hide salmon"
           aria-expanded
           onClick={() => onOpenChange(false)}
-          className={`flex size-11 shrink-0 items-center justify-center rounded-full ${focusRing}`}
-        >
-          <Icon name="hide-salmon" />
-        </button>
+        />
       </div>
 
       {species.length === 0 ? (

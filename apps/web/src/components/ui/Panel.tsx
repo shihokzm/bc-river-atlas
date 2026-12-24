@@ -1,13 +1,25 @@
 import type { ComponentProps } from 'react';
 
-type Props = Omit<ComponentProps<'section'>, 'className'>;
+type Props = Omit<ComponentProps<'section'>, 'className'> & {
+  /**
+   * "card" is 360px wide. "dialog" is 360px with more padding.
+   * "wide" is a dialog with room for two columns. All shrink to fit.
+   */
+  size?: 'card' | 'dialog' | 'wide';
+};
 
-/** The box every card sits in. 360px wide, or less when there is no room. */
-export default function Panel(props: Props) {
+const sizes = {
+  card: 'w-[360px] gap-3 p-3',
+  dialog: 'max-h-full w-[360px] gap-3 overflow-y-auto p-5',
+  wide: 'max-h-full w-[720px] gap-3 overflow-y-auto p-5',
+};
+
+/** The box every card and dialog sits in. */
+export default function Panel({ size = 'card', ...props }: Props) {
   return (
     <section
       {...props}
-      className="flex w-[360px] max-w-full flex-col gap-3 rounded-panel bg-surface p-3 text-ink shadow-panel kids:rounded-kids kids:border-3 kids:border-kids-line kids:shadow-kids-box"
+      className={`flex max-w-full flex-col rounded-panel bg-surface text-ink shadow-panel kids:rounded-kids kids:border-3 kids:border-kids-line kids:shadow-kids-box ${sizes[size]}`}
     />
   );
 }

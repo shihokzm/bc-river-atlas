@@ -1,6 +1,7 @@
 import { Icon } from '@/src/components/icons';
 import Button from '@/src/components/ui/Button';
 import Panel from '@/src/components/ui/Panel';
+import SourceLink from '@/src/components/ui/SourceLink';
 import type { LatestObservation } from '@/src/lib/types';
 import ReadingCells from './ReadingCells';
 
@@ -83,14 +84,7 @@ export default function InfoBar({ latest, onTrendsClick, olderText }: Props) {
           <span className="kids:hidden">30-day trends</span>
           <span className="hidden kids:inline">Compare</span>
         </Button>
-        <a
-          href={`https://wateroffice.ec.gc.ca/report/real_time_e.html?stn=${latest.stationNumber}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-right text-std-meta text-ink-3 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent kids:text-kids-meta"
-        >
-          Data Source: Environment and Climate Change Canada
-        </a>
+        <SourceLink stationNumber={latest.stationNumber} />
       </div>
     </Panel>
   );
