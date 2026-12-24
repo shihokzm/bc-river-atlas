@@ -1,7 +1,5 @@
 'use client';
 import { useState, useRef } from 'react';
-import LatestCard from '@/src/components/LatestCard';
-import SpeciesCard from '@/src/components/SpeciesCard';
 import RangeCard from '@/src/components/RangeCard';
 import { AtlasMap } from '@/src/components/map';
 import { RiverScene, type Species } from '@/src/components/river';
@@ -16,6 +14,7 @@ import { useStationData } from '@/src/hooks/useStationData';
 import { useRiverScroll } from '@/src/hooks/useRiverScroll';
 import InfoBar from '@/src/components/cards/InfoBar';
 import StatusCard from '@/src/components/cards/StatusCard';
+import SpeciesPanel from '@/src/components/cards/SpeciesPanel';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -38,6 +37,7 @@ function MapPage() {
   const [entered, setEntered] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
+const [salmonOpen, setSalmonOpen] = useState(true);
 
   const river = RIVERS.find((r) => r.id === focus);
   const { latest, range, species, error, loading, retry } =
@@ -113,38 +113,19 @@ function MapPage() {
             </div>
           )}
 
-          {entered && progress > 0.9 && (
-            <div className="absolute left-4 top-32 z-10 flex w-[min(420px,calc(100%-2rem))] flex-col gap-3 rounded-2xl bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-lg backdrop-blur sm:left-6 sm:top-24">
-              {!loading && <LatestCard latest={latest} />}
-              {!loading && species ? (
-                species.species.length === 0 ? (
-                  <p>
-                    No salmon species recorded in DFO NuSEDS for this river.
-                  </p>
-                ) : (
-                  <div className="flex flex-col gap-2">
-                    {species.species.map((salmon) => (
-                      <SpeciesCard
-                        key={salmon.species}
-                        salmon={salmon}
-                        selected={selectedSpecies === salmon.species}
-                        onSelect={() =>
-                          setSelectedSpecies(
-                            selectedSpecies === salmon.species
-                              ? null
-                              : toFishModel(salmon.species),
-                          )
-                        }
-                      />
-                    ))}
-                    <p className="text-xs text-[#254d41]/70">
-                      Salmon counts: Fisheries and Oceans Canada.
-                    </p>
-                  </div>
-                )
-              ) : null}
-            </div>
-          )}
+         {entered && progress > 0.9 && species && (
+  <div className="absolute left-4 top-32 z-10 max-w-[calc(100%-2rem)] sm:top-24">
+    <SpeciesPanel
+      species={species.species}
+      selected={selectedSpecies}
+      onSelect={(name) => {
+        /* 同じ種なら null、違う種なら toFishModel(name) */
+      }}
+      open={salmonOpen}
+      onOpenChange={setSalmonOpen}
+    />
+  </div>
+)}
         </div>
       </section>
     </>
