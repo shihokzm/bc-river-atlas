@@ -23,6 +23,7 @@ import GuideAccordion, {
 } from '@/src/components/dialogs/GuideAccordion';
 import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 import MapHero from '@/src/components/map-ui/MapHero';
+import SceneControls from '@/src/components/map-ui/SceneControls';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -66,7 +67,12 @@ function MapPage() {
     reset();
     window.scrollTo({ top: 0 });
   }
-
+  function backToSurface() {
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+  }
   return (
     <>
       <meta name="gsap-license" content={GSAP_NOTICE} />
@@ -106,12 +112,12 @@ function MapPage() {
             </div>
           )}
           {entered && river && (
-            <div className="absolute left-4 top-4 z-20 max-w-[calc(100%-138px)]">
+            <div className="absolute left-3 top-4 z-20 max-w-[calc(100%-215px)] sm:left-4 sm:max-w-none">
               <RiverBar riverName={river.name} onBack={backToMap} />
             </div>
           )}
           {entered && scroll < 0.3 && (
-            <div className="absolute left-4 top-32 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 sm:top-24">
+            <div className="absolute bottom-[118px] left-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 max-sm:[&>:not(:last-child)]:hidden sm:bottom-auto sm:top-24">
               {loading ? (
                 <StatusCard status="loading" onRetry={retry} />
               ) : latest ? (
@@ -141,7 +147,7 @@ function MapPage() {
           )}
 
           {entered && progress > 0.9 && species && (
-            <div className="absolute left-4 top-32 z-10 max-w-[calc(100%-2rem)] sm:top-24">
+            <div className="absolute left-4 top-20 z-10 max-w-[calc(100%-2rem)] sm:top-24">
               <SpeciesPanel
                 species={species.species}
                 selected={selectedSpecies}
@@ -153,6 +159,19 @@ function MapPage() {
                 open={salmonOpen}
                 onOpenChange={setSalmonOpen}
               />
+            </div>
+          )}
+          {entered && scroll < 0.3 && !trendsOpen && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-9 z-10 sm:bottom-7">
+              <SceneControls
+                underwater={false}
+                onBackToSurface={backToSurface}
+              />
+            </div>
+          )}
+          {entered && progress > 0.9 && (
+            <div className="absolute bottom-20 left-4 z-10 sm:bottom-4">
+              <SceneControls underwater onBackToSurface={backToSurface} />
             </div>
           )}
         </div>
@@ -167,7 +186,7 @@ function HomeContext() {
   const [topic, setTopic] = useState<GuideTopic | null>(null);
   return (
     <>
-      <div className="fixed right-4 top-4 z-20 sm:right-[54px] sm:top-[35px]">
+      <div className="fixed right-3 top-4 z-20 sm:right-[54px] sm:top-[35px]">
         <TopControls
           mode={settings.mode}
           onModeChange={settings.setMode}
