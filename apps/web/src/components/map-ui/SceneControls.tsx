@@ -6,7 +6,7 @@ type Props = {
   onBackToSurface: () => void;
 };
 
-/** The scroll hint above water, on a wash as wide as its parent, and the way back under water. */
+/** The scroll hint above water, on a soft band as wide as its parent, and the way back under water. */
 export default function SceneControls({ underwater, onBackToSurface }: Props) {
   if (underwater) {
     return (
@@ -16,7 +16,7 @@ export default function SceneControls({ underwater, onBackToSurface }: Props) {
     );
   }
   return (
-    <p className="flex items-center justify-center gap-2 bg-linear-to-t from-wash from-50% to-transparent px-4 pt-12 pb-4 text-std-body text-ink kids:text-kids-body">
+    <p className="flex items-center justify-center gap-2 bg-linear-to-t from-transparent via-wash/80 to-transparent px-4 py-8 text-std-body text-ink kids:text-kids-body">
       <span className="sm:hidden">Swipe up</span>
       <span className="hidden sm:inline kids:sm:hidden">
         Scroll down to explore underwater
