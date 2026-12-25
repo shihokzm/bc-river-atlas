@@ -16,7 +16,7 @@ type Props<T extends string> = {
 
 const tracks = {
   accent: 'bg-surface-2',
-  ink: 'bg-surface shadow-panel kids:shadow-kids-box',
+  ink: 'bg-surface/85 kids:bg-surface kids:shadow-kids-box',
   outline: 'bg-surface-2',
 };
 

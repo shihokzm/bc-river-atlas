@@ -15,8 +15,24 @@ export interface AtlasRiver {
   stationNumber: string;
   /** [lng, lat] of the hydrometric station marker. */
   station: [number, number];
+  /** Which side of the pin the name sits on. */
+  label: 'above' | 'below' | 'left' | 'right';
   /** Camera used when the parent sets focus to this river. */
   camera: { center: [number, number]; zoom: number; pitch: number };
+}
+
+export interface PlaceLabel {
+  name: string;
+  at: [number, number];
+  side: 'below' | 'right';
+}
+
+export interface AreaLabel {
+  name: string;
+  at: [number, number];
+  /** Degrees, clockwise. */
+  angle: number;
+  kind: 'sea' | 'land';
 }
 
 export interface Palette {
@@ -28,7 +44,5 @@ export interface Palette {
   ink: string;
   sea: string;
   river: string;
-  paper: string;
-  rose: string;
   light: string;
 }

@@ -34,7 +34,7 @@ const textBase =
 const looks = {
   primary: 'bg-accent text-on-accent kids:bg-kids-fill kids:text-kids-on',
   quiet: 'bg-surface-2 text-ink',
-  icon: 'size-11 rounded-full shadow-panel',
+  icon: 'size-11 rounded-full',
 };
 
 export default function Button(props: Props) {
@@ -46,7 +46,9 @@ export default function Button(props: Props) {
         {...native}
         aria-label={label}
         className={`${base} ${looks[variant]} ${
-          active ? 'bg-ink text-surface' : 'bg-surface text-ink'
+          active
+            ? 'bg-ink text-surface'
+            : 'bg-surface/85 text-ink kids:bg-surface'
         }`}
       >
         <Icon name={icon} />
