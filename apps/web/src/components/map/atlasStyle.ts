@@ -7,17 +7,16 @@ import type { Light, Palette } from './types';
 import { ATLAS_FILES, IMAGE_CORNERS } from './atlasData';
 
 export const PALETTES: Record<Light, Palette> = {
+  // The scene colours from design/tokens.json, with two steps added at the ends.
   day: {
-    land: ['#e6e6b8', '#ccdcab', '#a2c497', '#76a487', '#507f72', '#46766e'],
-    water: '#84bfce',
-    coast: '#c6ede0',
-    edge: '#f1ebc7',
-    ink: '#23483f',
-    sea: '#356e78',
-    river: '#197881',
-    paper: '#fffbea',
-    rose: '#cf6748',
-    light: '#f4f3d6',
+    land: ['#d5e6c2', '#c7e1b8', '#a2cfb1', '#7fb996', '#66a787', '#5b9a7b'],
+    water: '#a0d5e8',
+    coast: '#b4e6e6',
+    edge: '#eef6da',
+    ink: '#10302f',
+    sea: '#3f7f99',
+    river: '#0b6e76',
+    light: '#eef6da',
   },
   dawn: {
     land: ['#ffe4c4', '#ebd7aa', '#c6c598', '#93aa8d', '#707e81', '#5a6774'],
@@ -27,8 +26,6 @@ export const PALETTES: Record<Light, Palette> = {
     ink: '#503e48',
     sea: '#4e6574',
     river: '#406e90',
-    paper: '#fff0dd',
-    rose: '#c3624d',
     light: '#fbebd9',
   },
   night: {
@@ -36,11 +33,9 @@ export const PALETTES: Record<Light, Palette> = {
     water: '#1e405b',
     coast: '#569298',
     edge: '#7eada7',
-    ink: '#fff2d6',
+    ink: '#e6f4f2',
     sea: '#a4d0d7',
-    river: '#92ded5',
-    paper: '#244453',
-    rose: '#ffaf83',
+    river: '#6fd0d8',
     light: '#142d38',
   },
 };
@@ -167,7 +162,7 @@ export function atlasStyle(
         layout: round,
         paint: {
           'line-color': p.edge,
-          'line-width': zoom(7, 3.4, 9, 5.5, 12, 9),
+          'line-width': zoom(7, 5, 9, 7, 12, 10),
           'line-opacity': 0.94,
         },
       },
@@ -178,7 +173,7 @@ export function atlasStyle(
         layout: round,
         paint: {
           'line-color': p.river,
-          'line-width': zoom(7, 1.75, 9, 3.2, 12, 6),
+          'line-width': zoom(7, 3, 9, 4, 12, 6),
         },
       },
       {
@@ -229,12 +224,12 @@ export function addWaves(map: MapboxMap, p: Palette) {
       source: 'ripples',
       layout: {
         'icon-image': ['concat', 'ripples', ['to-string', ['get', 'kind']]],
-        'icon-size': zoom(6, 0.42, 9, 0.93, 11, 1.15),
+        'icon-size': zoom(6, 0.7, 9, 1.3, 11, 1.5),
         'icon-allow-overlap': true,
         'icon-pitch-alignment': 'viewport',
         'icon-rotation-alignment': 'viewport',
       },
-      paint: { 'icon-opacity': zoom(6, 0, 7.8, 0.68, 9.8, 0.66, 11, 0) },
+      paint: { 'icon-opacity': zoom(6, 0, 7.8, 0.95, 9.8, 0.8, 11, 0) },
     },
     'bank',
   );

@@ -19,18 +19,15 @@ export default function RiverLabel({
     ? 'bg-ink text-surface'
     : `${faded ? 'bg-surface/70' : 'bg-surface'} text-ink`;
   return (
+    // 36px high. The invisible border makes it 44px to press.
     <button
       type="button"
       onClick={onClick}
       aria-current={selected || undefined}
-      className={`inline-flex min-h-11 items-center gap-1 rounded-sm px-3 text-std-title whitespace-nowrap shadow-panel focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent kids:rounded-kids kids:border-3 kids:border-kids-line kids:text-kids-title kids:shadow-kids-box ${look}`}
+      className={`relative inline-flex h-9 items-center gap-1 rounded-sm px-[14px] text-std-label tracking-[-0.02em] whitespace-nowrap shadow-panel after:absolute after:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent kids:rounded-kids kids:border-3 kids:border-kids-line kids:text-kids-title kids:shadow-kids-box ${look}`}
     >
       {name}
-      <Icon
-        name={selected ? 'check' : 'river-chevron'}
-        size={18}
-        className={selected ? undefined : 'text-accent'}
-      />
+      <Icon name={selected ? 'check' : 'river-chevron'} size={16} />
     </button>
   );
 }

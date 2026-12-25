@@ -4,37 +4,43 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 import RiverLabel from '@/src/components/map-ui/RiverLabel';
+import Dialog from '@/src/components/ui/Dialog';
 import { addWaves, atlasStyle, PALETTES, pigment } from './atlasStyle';
 import {
   ATLAS_FILES,
-  LABEL_PLACEMENT,
-  MAJOR_TOWNS,
+  AREAS,
   MAX_BOUNDS,
   overviewCamera,
   RIVERS,
-  SEA_LABEL,
+  TOWNS,
 } from './atlasData';
 import type { AtlasMapProps } from './types';
 import styles from './AtlasMap.module.css';
 
-type Label = {
-  name: string;
-  at: [number, number];
-  kind: 'town' | 'major' | 'sea';
-};
-type TownFile = {
-  features: {
-    properties: { name: string };
-    geometry: { coordinates: number[] };
-  }[];
-};
+const CREDITS = [
+  ['© OpenStreetMap contributors', 'https://www.openstreetmap.org/copyright'],
+  ['OpenFreeMap', 'https://openfreemap.org/'],
+  ['OpenMapTiles', 'https://openmaptiles.org/'],
+  ['Mapzen', 'https://registry.opendata.aws/terrain-tiles/'],
+] as const;
 
-const ATTRIBUTION =
-  '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · ' +
-  '<a href="https://openfreemap.org/">OpenFreeMap</a> · ' +
-  '<a href="https://openmaptiles.org/">© OpenMapTiles</a> · ' +
-  '<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen</a>';
+// Everything that is drawn in HTML at a place on the map.
+const OVERLAYS = [...AREAS, ...TOWNS];
+
+const labelSides = {
+  above: 'bottom-7 left-0 -translate-x-1/2 before:top-full before:left-1/2',
+  below: 'top-7 left-0 -translate-x-1/2 before:bottom-full before:left-1/2',
+  left: 'right-7 top-0 -translate-y-1/2 before:top-1/2 before:left-full',
+  right: 'left-7 top-0 -translate-y-1/2 before:top-1/2 before:right-full',
+};
+const lineSizes = {
+  above: 'before:h-3 before:w-px',
+  below: 'before:h-3 before:w-px',
+  left: 'before:h-px before:w-3',
+  right: 'before:h-px before:w-3',
+};
 
 /** Visual-only map. The parent owns light, focus and what happens after a river is chosen. */
 export function AtlasMap({
@@ -48,41 +54,16 @@ export function AtlasMap({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const labelEls = useRef<(HTMLElement | null)[]>([]);
   const markerEls = useRef<(HTMLDivElement | null)[]>([]);
-  const dialog = useRef<HTMLDialogElement>(null);
   const latest = useRef({ focus, reducedMotion, flight, onSelectRiver });
-  const [labels, setLabels] = useState<Label[]>([]);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const labelsRef = useRef<Label[]>([]);
-  labelsRef.current = labels;
   const currentLight = useRef(light);
   const p = PALETTES[light];
 
   useEffect(() => {
     latest.current = { focus, reducedMotion, flight, onSelectRiver };
   });
-
-  // Town labels from public/atlas/towns.json.
-  useEffect(() => {
-    let cancelled = false;
-    fetch(ATLAS_FILES.towns)
-      .then((r) => r.json())
-      .then((fc: TownFile) => {
-        if (cancelled) return;
-        const towns: Label[] = fc.features.map((f) => ({
-          name: f.properties.name,
-          at: f.geometry.coordinates as [number, number],
-          kind: MAJOR_TOWNS.includes(f.properties.name) ? 'major' : 'town',
-        }));
-        setLabels([...towns, { ...SEA_LABEL, kind: 'sea' }]);
-      })
-      .catch(() => {
-        /* Labels are optional; the map still works without them. */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   // Create the map once. Light changes restyle it below.
   useEffect(() => {
@@ -125,12 +106,6 @@ export function AtlasMap({
         mapRef.current = map;
         map.touchZoomRotate.disableRotation();
         map.touchPitch.disable();
-        map.addControl(
-          new mapboxgl.AttributionControl({
-            compact: el.clientWidth < 710,
-            customAttribution: ATTRIBUTION,
-          }),
-        );
         map.on('style.load', () => {
           try {
             addWaves(map!, PALETTES[currentLight.current]);
@@ -158,7 +133,22 @@ export function AtlasMap({
           )
             map!.jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
         });
-        map.on('render', () => positionOverlays(map!));
+        // Keep the HTML labels and pins on their coordinates.
+        map.on('render', () => {
+          const place = (node: HTMLElement | null, at: [number, number]) => {
+            if (!node) return;
+            const { x, y } = map!.project(at);
+            const outside =
+              x < -4 ||
+              x > el.clientWidth + 4 ||
+              y < -4 ||
+              y > el.clientHeight + 4;
+            node.style.transform = `translate(${x}px, ${y}px)`;
+            node.style.visibility = outside ? 'hidden' : 'visible';
+          };
+          RIVERS.forEach((r, i) => place(markerEls.current[i], r.station));
+          OVERLAYS.forEach((l, i) => place(labelEls.current[i], l.at));
+        });
         map.on('error', (e) => {
           const msg = String(e.error?.message ?? '');
           if (/401|403|unauthorized|forbidden|access token/i.test(msg))
@@ -233,59 +223,8 @@ export function AtlasMap({
     });
   }, [flight, focus, ready]);
 
-  // Keep HTML labels and station markers on their coordinates.
-  function positionOverlays(map: mapboxgl.Map) {
-    const el = container.current;
-    if (!el) return;
-    const w = el.clientWidth;
-    const h = el.clientHeight;
-    RIVERS.forEach((r, i) => {
-      const m = markerEls.current[i];
-      if (!m) return;
-      const a = map.project(r.station);
-      m.style.transform = `translate(${a.x}px, ${a.y}px)`;
-      m.style.visibility =
-        a.x < -4 || a.x > w + 4 || a.y < -4 || a.y > h + 4
-          ? 'hidden'
-          : 'visible';
-    });
-    labelsRef.current.forEach((l, i) => {
-      const node = labelEls.current[i];
-      if (!node) return;
-      const pt = map.project(l.at);
-      const place = LABEL_PLACEMENT[l.name];
-      let x = l.kind === 'sea' ? pt.x - node.offsetWidth / 2 : pt.x + 9;
-      let y = pt.y - node.offsetHeight / 2;
-      if (place === 'above') y = pt.y - node.offsetHeight - 10;
-      if (place === 'belowLeft') {
-        // Tuck the label under the station marker so it does not cover it.
-        const s = map.project(RIVERS[0].station);
-        x = Math.min(pt.x, s.x) - node.offsetWidth - 12;
-        y = Math.max(pt.y + 6, s.y + 12);
-      }
-      const west =
-        l.kind !== 'sea' &&
-        (place === 'belowLeft' || x + node.offsetWidth > w - 8);
-      if (west && place !== 'belowLeft') x = pt.x - 10 - node.offsetWidth;
-      node.classList.toggle(styles.west, west);
-      node.classList.toggle(styles.noDot, place !== undefined);
-      node.style.visibility =
-        y < 0 || y > h - 23 || x < 2 || x + node.offsetWidth > w - 2
-          ? 'hidden'
-          : 'visible';
-      node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-    });
-  }
-
-  // Re-place overlays once labels arrive.
-  useEffect(() => {
-    if (mapRef.current) positionOverlays(mapRef.current);
-  });
-
   const vars = {
     '--ink': p.ink,
-    '--paper': p.paper,
-    '--rose': p.rose,
     '--sea': p.sea,
     '--light': p.light,
   } as React.CSSProperties;
@@ -298,29 +237,37 @@ export function AtlasMap({
         aria-label="Map of southern Vancouver Island and Vancouver"
       />
       <div className={styles.key} hidden={!ready}>
-        {labels.map((l, i) => (
+        {OVERLAYS.map((l, i) => (
+          // A point on the map. The text is placed around it.
           <div
             key={l.name}
             ref={(n) => {
               labelEls.current[i] = n;
             }}
-            className={
-              l.kind === 'sea'
-                ? styles.marine
-                : `${styles.place} ${l.kind === 'major' ? styles.major : ''}`
-            }
+            className={styles.point}
           >
-            {l.name}
+            {'side' in l ? (
+              <span className={`${styles.town} ${styles[l.side]}`}>
+                {l.name}
+              </span>
+            ) : (
+              <span
+                className={`${styles.area} ${styles[l.kind]}`}
+                style={{ rotate: `${l.angle}deg` }}
+              >
+                {l.name}
+              </span>
+            )}
           </div>
         ))}
         {RIVERS.map((r, i) => (
-          // A point at the station: the pin is centred on it, the label is beside it.
+          // A point at the station: the pin is centred on it, a short line leads to the label.
           <div
             key={r.id}
             ref={(n) => {
               markerEls.current[i] = n;
             }}
-            className={styles.station}
+            className={`${styles.point} ${styles.station}`}
           >
             {/* Pressing the pin is the same as pressing the label. */}
             <Image
@@ -339,7 +286,9 @@ export function AtlasMap({
               className="absolute hidden max-w-none -translate-1/2 sm:block"
               onClick={() => onSelectRiver?.(r.id)}
             />
-            <div className="absolute left-5 -translate-y-1/2">
+            <div
+              className={`absolute before:absolute before:bg-accent ${labelSides[r.label]} ${lineSizes[r.label]}`}
+            >
               <RiverLabel
                 name={r.name}
                 selected={focus === r.id}
@@ -350,78 +299,23 @@ export function AtlasMap({
           </div>
         ))}
       </div>
-      <button
-        type="button"
-        className={styles.credits}
-        hidden={!ready}
-        onClick={() => dialog.current?.showModal()}
-      >
-        Sources & licences
-      </button>
-      <dialog ref={dialog} className={styles.notes}>
-        <h2>Sources & licences</h2>
-        <p>
-          ©{' '}
-          <a href="https://www.openstreetmap.org/copyright">
-            OpenStreetMap contributors
-          </a>{' '}
-          via <a href="https://openfreemap.org">OpenFreeMap</a> and{' '}
-          <a href="https://openmaptiles.org">OpenMapTiles</a> (ODbL). Water
-          areas: OpenFreeMap. River line: OpenStreetMap contributors (ODbL).
-          Terrain:{' '}
-          <a href="https://registry.opendata.aws/terrain-tiles/">
-            Mapzen Terrain Tiles
-          </a>
-          .
-        </p>
-        <p>
-          Elevation data, delivered by Mapzen Terrain Tiles: Contains
-          information licensed under the{' '}
-          <a href="https://open.canada.ca/en/open-government-licence-canada">
-            Open Government Licence – Canada
-          </a>{' '}
-          (Natural Resources Canada, CDEM). SRTM and GMTED2010 data courtesy of
-          the U.S. Geological Survey. Global ETOPO1 terrain data U.S. National
-          Oceanic and Atmospheric Administration. Not for navigation.{' '}
-          <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">
-            Attribution details
-          </a>
-          .
-        </p>
-        <p>
-          Water level and flow: Data Source: Environment and Climate Change
-          Canada. Contains information licenced under the{' '}
-          <a href="https://eccc-msc.github.io/open-data/licence/readme_en">
-            Data Server End-use Licence
-          </a>{' '}
-          of Environment and Climate Change Canada. Contains information
-          licensed under the{' '}
-          <a href="https://open.canada.ca/en/open-government-licence-canada">
-            Open Government Licence – Canada
-          </a>
-          .
-        </p>
-        <p>
-          Salmon counts: Fisheries and Oceans Canada,{' '}
-          <a href="https://open.canada.ca/data/en/dataset/c48669a3-045b-400d-b730-48aafe8c5ee6">
-            NuSEDS
-          </a>
-          . Contains information licensed under the Open Government Licence –
-          Canada.
-        </p>
-        <p>
-          Software:{' '}
-          <a href="/licenses/THIRD-PARTY-LICENSES.txt">third-party licenses</a>.
-        </p>
-        <p>
-          Terrain facets are derived from elevation data. Water marks are
-          illustrative. Coastal colour indicates distance from shore, not water
-          depth.
-        </p>
-        <button type="button" onClick={() => dialog.current?.close()}>
-          Back to map
+      <p className={styles.credits} hidden={!ready}>
+        {CREDITS.map(([name, href]) => (
+          <span key={name}>
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {name}
+            </a>
+          </span>
+        ))}
+        <button type="button" onClick={() => setSourcesOpen(true)}>
+          Sources
         </button>
-      </dialog>
+      </p>
+      {sourcesOpen && (
+        <Dialog onClose={() => setSourcesOpen(false)}>
+          <SourcesPanel onClose={() => setSourcesOpen(false)} />
+        </Dialog>
+      )}
       {error && (
         <p className={styles.status} role="alert">
           {error}

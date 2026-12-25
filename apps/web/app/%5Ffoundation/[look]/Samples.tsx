@@ -276,10 +276,12 @@ export default function Samples({ theme, mode }: Props) {
       </div>
 
       <div className="flex flex-col gap-4 bg-sea-light">
-        {/* Sample copy. */}
-        <MapHero title="Discover" highlight="BC rivers">
-          Water levels, flow rates and salmon records on one map.
-        </MapHero>
+        <div className="relative h-[700px]">
+          <MapHero title="Explore" highlight="BC’s rivers">
+            Follow a river to the sea. Compare 30 days of water levels and flow,
+            and explore past salmon records.
+          </MapHero>
+        </div>
         <SceneControls underwater={false} onBackToSurface={noop} />
         <div className="p-4">
           <SceneControls underwater onBackToSurface={noop} />
