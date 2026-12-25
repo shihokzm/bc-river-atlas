@@ -17,6 +17,11 @@ import { useRiverScroll } from '@/src/hooks/useRiverScroll';
 import SpeciesPanel from '@/src/components/cards/SpeciesPanel';
 import InfoBar from '@/src/components/cards/InfoBar';
 import StatusCard from '@/src/components/cards/StatusCard';
+import Dialog from '@/src/components/ui/Dialog';
+import GuideAccordion, {
+  type GuideTopic,
+} from '@/src/components/dialogs/GuideAccordion';
+import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -148,7 +153,8 @@ function MapPage() {
 
 function HomeContext() {
   const settings = useSettings();
-  const [aboutOpen, setAboutOpen] = useState<boolean>(false);
+  const [dialog, setDialog] = useState<'guide' | 'sources' | null>(null);
+  const [topic, setTopic] = useState<GuideTopic | null>(null);
   return (
     <>
       <div className="fixed right-4 top-4 z-20">
@@ -157,11 +163,25 @@ function HomeContext() {
           onModeChange={settings.setMode}
           theme={settings.theme}
           onThemeChange={settings.setTheme}
-          aboutOpen={aboutOpen}
-          onAboutClick={() => setAboutOpen((prev) => !prev)}
+          aboutOpen={dialog !== null}
+          onAboutClick={() => setDialog('guide')}
         />
       </div>
       <MapPage />
+      {dialog && (
+        <Dialog onClose={() => setDialog(null)}>
+          {dialog === 'guide' ? (
+            <GuideAccordion
+              open={topic}
+              onOpenChange={setTopic}
+              onSourcesClick={() => setDialog('sources')}
+              onClose={() => setDialog(null)}
+            />
+          ) : (
+            <SourcesPanel onClose={() => setDialog(null)} />
+          )}
+        </Dialog>
+      )}
     </>
   );
 }
