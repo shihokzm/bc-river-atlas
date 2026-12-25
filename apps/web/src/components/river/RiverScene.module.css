@@ -5,7 +5,6 @@
   min-height: 0;
   overflow: hidden;
   isolation: isolate;
-  font-family: system-ui, sans-serif;
   background: #a8d8ef;
 }
 .canvas,
@@ -93,29 +92,71 @@
   background: #203f50e8;
   color: #f5faf6;
 }
+/* Darkens the bottom of the scene, so that the white text on it stays readable. */
+.shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: min(36%, 280px);
+  pointer-events: none;
+  background: linear-gradient(to top, #10302fcc, #10302f73 45%, #10302f00);
+}
 .disclaimer {
   position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  text-align: center;
-  max-width: calc(100% - 24px);
-  width: max-content;
-  color: #173e50;
-  background: #f5faf6d9;
-  padding: 5px 10px;
-  border-radius: 6px;
-  font: 11px/1.3 system-ui;
+  right: 22px;
+  bottom: 15px;
+  text-align: right;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-shadow: 0 1px 3px #10302f99;
   pointer-events: none;
 }
-.scene[data-light='night'] .disclaimer,
-.scene[data-underwater='true'] .disclaimer {
-  background: #173e50d9;
-  color: #f5faf6;
+.disclaimer span {
+  display: block;
+}
+/* The phone layout: one white label with a pin, and the note in the middle. */
+@media (max-width: 639px) {
+  .shade {
+    height: 210px;
+  }
+  .disclaimer {
+    right: 12px;
+    left: 12px;
+    bottom: 8px;
+    text-align: center;
+    font-size: 11px;
+  }
+  .scene .landmark {
+    transform: translate(-50%, calc(-100% - 6px));
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 18px;
+    backdrop-filter: none;
+  }
+  :global([data-mode='kids']) .landmark {
+    font-weight: 800;
+  }
+  .landmark::after {
+    height: 16px;
+    border-left: 1.5px solid #fff;
+  }
+  .landmark::before {
+    position: absolute;
+    top: calc(100% + 15px);
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    translate: -50% 0;
+    border: 3px solid #fff;
+    background: #10302f;
+    box-shadow: 0 0 0 4px #10302f33;
+  }
 }
 .status {
   position: absolute;

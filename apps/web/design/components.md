@@ -82,10 +82,12 @@ The introduction on the left of the map screen: it says what the app does. Text 
 Small things that sit on the 3D scene.
 
 - **Back to surface** and **Salmon** pills (white, 48px high).
-- **Scroll hint**: one line and an arrow in `ink`, on the bottom wash. Standard says "Scroll down to explore underwater", Kids "Scroll down to meet the salmon!". On a phone it says "Swipe up".
-- **Note**: "Illustrative watershed · Not to scale" or "Illustrative fish · not an observation or population count", 12px `ink-2`. Required wording, always visible.
+- **Scroll hint**: white text and a moving arrow that dips into the water, in the middle of the bottom. Desktop: "Scroll down to explore underwater" with the arrow below. Phone: "Swipe up to explore underwater" with the arrow above. Kids ends with "to meet the salmon!". The arrow stands still under reduced motion.
+- **Note**: "Illustrative watershed · Not to scale" or "Illustrative fish · not an observation or population count", 12px white, bottom right on desktop, centred on a phone. Required wording, always visible.
 
-The bottom of every scene fades into the `wash` colour so these stay readable. No dark overlays.
+The bottom of every scene fades to dark ink so the white text stays readable.
+
+On a phone the river bar and TopControls share one 36px row, the reading card sits above the scroll hint, and these have no Kids outline.
 
 ## InfoBar
 

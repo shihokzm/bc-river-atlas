@@ -29,8 +29,7 @@ export default function TopControls({
 }: Props) {
   const isDay = theme === 'day';
   return (
-    // On a phone the switch drops under the two buttons.
-    <div className="flex flex-col-reverse items-end gap-[10px] sm:flex-row sm:items-center">
+    <div className="flex items-center gap-[5px] sm:gap-[10px]">
       <SegmentedControl
         label="Mode"
         options={MODES}
@@ -38,7 +37,7 @@ export default function TopControls({
         onChange={onModeChange}
         look="ink"
       />
-      <div className="flex gap-[10px]">
+      <div className="flex gap-[5px] sm:gap-[10px]">
         <Button
           variant="icon"
           icon={isDay ? 'moon' : 'sun'}

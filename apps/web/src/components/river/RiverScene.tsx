@@ -93,7 +93,9 @@ export function RiverScene(props: RiverSceneProps) {
           visibility = 1 - smooth(0.72, 0.8, current);
         const inside =
           p[2] && p[0] > 65 && p[0] < W - 65 && p[1] > 70 && p[1] < H - 100;
-        e.hidden = !(visibility > 0.001 && inside);
+        // A phone only has room for the lake.
+        const shown = W >= 640 || a.id === 'lake';
+        e.hidden = !(visibility > 0.001 && inside && shown);
         e.style.opacity = String(visibility);
         if (e.hidden) return;
         const w = e.offsetWidth || a.name.length * 7 + 25,
@@ -253,6 +255,7 @@ export function RiverScene(props: RiverSceneProps) {
           {a.name}
         </button>
       ))}
+      <div className={styles.shade} aria-hidden="true" />
       <div className={styles.disclaimer}>
         <span>Illustrative watershed · Not to scale</span>
         {underwater && (

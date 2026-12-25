@@ -1,5 +1,6 @@
 import {
   cameraAt,
+  phoneShift,
   clamp,
   cross,
   hex,
@@ -38,6 +39,7 @@ export function createRiverFallback(
     fw: number[] = [],
     rt: number[] = [],
     up: number[] = [],
+    shift = 0,
     focal = 1;
   function setup(k: ReturnType<typeof cameraAt>) {
     cam = k;
@@ -57,7 +59,10 @@ export function createRiverFallback(
     ];
   }
   function screen(p: number[]): [number, number] {
-    return [W * 0.5 + (p[0] * focal) / p[2], H * 0.5 - (p[1] * focal) / p[2]];
+    return [
+      W * 0.5 + (p[0] * focal) / p[2],
+      H * 0.5 - shift - (p[1] * focal) / p[2],
+    ];
   }
   function project(p: number[]): [number, number, boolean] {
     let a = point(p[0], p[1], p[2]);
@@ -215,6 +220,7 @@ export function createRiverFallback(
   }
   function render(progress: number, t: number, light: Light) {
     current = progress;
+    shift = phoneShift(current, W, H);
     setup(cameraAt(current));
     cpu(t, light);
     flow(t);

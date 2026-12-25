@@ -19,13 +19,13 @@ type Props = {
 export default function MapHero({ title, highlight, children }: Props) {
   return (
     <div className="pointer-events-none absolute inset-0 text-ink">
-      <div className="absolute inset-x-0 top-0 h-[400px] bg-linear-to-b from-wash via-wash/80 via-60% to-transparent sm:inset-y-0 sm:right-auto sm:h-auto sm:w-[480px] sm:bg-linear-to-r sm:via-wash/70 sm:via-45%" />
-      <Logo className="absolute top-6 left-4 h-7 w-auto sm:top-[42px] sm:left-[54px] sm:h-[30px] night:hidden" />
+      <div className="absolute inset-x-0 top-0 h-[350px] bg-linear-to-b from-wash via-wash/80 via-60% to-transparent sm:inset-y-0 sm:right-auto sm:h-auto sm:w-[480px] sm:bg-linear-to-r sm:via-wash/70 sm:via-45%" />
+      <Logo className="absolute top-[25px] left-3 h-[18px] w-auto sm:top-[42px] sm:left-[54px] sm:h-[30px] night:hidden" />
       <Logo
         tone="white"
-        className="absolute top-6 left-4 hidden h-7 w-auto sm:top-[42px] sm:left-[54px] sm:h-[30px] night:block"
+        className="absolute top-[25px] left-3 hidden h-[18px] w-auto sm:top-[42px] sm:left-[54px] sm:h-[30px] night:block"
       />
-      <div className="absolute top-32 left-4 flex max-w-[320px] flex-col gap-4 sm:top-[61%] sm:left-[54px] sm:-translate-y-1/2 sm:gap-7">
+      <div className="absolute top-20 left-4 flex max-w-[320px] flex-col gap-4 sm:top-[61%] sm:left-[54px] sm:-translate-y-1/2 sm:gap-7">
         <h1 className="text-std-metric tracking-[-0.05em] sm:text-[72px] sm:leading-[72px] kids:text-kids-metric kids:leading-[1.4] kids:tracking-normal kids:sm:text-[64px] kids:sm:leading-[1.4]">
           <span className="whitespace-nowrap">{title}</span>
           <br />

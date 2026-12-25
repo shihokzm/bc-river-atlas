@@ -1,0 +1,15 @@
+@media (prefers-reduced-motion: no-preference) {
+  .arrow {
+    animation: dip 2.1s ease-in-out infinite;
+  }
+}
+@keyframes dip {
+  0%,
+  40%,
+  100% {
+    translate: 0 0;
+  }
+  70% {
+    translate: 0 3px;
+  }
+}

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   cameraAt,
+  phoneShift,
   createLandscape,
   fishMesh,
   paintSky,
@@ -99,7 +100,11 @@ export function createRiverRenderer(
   flow.frustumCulled = false;
   flow.renderOrder = 3;
   scene.add(flow);
+  let W = 1,
+    H = 1;
   function resize(w: number, h: number) {
+    W = w;
+    H = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -109,7 +114,8 @@ export function createRiverRenderer(
     camera.position.set(k.eye[0], k.eye[1], k.eye[2]);
     camera.lookAt(k.look[0], k.look[1], k.look[2]);
     camera.fov = k.fov;
-    camera.updateProjectionMatrix();
+    // This also updates the projection matrix.
+    camera.setViewOffset(W, H, 0, phoneShift(progress, W, H), W, H);
     water.material.opacity = k.waterOpacity;
     const key = [
       light,

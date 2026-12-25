@@ -541,6 +541,10 @@ export function cameraAt(progress: number) {
     underwater: submerged,
   };
 }
+/** How far (px) the view moves up on a phone, where the reading card covers the lower half. */
+export function phoneShift(progress: number, w: number, h: number) {
+  return w < 640 ? h * 0.118 * (1 - smooth(0.6, 0.85, progress)) : 0;
+}
 export const landmarks: {
   id: Landmark;
   name: string;

@@ -282,7 +282,10 @@ export default function Samples({ theme, mode }: Props) {
             and explore past salmon records.
           </MapHero>
         </div>
-        <SceneControls underwater={false} onBackToSurface={noop} />
+        {/* The text is white: in the app the scene is dark here. */}
+        <div className="bg-water-night py-4">
+          <SceneControls underwater={false} onBackToSurface={noop} />
+        </div>
         <div className="p-4">
           <SceneControls underwater onBackToSurface={noop} />
         </div>

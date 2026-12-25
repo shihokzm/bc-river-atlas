@@ -2,14 +2,16 @@ import type { ComponentProps } from 'react';
 
 type Props = Omit<ComponentProps<'section'>, 'className'> & {
   /**
-   * "card" is 360px wide. "dialog" is 360px with more padding.
+   * "card" is 360px wide. "reading" is a card that is smaller on a phone. "dialog" is 360px with more padding.
    * "wide" is a dialog with room for two columns. All shrink to fit.
    */
-  size?: 'card' | 'dialog' | 'wide';
+  size?: 'card' | 'reading' | 'dialog' | 'wide';
 };
 
 const sizes = {
   card: 'w-[360px] gap-3 p-3',
+  reading:
+    'w-[360px] gap-3 p-3 max-sm:w-[326px] max-sm:p-4 max-sm:kids:rounded-panel max-sm:kids:border-0 max-sm:kids:shadow-panel',
   dialog: 'max-h-full w-[360px] gap-3 overflow-y-auto p-5',
   wide: 'max-h-full w-[720px] gap-3 overflow-y-auto p-5',
 };

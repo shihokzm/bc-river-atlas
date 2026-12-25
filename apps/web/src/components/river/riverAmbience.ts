@@ -1,5 +1,6 @@
 import {
   cameraAt,
+  phoneShift,
   cross,
   norm,
   sub,
@@ -20,6 +21,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
     fw: number[] = [],
     rt: number[] = [],
     up: number[] = [],
+    shift = 0,
     focal = 1,
     reduced = false,
     mode: Light = 'day';
@@ -41,7 +43,10 @@ export function createAmbience(canvas: HTMLCanvasElement) {
     ];
   }
   function screen(p: number[]): [number, number] {
-    return [W * 0.5 + (p[0] * focal) / p[2], H * 0.5 - (p[1] * focal) / p[2]];
+    return [
+      W * 0.5 + (p[0] * focal) / p[2],
+      H * 0.5 - shift - (p[1] * focal) / p[2],
+    ];
   }
   let lastAmbience = -Infinity,
     lastAmbientProgress = -1,
@@ -187,6 +192,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
       current = progress;
       mode = light;
       reduced = reduce;
+      shift = phoneShift(progress, W, H);
       setup(cameraAt(progress));
       drawAmbience(ms, t);
     },

@@ -15,7 +15,7 @@ const bar = <span className="block h-10 rounded-sm bg-line" />;
 export default function StatusCard({ status, onRetry }: Props) {
   if (status === 'loading') {
     return (
-      <Panel role="status">
+      <Panel size="reading" role="status">
         <ReadingCells level={bar} flow={bar} />
         <p className="text-std-body text-ink-2 kids:text-kids-body">
           Loading river data…
@@ -26,7 +26,7 @@ export default function StatusCard({ status, onRetry }: Props) {
 
   const isError = status === 'error';
   return (
-    <Panel role={isError ? 'alert' : 'status'}>
+    <Panel size="reading" role={isError ? 'alert' : 'status'}>
       <p className="flex items-center gap-1 text-std-title kids:text-kids-title">
         <Icon name={isError ? 'offline' : 'clock'} />
         {isError ? "Can't reach river data" : 'No readings available'}

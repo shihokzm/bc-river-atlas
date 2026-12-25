@@ -8,7 +8,8 @@ type NativeProps = Omit<
 >;
 
 type TextProps = {
-  variant?: 'primary' | 'quiet';
+  /** "reading" is the button of the reading card. On a phone it is ink and 36px high. */
+  variant?: 'primary' | 'quiet' | 'reading';
   /** "large" is 52px high, for "Explore in 3D". */
   size?: 'default' | 'large';
   children: ReactNode;
@@ -34,7 +35,9 @@ const textBase =
 const looks = {
   primary: 'bg-accent text-on-accent kids:bg-kids-fill kids:text-kids-on',
   quiet: 'bg-surface-2 text-ink',
-  icon: 'size-11 rounded-full',
+  reading:
+    'bg-accent text-on-accent kids:bg-kids-fill kids:text-kids-on relative after:absolute after:-inset-1 max-sm:min-h-9 max-sm:gap-1.5 max-sm:rounded-sm max-sm:bg-ink max-sm:px-3 max-sm:text-[14px] max-sm:text-surface max-sm:kids:rounded-sm max-sm:kids:border-0 max-sm:kids:bg-ink max-sm:kids:text-[14px] max-sm:kids:text-surface max-sm:kids:shadow-none',
+  icon: 'relative size-11 rounded-full after:absolute after:-inset-1 max-sm:size-9 max-sm:shadow-panel max-sm:kids:border-0 max-sm:kids:shadow-panel',
 };
 
 export default function Button(props: Props) {
@@ -48,10 +51,10 @@ export default function Button(props: Props) {
         className={`${base} ${looks[variant]} ${
           active
             ? 'bg-ink text-surface'
-            : 'bg-surface/85 text-ink kids:bg-surface'
+            : 'bg-surface/85 text-ink kids:bg-surface max-sm:bg-surface'
         }`}
       >
-        <Icon name={icon} />
+        <Icon name={icon} className="max-sm:size-5" />
       </button>
     );
   }
