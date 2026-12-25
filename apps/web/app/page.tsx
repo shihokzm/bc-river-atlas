@@ -1,6 +1,8 @@
 'use client';
 import { useState, useRef } from 'react';
-import RangeCard from '@/src/components/RangeCard';
+import ChartPanel, { type Period } from '@/src/components/charts/ChartPanel';
+import type { Metric } from '@/src/components/charts/ChartShell';
+import { filterByPeriod } from '@/src/lib/filterByPeriod';
 import { AtlasMap } from '@/src/components/map';
 import { RiverScene, type Species } from '@/src/components/river';
 import {
@@ -12,9 +14,9 @@ import { RIVERS } from '@/src/components/map';
 import RiverBar from '@/src/components/map-ui/RiverBar';
 import { useStationData } from '@/src/hooks/useStationData';
 import { useRiverScroll } from '@/src/hooks/useRiverScroll';
+import SpeciesPanel from '@/src/components/cards/SpeciesPanel';
 import InfoBar from '@/src/components/cards/InfoBar';
 import StatusCard from '@/src/components/cards/StatusCard';
-import SpeciesPanel from '@/src/components/cards/SpeciesPanel';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -38,6 +40,8 @@ function MapPage() {
   const [trendsOpen, setTrendsOpen] = useState(false);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
   const [salmonOpen, setSalmonOpen] = useState(true);
+  const [metric, setMetric] = useState<Metric>('level');
+  const [period, setPeriod] = useState<Period>('30d');
 
   const river = RIVERS.find((r) => r.id === focus);
   const { latest, range, species, error, loading, retry } =
@@ -106,9 +110,17 @@ function MapPage() {
                 <StatusCard status="empty" onRetry={retry} />
               )}
               {trendsOpen && range && (
-                <div className="w-[520px] max-w-full rounded-panel bg-[#fbfaef]/95 p-5 text-[#254d41] shadow-panel">
-                  <RangeCard range={range} />
-                </div>
+                <ChartPanel
+                  metric={metric}
+                  onMetricChange={setMetric}
+                  period={period}
+                  onPeriodChange={setPeriod}
+                  points={filterByPeriod(range.points, period)}
+                  value={latest?.[metric] ?? null}
+                  onClose={() => setTrendsOpen(false)}
+                  place={river?.name ?? ''}
+                  stationNumber={stationNumber}
+                />
               )}
             </div>
           )}
