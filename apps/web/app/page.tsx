@@ -22,6 +22,7 @@ import GuideAccordion, {
   type GuideTopic,
 } from '@/src/components/dialogs/GuideAccordion';
 import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
+import MapHero from '@/src/components/map-ui/MapHero';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -95,6 +96,15 @@ function MapPage() {
               onSelectRiver={selectRiver}
             />
           </div>
+
+          {focus === 'overview' && !entered && (
+            <div className="pointer-events-none absolute inset-0 z-[6]">
+              <MapHero title="Explore" highlight="BC’s rivers">
+                Follow a river to the sea. Compare 30 days of water levels and
+                flow, and explore past salmon records.
+              </MapHero>
+            </div>
+          )}
           {entered && river && (
             <div className="absolute left-4 top-4 z-20 max-w-[calc(100%-138px)]">
               <RiverBar riverName={river.name} onBack={backToMap} />
@@ -157,7 +167,7 @@ function HomeContext() {
   const [topic, setTopic] = useState<GuideTopic | null>(null);
   return (
     <>
-      <div className="fixed right-4 top-4 z-20">
+      <div className="fixed right-4 top-4 z-20 sm:right-[54px] sm:top-[35px]">
         <TopControls
           mode={settings.mode}
           onModeChange={settings.setMode}
