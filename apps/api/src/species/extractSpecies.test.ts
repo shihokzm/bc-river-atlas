@@ -1,8 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { extractSpecies } from './extractSpecies';
+import { NUSEDS_PLACES } from './nusedsStations';
+
+const COWICHAN = [{ waterbody: 'COWICHAN RIVER', area: '18' }];
 
 const row = (overrides: Record<string, string>) => ({
   WATERBODY: 'COWICHAN RIVER',
+  AREA: '18',
   SPECIES: 'Coho',
   ANALYSIS_YR: '2020',
   NATURAL_SPAWNERS_TOTAL: '100',
@@ -12,7 +16,7 @@ const row = (overrides: Record<string, string>) => ({
 
 describe('extractSpecies', () => {
   it('returns an empty list when there are no rows', () => {
-    expect(extractSpecies([], ['COWICHAN RIVER'])).toEqual([]);
+    expect(extractSpecies([], COWICHAN)).toEqual([]);
   });
 
   it('keeps only rows for the given waterbody', () => {
@@ -20,8 +24,52 @@ describe('extractSpecies', () => {
       row({}),
       row({ WATERBODY: 'KOKSILAH RIVER', SPECIES: 'Chum' }),
     ];
-    expect(extractSpecies(rows, ['COWICHAN RIVER'])).toEqual([
+    expect(extractSpecies(rows, COWICHAN)).toEqual([
       { species: 'Coho', latestYear: 2020 },
+    ]);
+  });
+
+  it('keeps rivers with the same name in other areas apart', () => {
+    const rows = [
+      row({ WATERBODY: 'SEYMOUR RIVER', AREA: '11', SPECIES: 'Chum' }),
+      row({ WATERBODY: 'SEYMOUR RIVER', AREA: '28A', SPECIES: 'Coho' }),
+      row({ WATERBODY: 'SEYMOUR RIVER', AREA: '29K', SPECIES: 'Sockeye' }),
+      row({ WATERBODY: 'SEYMOUR RIVER', AREA: '28', SPECIES: 'Pink' }),
+      row({ WATERBODY: 'SEYMOUR RIVER', AREA: '', SPECIES: 'Chinook' }),
+    ];
+    expect(
+      extractSpecies(rows, [{ waterbody: 'SEYMOUR RIVER', area: '28A' }]),
+    ).toEqual([{ species: 'Coho', latestYear: 2020 }]);
+  });
+
+  it('does not mix the name of one place with the area of another', () => {
+    const places = [
+      { waterbody: 'NANAIMO RIVER', area: '17' },
+      { waterbody: 'ENGLISHMAN RIVER', area: '14S' },
+    ];
+    const rows = [row({ WATERBODY: 'NANAIMO RIVER', AREA: '14S' })];
+    expect(extractSpecies(rows, places)).toEqual([]);
+  });
+
+  it('does not match longer names, such as the upper river', () => {
+    const rows = [
+      row({ WATERBODY: 'NANAIMO RIVER - UPPER', AREA: '17' }),
+      row({ WATERBODY: 'NORTH NANAIMO RIVER', AREA: '17' }),
+    ];
+    expect(extractSpecies(rows, NUSEDS_PLACES['08HB034']!)).toEqual([]);
+  });
+
+  it('keeps an old year as it is', () => {
+    const rows = [
+      row({
+        WATERBODY: 'CHEMAINUS RIVER',
+        AREA: '17',
+        SPECIES: 'Sockeye',
+        ANALYSIS_YR: '1982',
+      }),
+    ];
+    expect(extractSpecies(rows, NUSEDS_PLACES['08HA001']!)).toEqual([
+      { species: 'Sockeye', latestYear: 1982 },
     ]);
   });
 
@@ -30,14 +78,14 @@ describe('extractSpecies', () => {
       row({ SPECIES: 'Pink', NATURAL_SPAWNERS_TOTAL: '0' }),
       row({ SPECIES: 'Sockeye', NATURAL_SPAWNERS_TOTAL: '' }),
     ];
-    expect(extractSpecies(rows, ['COWICHAN RIVER'])).toEqual([]);
+    expect(extractSpecies(rows, COWICHAN)).toEqual([]);
   });
 
   it('counts a species when only the total return has a number', () => {
     const rows = [
       row({ NATURAL_SPAWNERS_TOTAL: '', TOTAL_RETURN_TO_RIVER: '50' }),
     ];
-    expect(extractSpecies(rows, ['COWICHAN RIVER'])).toEqual([
+    expect(extractSpecies(rows, COWICHAN)).toEqual([
       { species: 'Coho', latestYear: 2020 },
     ]);
   });
@@ -53,7 +101,7 @@ describe('extractSpecies', () => {
       }),
       row({ SPECIES: 'Chinook', ANALYSIS_YR: '2021' }),
     ];
-    expect(extractSpecies(rows, ['COWICHAN RIVER'])).toEqual([
+    expect(extractSpecies(rows, COWICHAN)).toEqual([
       { species: 'Chinook', latestYear: 2021 },
       { species: 'Coho', latestYear: 2022 },
     ]);
@@ -61,8 +109,8 @@ describe('extractSpecies', () => {
 
   it('matches waterbody names regardless of case and spaces', () => {
     const rows = [row({ WATERBODY: ' Cowichan River ' })];
-    expect(extractSpecies(rows, ['cowichan river'])).toEqual([
-      { species: 'Coho', latestYear: 2020 },
-    ]);
+    expect(
+      extractSpecies(rows, [{ waterbody: 'cowichan river', area: '18' }]),
+    ).toEqual([{ species: 'Coho', latestYear: 2020 }]);
   });
 });
