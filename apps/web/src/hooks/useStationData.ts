@@ -6,60 +6,73 @@ import type {
 } from '@/src/lib/types';
 import { fetchLatest, fetchRange, fetchSpecies } from '@/src/lib/api';
 
+type StationData = {
+  /** The station that this data belongs to. */
+  stationNumber: string;
+  latest: LatestObservation | null;
+  range: ObservationRange | null;
+  species: StationSpecies | null;
+  error: string | null;
+};
+
 export function useStationData(stationNumber: string) {
-  const [latest, setLatest] = useState<LatestObservation | null>(null);
-  const [range, setRange] = useState<ObservationRange | null>(null);
-  const [species, setSpecies] = useState<StationSpecies | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<StationData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    let cancelled = false;
+    // Stops the requests when the station changes, so an old answer never
+    // replaces the new river's data.
+    const controller = new AbortController();
+    const { signal } = controller;
     async function fetchData() {
       setLoading(true);
-      setError(null);
-      const [latestResult, rangeResult, speciesResult] =
-        await Promise.allSettled([
-          fetchLatest(stationNumber),
-          fetchRange(stationNumber),
-          fetchSpecies(stationNumber),
-        ]);
-      if (cancelled) {
+      const [latest, range, species] = await Promise.allSettled([
+        fetchLatest(stationNumber, signal),
+        fetchRange(stationNumber, signal),
+        fetchSpecies(stationNumber, signal),
+      ]);
+      if (signal.aborted) {
         return;
       }
 
-      if (latestResult.status === 'fulfilled') {
-        setLatest(latestResult.value);
-      } else {
-        setLatest(null);
-        setError('Failed to fetch latest data');
-        console.error(latestResult.reason);
+      let error: string | null = null;
+      if (latest.status === 'rejected') {
+        error = 'Failed to fetch latest data';
+        console.error(latest.reason);
       }
-      if (rangeResult.status === 'fulfilled') {
-        setRange(rangeResult.value);
-      } else {
-        setRange(null);
-        setError('Failed to fetch range data');
-        console.error(rangeResult.reason);
+      if (range.status === 'rejected') {
+        error = 'Failed to fetch range data';
+        console.error(range.reason);
       }
-      if (speciesResult.status === 'fulfilled') {
-        setSpecies(speciesResult.value);
-      } else {
-        setSpecies(null);
-        setError('Failed to fetch species data');
-        console.error(speciesResult.reason);
+      if (species.status === 'rejected') {
+        error = 'Failed to fetch species data';
+        console.error(species.reason);
       }
+      setData({
+        stationNumber,
+        latest: latest.status === 'fulfilled' ? latest.value : null,
+        range: range.status === 'fulfilled' ? range.value : null,
+        species: species.status === 'fulfilled' ? species.value : null,
+        error,
+      });
       setLoading(false);
     }
     fetchData();
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, [attempt, stationNumber]);
 
   function retry() {
     setAttempt((prev) => prev + 1);
   }
 
-  return { latest, range, species, error, loading, retry };
+  // Until the new station answers, show loading and not the previous river.
+  const current = data?.stationNumber === stationNumber ? data : null;
+  return {
+    latest: current?.latest ?? null,
+    range: current?.range ?? null,
+    species: current?.species ?? null,
+    error: loading ? null : (current?.error ?? null),
+    loading: loading || current === null,
+    retry,
+  };
 }

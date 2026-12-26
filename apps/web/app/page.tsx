@@ -45,6 +45,7 @@ function MapPage() {
   const [stationNumber, setStationNumber] = useState<string>('08HA011');
   const [focus, setFocus] = useState('overview');
   const riverSection = useRef<HTMLElement>(null);
+  const enterTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [entered, setEntered] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
   const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
@@ -66,9 +67,17 @@ function MapPage() {
   const { scroll, progress, reset } = useRiverScroll(riverSection, entered);
 
   function selectRiver(id: string) {
+    const selected = RIVERS.find((r) => r.id === id);
+    if (!selected) return;
     setFocus(id);
-    // Let the camera fly in before switching to the river view.
-    setTimeout(() => setEntered(true), 1400);
+    if (selected.stationNumber !== stationNumber) {
+      setStationNumber(selected.stationNumber);
+      setSelectedSpecies(null);
+    }
+    // Let the camera fly in before switching to the river view. Choosing
+    // another river on the way starts the wait again.
+    clearTimeout(enterTimer.current);
+    enterTimer.current = setTimeout(() => setEntered(true), 1400);
   }
 
   function backToMap() {
