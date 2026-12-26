@@ -167,10 +167,11 @@ export default function KidsSteps() {
           key={place}
           className={`relative flex w-[76px] flex-col items-center gap-2 lg:absolute lg:w-[150px] lg:gap-[14px] ${place}`}
         >
+          {/* The first step is bigger, because it is the one to do now. */}
           {/* The pictures are drawn at 118 x 78, and made smaller in the row. */}
           <div
             aria-hidden="true"
-            className="h-[49px] w-[74px] lg:h-[78px] lg:w-[118px]"
+            className={`h-[49px] w-[74px] lg:h-[78px] lg:w-[118px] ${i === 0 ? 'origin-bottom scale-115 lg:scale-125' : ''}`}
           >
             <div className="relative h-[78px] w-[118px] origin-top-left drop-shadow-md max-lg:scale-[0.627]">
               {picture}
@@ -178,15 +179,17 @@ export default function KidsSteps() {
           </div>
           <span
             aria-hidden="true"
-            className={`absolute -top-2 -left-1 flex size-5 items-center justify-center rounded-full text-[12px] font-[850] lg:-top-1 lg:left-1 lg:size-[26px] lg:text-[15px] ${
+            className={`absolute flex items-center justify-center rounded-full font-[850] ${
               i === 0
-                ? 'border-2 border-ink bg-kids-fill text-kids-on night:border-kids-on'
-                : 'bg-ink text-surface'
+                ? '-top-4 -left-2.5 size-6 text-[14px] lg:-top-7 lg:-left-3 lg:size-9 lg:text-[20px] border-2 border-ink bg-kids-fill text-kids-on night:border-kids-on'
+                : '-top-2 -left-1 size-5 bg-ink text-[12px] text-surface lg:-top-1 lg:left-1 lg:size-[26px] lg:text-[15px]'
             }`}
           >
             {i + 1}
           </span>
-          <span className="text-center text-[12px] leading-[15px] font-extrabold text-balance lg:w-[150px] lg:text-[17px] lg:leading-[20px]">
+          <span
+            className={`text-center text-[12px] leading-[15px] font-extrabold text-balance lg:leading-[20px] ${i === 0 ? 'lg:w-[170px] lg:text-[19px]' : 'lg:w-[150px] lg:text-[17px]'}`}
+          >
             {text}
           </span>
         </li>

@@ -34,7 +34,7 @@ export default function MapHero({
         tone="white"
         className="absolute top-[25px] left-3 hidden h-[18px] w-auto sm:top-[42px] sm:left-[54px] sm:h-[30px] night:block"
       />
-      <div className="absolute inset-x-4 top-20 flex flex-col gap-4 sm:top-[53%] sm:right-auto sm:left-[54px] sm:-translate-y-1/2 sm:gap-7 kids:sm:top-[58%] sm:portrait:top-auto sm:portrait:bottom-16 sm:portrait:translate-y-0 kids:sm:portrait:top-auto kids:max-sm:gap-5">
+      <div className="absolute inset-x-4 top-20 flex flex-col gap-4 sm:top-[53%] sm:right-auto sm:left-[54px] sm:-translate-y-1/2 sm:gap-7 kids:sm:top-[58%] sm:portrait:top-auto sm:portrait:bottom-16 sm:portrait:translate-y-0 kids:sm:portrait:top-auto kids:gap-7 kids:sm:gap-11">
         <h1 className="text-std-metric tracking-[-0.05em] sm:text-[72px] sm:leading-[72px] kids:text-kids-metric kids:tracking-[-0.02em] kids:sm:text-[56px] kids:sm:leading-[60px]">
           <span className="whitespace-nowrap">{title}</span>
           <br />
