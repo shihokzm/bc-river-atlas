@@ -6,7 +6,8 @@ const frame = 'overflow-hidden rounded-[5px] border-4 border-surface';
 
 function MapPicture() {
   return (
-    <div className={`relative size-full -rotate-3 ${frame}`}>
+    // Framed like the river names on the map.
+    <div className="relative size-full -rotate-3 overflow-hidden rounded-[10px] border-[2.5px] border-b-[5px] border-kids-line">
       <Image
         src="/guide/map.webp"
         alt=""
@@ -91,7 +92,7 @@ const STEPS: { text: ReactNode; picture: ReactNode; place: string }[] = [
       </>
     ),
     picture: <MapPicture />,
-    place: 'lg:left-0 lg:top-0',
+    place: 'lg:left-[14px] lg:top-0',
   },
   {
     text: 'Follow the river in 3D',
@@ -122,7 +123,7 @@ const STEPS: { text: ReactNode; picture: ReactNode; place: string }[] = [
 
 // The small white marks on the path: x, y and angle.
 const MARKS = [
-  [176, 35, 0],
+  [196, 35, 0],
   [373, 74, 30],
   [391, 128, 0],
   [373, 182, -30],
@@ -165,13 +166,13 @@ export default function KidsSteps() {
       {STEPS.map(({ text, picture, place }, i) => (
         <li
           key={place}
-          className={`relative flex w-[76px] flex-col items-center gap-2 lg:absolute lg:w-[150px] lg:gap-[14px] ${place}`}
+          className={`relative flex flex-col items-center gap-2 lg:absolute lg:w-[150px] lg:gap-[14px] ${i === 0 ? 'w-[92px]' : 'w-[74px]'} ${place}`}
         >
           {/* The first step is bigger, because it is the one to do now. */}
           {/* The pictures are drawn at 118 x 78, and made smaller in the row. */}
           <div
             aria-hidden="true"
-            className={`h-[49px] w-[74px] lg:h-[78px] lg:w-[118px] ${i === 0 ? 'origin-bottom scale-115 lg:scale-125' : ''}`}
+            className={`h-[49px] w-[74px] lg:h-[78px] lg:w-[118px] ${i === 0 ? 'origin-bottom scale-125 lg:scale-150' : ''}`}
           >
             <div className="relative h-[78px] w-[118px] origin-top-left drop-shadow-md max-lg:scale-[0.627]">
               {picture}
@@ -181,14 +182,14 @@ export default function KidsSteps() {
             aria-hidden="true"
             className={`absolute flex items-center justify-center rounded-full font-[850] ${
               i === 0
-                ? '-top-4 -left-2.5 size-6 text-[14px] lg:-top-7 lg:-left-3 lg:size-9 lg:text-[20px] border-2 border-ink bg-kids-fill text-kids-on night:border-kids-on'
+                ? '-top-5 -left-1.5 size-6 text-[14px] lg:-top-12 lg:-left-7 lg:size-10 lg:text-[22px] border-2 border-ink bg-kids-fill text-kids-on night:border-kids-on'
                 : '-top-2 -left-1 size-5 bg-ink text-[12px] text-surface lg:-top-1 lg:left-1 lg:size-[26px] lg:text-[15px]'
             }`}
           >
             {i + 1}
           </span>
           <span
-            className={`text-center text-[12px] leading-[15px] font-extrabold text-balance lg:leading-[20px] ${i === 0 ? 'lg:w-[170px] lg:text-[19px]' : 'lg:w-[150px] lg:text-[17px]'}`}
+            className={`text-center text-[12px] leading-[15px] font-extrabold text-balance lg:leading-[20px] ${i === 0 ? 'lg:w-[180px] lg:text-[20px] lg:leading-[23px]' : 'lg:w-[150px] lg:text-[17px]'}`}
           >
             {text}
           </span>

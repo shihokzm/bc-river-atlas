@@ -62,7 +62,7 @@ The introduction on the left of the map screen: it says what the app does. Text 
 - Sample copy here; the real text comes from the code.
 - In Kids the heading is Nunito in `ink`, with a `kids-fill` line under the second line.
 - Kids has no body text. **KidsSteps** takes its place: four pictures on a path (click a river name, follow the river in 3D, check water levels and flow, collect salmon stamps). Below 1024px they are in one row. The map and river pictures (`public/guide`) are taken from the app.
-- The first step is about 25% bigger, because it is the one to do now.
+- The first step is 50% bigger (25% in the row) with a `kids-line` frame like the river names, because it is the one to do now.
 - Both modes say "Click any river name to start." beside the Cowichan label, with an arrow (**MapCallout**). On a phone the line is under the body text in Standard, and in the first step in Kids. It says "Tap" on a touch screen.
 - **RiverPreview** (Standard): the river under the pointer, below the text: name, time, water level, flow rate and a small line of the level over 30 days. The callout fades out meanwhile. Not on a touch screen or a screen held upright: there a tap opens the river.
 
