@@ -6,6 +6,8 @@ import PanelIconButton from '@/src/components/ui/PanelIconButton';
 type Props = { onClose: () => void };
 
 const OGL = 'https://open.canada.ca/en/open-government-licence-canada';
+const OGL_BC =
+  'https://www2.gov.bc.ca/gov/content?id=A519A56BC2BF44E4A008B33FCF527F61';
 const box = 'rounded-md bg-surface-2 p-4 kids:border-2 kids:border-kids-line';
 
 function Source({ href, children }: { href: string; children: string }) {
@@ -88,8 +90,19 @@ export default function SourcesPanel({ onClose }: Props) {
             (ODbL).
           </p>
           <p>
-            Water areas: OpenFreeMap. River line: OpenStreetMap contributors
-            (ODbL).
+            Water areas: OpenFreeMap. Cowichan River line: OpenStreetMap
+            contributors (ODbL).
+          </p>
+          <p>
+            Other river lines:{' '}
+            <Source href="https://catalogue.data.gov.bc.ca/dataset/freshwater-atlas-stream-network">
+              BC Freshwater Atlas
+            </Source>
+            . Contains information licensed under the{' '}
+            <Source href={OGL_BC}>
+              Open Government Licence – British Columbia
+            </Source>
+            .
           </p>
           <p>
             Water marks are illustrative. Coastal colour indicates distance from
