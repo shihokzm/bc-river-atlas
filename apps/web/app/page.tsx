@@ -171,7 +171,7 @@ function MapPage() {
           )}
 
           {entered && progress > 0.9 && species && (
-            <div className="absolute left-4 top-20 z-10 max-w-[calc(100%-2rem)] sm:top-24">
+            <div className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px]">
               <SpeciesPanel
                 species={species.species}
                 selected={selectedSpecies}
@@ -194,7 +194,7 @@ function MapPage() {
             </div>
           )}
           {entered && progress > 0.9 && (
-            <div className="absolute bottom-20 left-4 z-10 sm:bottom-4">
+            <div className="absolute bottom-[242px] left-1/2 z-10 -translate-x-1/2 lg:bottom-8">
               <SceneControls underwater onBackToSurface={backToSurface} />
             </div>
           )}

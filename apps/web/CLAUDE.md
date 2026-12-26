@@ -26,6 +26,7 @@ Claude Code writes (the owner reviews every diff):
 - CSS, Tailwind setup, tokens, fonts, icons
 - presentational components: props in, markup out (cards, panels, buttons, the chart's look, dialogs, status cards)
 - the Recharts styling (colours, axes, tooltip), not the data
+- `className` in `app/page.tsx` when it only changes the look (position, size, spacing). State, handlers and which props go where stay with the owner
 
 When you build a component, list its props in your report so the owner can wire it. If the owner asks "how does this work", explain in plain words and point to the file and line. Do not rewrite the owner's code unless asked; suggest changes as a short diff.
 
