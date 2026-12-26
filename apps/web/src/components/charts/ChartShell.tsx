@@ -32,7 +32,7 @@ export default function ChartShell({
   children,
 }: Props) {
   return (
-    <Panel aria-label="River trends">
+    <Panel size="chart" aria-label="River trends">
       <div className="flex items-center justify-between gap-2">
         <SegmentedControl
           label="Measurement"

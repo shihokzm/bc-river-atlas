@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Icon } from '@/src/components/icons';
 import CompareSentence from './CompareSentence';
+import { levelText } from './kidsText';
 
 type Props = {
   /** For example "62 min ago" or "Yesterday". */
@@ -10,10 +11,6 @@ type Props = {
   /** Water levels in metres. */
   earlier: number;
   now: number;
-  /** For example "+18.2 cm". */
-  changeText: string;
-  /** For example "The water rose by 18.2 cm in the last day!". */
-  sentence: string;
 };
 
 const WIDTH = 320;
@@ -35,10 +32,9 @@ export default function WaterCompare({
   nowLabel,
   earlier,
   now,
-  changeText,
-  sentence,
 }: Props) {
   const id = useId();
+  const { changeText, ...comparison } = levelText(earlier, now);
   // Both blocks start at zero, so their heights can be compared.
   const highest = Math.max(earlier, now);
   const surface = (level: number) =>
@@ -114,7 +110,7 @@ export default function WaterCompare({
           </span>
         </p>
       </div>
-      <CompareSentence icon="tape">{sentence}</CompareSentence>
+      <CompareSentence comparison={comparison} />
     </div>
   );
 }

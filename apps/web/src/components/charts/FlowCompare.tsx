@@ -1,4 +1,5 @@
 import CompareSentence from './CompareSentence';
+import { flowText, type Comparison } from './kidsText';
 
 type Props = {
   /** For example "62 min ago" or "Yesterday". */
@@ -8,8 +9,8 @@ type Props = {
   /** Flow rates in m³/s. Shown in litres. */
   earlier: number;
   now: number;
-  /** For example "At this rate, the river could fill about one Olympic pool every 51 seconds." */
-  sentence: string;
+  /** How the flow changed. */
+  change: Comparison;
 };
 
 const number = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 0 });
@@ -22,7 +23,7 @@ export default function FlowCompare({
   nowLabel,
   earlier,
   now,
-  sentence,
+  change,
 }: Props) {
   const highest = Math.max(earlier, now);
   const bars = [
@@ -62,7 +63,7 @@ export default function FlowCompare({
           </div>
         ))}
       </dl>
-      <CompareSentence icon="pool">{sentence}</CompareSentence>
+      <CompareSentence comparison={flowText(now)} change={change} />
     </div>
   );
 }

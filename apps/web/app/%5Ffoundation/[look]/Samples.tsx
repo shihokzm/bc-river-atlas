@@ -71,6 +71,11 @@ const KIDS_SAMPLES = [
   { metric: 'discharge', earlier: 36.2, now: 48.6 },
   { metric: 'discharge', earlier: 1204, now: 0 },
   { metric: 'level', earlier: null, now: 1.24 },
+  { metric: 'level', earlier: 1, now: 1.3 },
+  { metric: 'level', earlier: 1, now: 1.013 },
+  { metric: 'discharge', earlier: 15.7, now: 12.4 },
+  { metric: 'discharge', earlier: null, now: 15.7 },
+  { metric: 'discharge', earlier: 15.7, now: null },
 ] as const;
 
 const noop = () => {};

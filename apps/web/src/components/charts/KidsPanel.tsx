@@ -2,7 +2,7 @@ import SegmentedControl from '@/src/components/ui/SegmentedControl';
 import ChartShell, { type Metric } from './ChartShell';
 import CompareSentence from './CompareSentence';
 import FlowCompare from './FlowCompare';
-import { earlierText, flowText, levelText } from './kidsText';
+import { earlierText, flowChangeText, flowText, toLitres } from './kidsText';
 import WaterCompare from './WaterCompare';
 
 export type KidsPeriod = '1h' | '1d';
@@ -28,6 +28,7 @@ const PERIODS = [
   { value: '1d', label: '1 day' },
 ] as const;
 
+const litres = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 0 });
 const NOW_LABELS = { '1h': 'Now', '1d': 'Today' };
 
 /** The Kids chart panel. It takes the place of ChartPanel in Kids mode. */
@@ -54,23 +55,36 @@ export default function KidsPanel({
           onChange={onPeriodChange}
         />
       </div>
-      {earlier === null || now === null ? (
-        <CompareSentence icon="missing">
-          A reading is missing, so there is nothing to compare.
-        </CompareSentence>
-      ) : metric === 'level' ? (
-        <WaterCompare
-          {...labels}
-          earlier={earlier}
-          now={now}
-          {...levelText(earlier, now, period, minutesAgo)}
+      {metric === 'level' ? (
+        earlier === null || now === null ? (
+          <CompareSentence
+            comparison={{
+              icon: 'missing',
+              text: 'Not enough data to compare yet.',
+            }}
+          />
+        ) : (
+          <WaterCompare {...labels} earlier={earlier} now={now} />
+        )
+      ) : now === null ? (
+        <CompareSentence
+          comparison={{
+            icon: 'missing',
+            text: 'No flow reading is available right now.',
+          }}
+        />
+      ) : earlier === null ? (
+        // Only the current flow and what it could fill.
+        <CompareSentence
+          heading={`${litres.format(toLitres(now))} litres per second`}
+          comparison={flowText(now)}
         />
       ) : (
         <FlowCompare
           {...labels}
           earlier={earlier}
           now={now}
-          sentence={flowText(now)}
+          change={flowChangeText(earlier, now, period, minutesAgo)}
         />
       )}
     </ChartShell>

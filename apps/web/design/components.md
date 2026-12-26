@@ -122,13 +122,13 @@ Standard mode chart panel. Metric tabs (Water level, Flow rate) with a chevron t
 
 ## WaterCompare
 
-Kids water level: two blocks of water side by side, the real time of the earlier reading (for example "62 min ago") and "Now" (or "Yesterday" and "Today"). Each block has a wavy surface drawn in `ink`, filled with a soft `accent` gradient (darker for now). A dashed line carries the earlier level across, an up arrow shows the gain and a pill inside the new block says "+18.2 cm". Below, one plain sentence with a tape-measure icon: "The water rose by 18.2 cm in the last day!".
+Kids water level: two blocks of water side by side, the real time of the earlier reading (for example "62 min ago") and "Now" (or "Yesterday" and "Today"). Each block has a wavy surface drawn in `ink`, filled with a soft `accent` gradient (darker for now). A dashed line carries the earlier level across, an up arrow shows the gain and a pill inside the new block says "+18.2 cm". Below, a soft yellow box compares the change with a real object ("About 2 five-dollar bills end to end!", with the picture and "×2"). Same picture for a rise and a fall. Between two ranges it shows a tape measure and "The water rose by 3.5 cm!" or "The water dropped by 3.5 cm!". The ranges are in `kidsText.ts`.
 
 Numbers are `ink`, 800 weight. The wave and the gradient are the only decoration.
 
 ## FlowCompare
 
-Kids flow rate: two horizontal bars for "How much water flows by in one second?", earlier and now, in litres. The earlier bar is `accent-bg` with an `accent` end mark; the new bar is solid `accent`, both with a soft stripe. One plain comparison underneath, with a swimming-pool icon: "At this rate, the river could fill about one Olympic pool every 51 seconds." The pool is 2,500 m³ (50 x 25 x 2 m), a rough guide.
+Kids flow rate: two horizontal bars for "How much water flows by in one second?", earlier and now, in litres. The earlier bar is `accent-bg` with an `accent` end mark; the new bar is solid `accent`, both with a soft stripe. Underneath, a soft yellow box says what the current flow could fill and how fast, from a 1 L bottle to a ball as wide as Science World's dome, and a second line says how the flow changed ("3,300 litres more per second than yesterday at this time."). If the earlier reading is missing, only the current flow and its comparison show. The ranges and sources are in `kidsText.ts`.
 
 ## GuideAccordion
 
