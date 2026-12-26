@@ -24,17 +24,49 @@ describe('GET /health', () => {
     vi.clearAllMocks();
   });
 
-  it('returns 200 with the last successful ingest time', async () => {
-    vi.mocked(getLastSuccessfulIngest).mockResolvedValue(
-      '2026-12-12T02:23:00+00:00',
-    );
+  const fresh = '2026-12-12T02:23:00+00:00';
+  const old = '2026-12-10T02:23:00+00:00';
+  const mockTimes = (times: Record<string, string | null>) =>
+    vi
+      .mocked(getLastSuccessfulIngest)
+      .mockImplementation(async (station) =>
+        station in times ? times[station]! : fresh,
+      );
+
+  it('returns 200 with the last successful ingest time of each station', async () => {
+    mockTimes({});
 
     const response = await request(app).get('/health');
     expect(response.status).toBe(200);
     expect(response.body).toEqual({
       status: 'ok',
-      lastSuccessfulIngestAt: '2026-12-12T02:23:00+00:00',
+      lastSuccessfulIngestAt: fresh,
+      stations: ['08HA011', '08HB034', '08HB002', '08HA001'].map(
+        (stationNumber) => ({ stationNumber, lastSuccessfulIngestAt: fresh }),
+      ),
     });
+  });
+
+  it('does not look fresh when one station keeps failing', async () => {
+    mockTimes({ '08HB002': old });
+
+    const response = await request(app).get('/health');
+    expect(response.body.lastSuccessfulIngestAt).toBe(old);
+    expect(response.body.stations).toContainEqual({
+      stationNumber: '08HB002',
+      lastSuccessfulIngestAt: old,
+    });
+    expect(response.body.stations).toContainEqual({
+      stationNumber: '08HA011',
+      lastSuccessfulIngestAt: fresh,
+    });
+  });
+
+  it('returns null when one station has never succeeded', async () => {
+    mockTimes({ '08HB034': null });
+
+    const response = await request(app).get('/health');
+    expect(response.body.lastSuccessfulIngestAt).toBeNull();
   });
 
   it('returns 500 if the ingest status cannot be read', async () => {
