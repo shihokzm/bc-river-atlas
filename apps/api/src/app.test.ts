@@ -41,7 +41,7 @@ describe('GET /health', () => {
     expect(response.body).toEqual({
       status: 'ok',
       lastSuccessfulIngestAt: fresh,
-      stations: ['08HA011', '08HB034', '08HB002', '08HA001'].map(
+      stations: ['08HA011', '08HB034', '08HB002', '08GA031'].map(
         (stationNumber) => ({ stationNumber, lastSuccessfulIngestAt: fresh }),
       ),
     });

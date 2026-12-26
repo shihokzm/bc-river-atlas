@@ -9,5 +9,5 @@ export const NUSEDS_PLACES: Record<string, NusedsPlace[]> = {
   '08HA011': [{ waterbody: 'COWICHAN RIVER', area: '18' }],
   '08HB034': [{ waterbody: 'NANAIMO RIVER', area: '17' }],
   '08HB002': [{ waterbody: 'ENGLISHMAN RIVER', area: '14S' }],
-  '08HA001': [{ waterbody: 'CHEMAINUS RIVER', area: '17' }],
+  '08GA031': [{ waterbody: 'CAPILANO RIVER', area: '28A' }],
 };

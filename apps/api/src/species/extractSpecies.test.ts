@@ -62,14 +62,14 @@ describe('extractSpecies', () => {
   it('keeps an old year as it is', () => {
     const rows = [
       row({
-        WATERBODY: 'CHEMAINUS RIVER',
-        AREA: '17',
+        WATERBODY: 'CAPILANO RIVER',
+        AREA: '28A',
         SPECIES: 'Sockeye',
-        ANALYSIS_YR: '1982',
+        ANALYSIS_YR: '1983',
       }),
     ];
-    expect(extractSpecies(rows, NUSEDS_PLACES['08HA001']!)).toEqual([
-      { species: 'Sockeye', latestYear: 1982 },
+    expect(extractSpecies(rows, NUSEDS_PLACES['08GA031']!)).toEqual([
+      { species: 'Sockeye', latestYear: 1983 },
     ]);
   });
 

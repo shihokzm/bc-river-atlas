@@ -14,7 +14,7 @@ insert into public.stations (station_number, station_name, latitude, longitude)
 values
   ('08HB034', 'NANAIMO RIVER NEAR CASSIDY', 49.06861, -123.88694),
   ('08HB002', 'ENGLISHMAN RIVER NEAR PARKSVILLE', 49.31611, -124.28527),
-  ('08HA001', 'CHEMAINUS RIVER NEAR WESTHOLME', 48.87836, -123.70464)
+  ('08GA031', 'CAPILANO RIVER AT CANYON', 49.35795, -123.11095)
 on conflict (station_number) do nothing;
 
 commit;
