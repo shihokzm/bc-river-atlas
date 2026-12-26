@@ -16,9 +16,20 @@ vi.mock('@/src/components/map', async () => {
   const { RIVERS } = await import('@/src/components/map/atlasData');
   return {
     RIVERS,
-    AtlasMap: ({ onSelectRiver }: { onSelectRiver: (id: string) => void }) =>
+    AtlasMap: ({
+      onSelectRiver,
+      onPreviewRiver,
+    }: {
+      onSelectRiver: (id: string) => void;
+      onPreviewRiver: (id: string | null) => void;
+    }) =>
       RIVERS.map((r) => (
-        <button key={r.id} onClick={() => onSelectRiver(r.id)}>
+        <button
+          key={r.id}
+          onClick={() => onSelectRiver(r.id)}
+          onMouseEnter={() => onPreviewRiver(r.id)}
+          onMouseLeave={() => onPreviewRiver(null)}
+        >
           pick {r.id}
         </button>
       )),
@@ -86,7 +97,7 @@ const answer = (station: string) =>
 const pick = (id: string) => fireEvent.click(screen.getByText(`pick ${id}`));
 const turnOnKids = () =>
   fireEvent.click(screen.getByRole('switch', { name: 'Kids mode' }));
-const enter = () => act(async () => vi.advanceTimersByTime(1400));
+const enter = () => act(async () => vi.advanceTimersByTime(240));
 
 beforeEach(() => {
   calls = [];
@@ -191,13 +202,13 @@ describe('choosing a river', () => {
   it('waits again when another river is chosen on the way', async () => {
     render(<Home />);
     pick('nanaimo');
-    await act(async () => vi.advanceTimersByTime(1000));
+    await act(async () => vi.advanceTimersByTime(200));
     pick('englishman');
-    await act(async () => vi.advanceTimersByTime(1000));
+    await act(async () => vi.advanceTimersByTime(200));
     expect(
       screen.queryByRole('heading', { name: 'Englishman River' }),
     ).toBeNull();
-    await act(async () => vi.advanceTimersByTime(400));
+    await act(async () => vi.advanceTimersByTime(40));
     expect(
       screen.getByRole('heading', { name: 'Englishman River' }),
     ).toBeTruthy();
@@ -280,6 +291,49 @@ describe('the salmon', () => {
     await enter();
     fireEvent.click(screen.getByRole('button', { name: 'Chum' }));
     expect(fish()).toBe('none');
+  });
+});
+
+describe('pointing at a river name on the map', () => {
+  const wait = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
+  const point = (id: string) =>
+    fireEvent.mouseEnter(screen.getByText(`pick ${id}`));
+  const leave = (id: string) =>
+    fireEvent.mouseLeave(screen.getByText(`pick ${id}`));
+
+  it('shows the readings of that river, never those of another', async () => {
+    render(<Home />);
+    await answer('08HA011');
+    point('nanaimo');
+    const preview = screen.getByRole('region', { name: /Nanaimo River/ });
+    expect(preview.textContent).toContain('Loading');
+    expect(preview.textContent).not.toContain('1.11');
+    await wait(150);
+    await answer('08HB034');
+    expect(preview.textContent).toContain('2.22');
+
+    leave('nanaimo');
+    await wait(150);
+    expect(screen.queryByRole('region', { name: /Nanaimo/ })).toBeNull();
+  });
+
+  it('asks for nothing when the pointer only passes over a name', async () => {
+    render(<Home />);
+    point('nanaimo');
+    leave('nanaimo');
+    await wait(1000);
+    expect(callsFor('08HB034')).toEqual([]);
+  });
+
+  it('says so when the readings could not load', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    broken = ['latest'];
+    render(<Home />);
+    await answer('08HA011');
+    point('cowichan');
+    expect(
+      screen.getByRole('region', { name: /Cowichan River/ }).textContent,
+    ).toContain('Could not load the readings.');
   });
 });
 

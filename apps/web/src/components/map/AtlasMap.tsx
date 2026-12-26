@@ -49,7 +49,9 @@ export function AtlasMap({
   focus,
   reducedMotion,
   flight,
+  activeRiver = null,
   onSelectRiver,
+  onPreviewRiver,
 }: AtlasMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
@@ -272,6 +274,15 @@ export function AtlasMap({
               markerEls.current[i] = n;
             }}
             className={`${styles.point} ${styles.station}`}
+            // A finger has no pointer to rest: it opens the river straight away.
+            onPointerEnter={(e) =>
+              e.pointerType === 'mouse' && onPreviewRiver?.(r.id)
+            }
+            onPointerLeave={() => onPreviewRiver?.(null)}
+            onFocus={(e) =>
+              e.target.matches(':focus-visible') && onPreviewRiver?.(r.id)
+            }
+            onBlur={() => onPreviewRiver?.(null)}
           >
             {/* Pressing the pin is the same as pressing the label. */}
             <Image
@@ -295,11 +306,12 @@ export function AtlasMap({
             >
               <RiverLabel
                 name={r.name}
-                selected={focus === r.id}
-                faded={focus !== r.id && RIVERS.some((o) => o.id === focus)}
+                active={activeRiver === r.id}
                 onClick={() => onSelectRiver?.(r.id)}
               />
-              {r.id === 'cowichan' && focus === 'overview' && <MapCallout />}
+              {r.id === 'cowichan' && (
+                <MapCallout hidden={activeRiver !== null} />
+              )}
             </div>
           </div>
         ))}

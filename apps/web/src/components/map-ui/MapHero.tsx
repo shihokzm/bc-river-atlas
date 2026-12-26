@@ -10,13 +10,20 @@ type Props = {
   highlight: string;
   /** The text under the heading. Kids shows the four steps in its place. */
   children: ReactNode;
+  /** Standard: the river under the pointer (RiverPreview). */
+  preview?: ReactNode;
 };
 
 /**
  * The logo and the introduction on the map screen. It fills its parent, and
  * lets clicks through to the map. On a phone the text sits under the logo.
  */
-export default function MapHero({ title, highlight, children }: Props) {
+export default function MapHero({
+  title,
+  highlight,
+  children,
+  preview,
+}: Props) {
   return (
     <div className="pointer-events-none absolute inset-0 text-ink">
       {/* The soft wash: a band at the top on a phone, a round glow behind the text from 640px. */}
@@ -49,6 +56,10 @@ export default function MapHero({ title, highlight, children }: Props) {
         </p>
         <div className="hidden kids:block">
           <KidsSteps />
+        </div>
+        {/* It hangs below the text, so the text does not move. */}
+        <div className="absolute top-full left-0 mt-6 hidden sm:landscape:block kids:sm:landscape:hidden">
+          {preview}
         </div>
       </div>
     </div>

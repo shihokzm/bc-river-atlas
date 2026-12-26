@@ -124,8 +124,7 @@ export default function Samples({ theme, mode }: Props) {
         </div>
         <div className={row}>
           <RiverLabel name="Cowichan River" onClick={noop} />
-          <RiverLabel name="Cowichan River" onClick={noop} selected />
-          <RiverLabel name="Cowichan River" onClick={noop} faded />
+          <RiverLabel name="Cowichan River" onClick={noop} active />
         </div>
       </div>
 

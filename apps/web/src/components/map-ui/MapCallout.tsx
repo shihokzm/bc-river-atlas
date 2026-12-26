@@ -2,9 +2,11 @@
  * Standard: a note with an arrow to a river label. It sits inside the box of
  * that label. There is no room for it on a phone: the text is in MapHero there.
  */
-export default function MapCallout() {
+export default function MapCallout({ hidden }: { hidden: boolean }) {
   return (
-    <div className="pointer-events-none absolute bottom-full left-[78%] hidden text-ink sm:block kids:hidden">
+    <div
+      className={`pointer-events-none absolute bottom-full left-[78%] hidden text-ink transition-opacity duration-200 motion-reduce:transition-none sm:block kids:hidden ${hidden ? 'opacity-0' : ''}`}
+    >
       <svg
         viewBox="0 0 58 54"
         fill="none"

@@ -2,6 +2,7 @@ import { Icon } from '@/src/components/icons';
 import Button from '@/src/components/ui/Button';
 import Panel from '@/src/components/ui/Panel';
 import SourceLink from '@/src/components/ui/SourceLink';
+import { formatReading, formatTime } from '@/src/lib/formatReading';
 import type { LatestObservation } from '@/src/lib/types';
 import ReadingCells from './ReadingCells';
 
@@ -12,25 +13,6 @@ type Props = {
   /** Only when the reading is old, for example "Last reading 3 hours ago". */
   olderText?: string;
 };
-
-const number = new Intl.NumberFormat('en-CA', { maximumFractionDigits: 2 });
-
-// "Dec 22 · 10:00 am PT"
-function formatTime(value: string) {
-  const date = new Date(value);
-  const timeZone = 'America/Vancouver';
-  const day = date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-    timeZone,
-  });
-  const time = date.toLocaleTimeString('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone,
-  });
-  return `${day} · ${time.toLowerCase()} PT`;
-}
 
 function missingText({ level, discharge }: LatestObservation) {
   const missing = [
@@ -47,7 +29,7 @@ function Reading({ value, unit }: { value: number | null; unit: string }) {
         <span className="text-ink-3">—</span>
       ) : (
         <>
-          {number.format(value)}{' '}
+          {formatReading(value)}{' '}
           <span className="text-std-meta text-ink-3 max-sm:text-[15px] max-sm:text-ink kids:text-kids-meta max-sm:kids:text-[15px]">
             {unit}
           </span>

@@ -122,6 +122,39 @@
   --shadow-kids-box: var(--kids-box);
 }
 
+/* Small movements on the map screen. */
+@theme {
+  --animate-appear: appear 320ms ease-out;
+  --animate-label-ring: label-ring 800ms ease-out 600ms;
+  --animate-press-ring: press-ring 420ms ease-out;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes label-ring {
+    from {
+      opacity: 1;
+      outline-offset: 0;
+    }
+    to {
+      opacity: 0;
+      outline-offset: 10px;
+    }
+  }
+  @keyframes press-ring {
+    from {
+      opacity: 0.8;
+      scale: 0.2;
+    }
+    to {
+      opacity: 0;
+      scale: 1;
+    }
+  }
+}
+
 @layer base {
   :root {
     color-scheme: light;

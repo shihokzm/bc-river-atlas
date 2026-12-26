@@ -47,8 +47,9 @@ The top-left box on river screens: a back button (‹ Map), a divider and the ri
 The label next to a river pin on the map. Pressing it opens that river straight away: there is no card and no choice of mode.
 
 - Default: `surface`, `radius-sm`, a white arrow in an `accent` circle. In Kids a plain chevron.
-- Selected (just pressed): `ink` fill with a check mark.
-- Faded: when one river is selected, the others fade to 70% white.
+- Under the pointer, on keyboard focus, and just pressed: `ink` fill with a `surface` ring and circle. In Kids `kids-fill`.
+- Pressing it makes it 5% smaller and sends out a ring from the pointer. The map then fades into the river. The camera does not move.
+- In Standard one ring goes out from every name, once, shortly after the map opens. No ring or change of size under reduced motion.
 - 48px high with `std-title`. On a phone 36px with `std-label`.
 - In Kids the label has a 3px `kids-line` outline and the hard shadow.
 - Labels are only river names. Town names on the map are plain text, never boxed.
@@ -62,6 +63,7 @@ The introduction on the left of the map screen: it says what the app does. Text 
 - In Kids the heading is Nunito in `ink`, with a `kids-fill` line under the second line.
 - Kids has no body text. **KidsSteps** takes its place: four pictures on a path (click a river name, follow the river in 3D, check water levels and flow, collect salmon stamps). Below 1024px they are in one row. The map and river pictures (`public/guide`) are taken from the app.
 - Standard says "Click any river name to start." beside the Cowichan label, with an arrow (**MapCallout**). On a phone the same line is under the body text. It says "Tap" on a touch screen.
+- **RiverPreview** (Standard): the river under the pointer, below the text: name, time, water level, flow rate and a small line of the level over 30 days. The callout fades out meanwhile. Not on a touch screen or a screen held upright: there a tap opens the river.
 
 ## SceneControls
 

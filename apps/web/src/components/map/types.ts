@@ -8,7 +8,11 @@ export interface AtlasMapProps {
   focus: AtlasFocus;
   reducedMotion: boolean;
   flight?: number;
+  /** The river whose name looks pressed or pointed at. */
+  activeRiver?: string | null;
   onSelectRiver?: (id: string) => void;
+  /** The mouse or the keyboard is on a river. Null when it leaves. */
+  onPreviewRiver?: (id: string | null) => void;
 }
 
 export interface AtlasRiver {

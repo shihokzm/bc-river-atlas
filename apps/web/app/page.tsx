@@ -23,6 +23,7 @@ import GuideAccordion, {
 } from '@/src/components/dialogs/GuideAccordion';
 import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 import MapHero from '@/src/components/map-ui/MapHero';
+import RiverPreview from '@/src/components/map-ui/RiverPreview';
 import SceneControls from '@/src/components/map-ui/SceneControls';
 import KidsPanel, { type KidsPeriod } from '@/src/components/charts/KidsPanel';
 import ChartStatus from '@/src/components/charts/ChartStatus';
@@ -56,7 +57,12 @@ function MapPage() {
   const [metric, setMetric] = useState<Metric>('level');
   const [period, setPeriod] = useState<Period>('30d');
 
+  // The river name under the pointer, on the map.
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
   const river = RIVERS.find((r) => r.id === focus);
+  const previewed = RIVERS.find((r) => r.id === previewId);
   const { latest, range, species, error, loading, retry } =
     useStationData(stationNumber);
   const selectedSpecies =
@@ -77,18 +83,37 @@ function MapPage() {
       : 0;
   const { scroll, progress, reset } = useRiverScroll(riverSection, entered);
 
+  function loadStation(next: string) {
+    if (next === stationNumber) return;
+    setStationNumber(next);
+    setChosenSpecies(undefined);
+  }
+
+  function previewRiver(id: string | null) {
+    // The map is already fading into the river.
+    if (focus !== 'overview') return;
+    clearTimeout(previewTimer.current);
+    if (id === null) {
+      // The wait bridges the space between a pin and its name.
+      previewTimer.current = setTimeout(() => setPreviewId(null), 150);
+      return;
+    }
+    setPreviewId(id);
+    const next = RIVERS.find((r) => r.id === id)?.stationNumber;
+    // No request for a name that the pointer only passes over.
+    if (next) previewTimer.current = setTimeout(() => loadStation(next), 150);
+  }
+
   function selectRiver(id: string) {
     const selected = RIVERS.find((r) => r.id === id);
     if (!selected) return;
     setFocus(id);
-    if (selected.stationNumber !== stationNumber) {
-      setStationNumber(selected.stationNumber);
-      setChosenSpecies(undefined);
-    }
-    // Let the camera fly in before switching to the river view. Choosing
-    // another river on the way starts the wait again.
+    clearTimeout(previewTimer.current);
+    loadStation(selected.stationNumber);
+    // Show the press before the map fades into the river. Choosing another
+    // river on the way starts the wait again.
     clearTimeout(enterTimer.current);
-    enterTimer.current = setTimeout(() => setEntered(true), 1400);
+    enterTimer.current = setTimeout(() => setEntered(true), 240);
   }
 
   function selectSalmon(name: string) {
@@ -99,6 +124,7 @@ function MapPage() {
   function backToMap() {
     setEntered(false);
     setFocus('overview');
+    setPreviewId(null);
     reset();
     window.scrollTo({ top: 0 });
   }
@@ -124,26 +150,48 @@ function MapPage() {
           </div>
 
           <div
-            className={`absolute inset-0 z-[5] transition-opacity duration-700 motion-reduce:transition-none ${
+            inert={entered}
+            className={`absolute inset-0 z-[5] transition-opacity duration-400 motion-reduce:transition-none ${
               entered ? 'pointer-events-none opacity-0' : 'opacity-100'
             }`}
           >
             <AtlasMap
               light={settings.theme}
-              focus={focus}
+              // The camera stays: the map only fades into the river.
+              focus="overview"
+              activeRiver={river?.id ?? previewId}
               reducedMotion={reducedMotion}
               onSelectRiver={selectRiver}
+              onPreviewRiver={previewRiver}
             />
-          </div>
-
-          {focus === 'overview' && !entered && (
             <div className="pointer-events-none absolute inset-0 z-[6]">
-              <MapHero title="Explore" highlight="BC’s rivers">
+              <MapHero
+                title="Explore"
+                highlight="BC’s rivers"
+                preview={
+                  previewed && (
+                    <RiverPreview
+                      key={previewed.id}
+                      riverName={previewed.name}
+                      loading={
+                        loading || previewed.stationNumber !== stationNumber
+                      }
+                      latest={
+                        previewed.stationNumber === stationNumber
+                          ? latest
+                          : null
+                      }
+                      points={range?.points ?? []}
+                    />
+                  )
+                }
+              >
                 Follow a river in 3D, compare 30 days of water levels and flow
                 rates, and explore past salmon records.
               </MapHero>
             </div>
-          )}
+          </div>
+
           {entered && river && (
             <div className="absolute left-3 top-4 z-20 max-w-[calc(100%-219px)] max-[374px]:max-w-[calc(100%-213px)] sm:left-4 sm:max-w-none">
               <RiverBar riverName={river.name} onBack={backToMap} />
