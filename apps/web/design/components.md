@@ -18,7 +18,7 @@ A pill with 2 or 3 options, used for the chart period.
 
 ## Logo
 
-The logo, placed straight on the map with no box behind it. Top left, 16px from the edges, 48px high on the map screen.
+The logo, placed straight on the map with no box behind it. Top left, 30px high on desktop and 18px on a phone.
 
 - On the map screen it sits on the soft wash that fades in from the left (MapHero), so use the ink artwork (`assets/Logo/logo-ink.svg`), the same in Standard and Kids. Use the white artwork (`logo-white.svg`) only on dark areas such as Night.
 - No shadow, outline or glow on the logo, in any mode.
@@ -34,23 +34,7 @@ The three controls at the top right of every screen: the Standard / Kids switch,
 - The (i) button opens one panel with the licences and what the data is. It is the same on every screen.
 - Buttons are 44px. Do not add other controls here.
 
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
-
-On a phone the Standard / Kids switch drops under the moon and (i) buttons, right-aligned, so the logo or river bar keeps the first row.
+On a phone the switch, the moon and the (i) button stay in one row, 36px high, beside the logo or the river bar.
 
 ## RiverBar
 
@@ -105,12 +89,14 @@ The same card in every data state, never a blank space.
 - **Error**: warning icon, "Can't reach river data", a primary "Try again" button.
 - **No readings**: clock icon, "No readings available", "Check again".
 - **Missing value**: a dash in `ink-3` with a line saying which reading is missing. The other value stays.
-- **Older reading**: "Last reading 3 hours ago" with a 3px `ink` bar on the left.
+- **Older reading**: from three hours, "Last reading 3 hours ago" with a 3px `ink` bar on the left. From two days it counts days.
+- **Chart did not load**: the chart panel says "Can't load the chart", with "Try again" (ChartStatus).
+- **Salmon did not load**: the salmon panel says "Can't load the salmon records.", with "Try again".
 - **Zero flow**: shows 0 m³/s as a normal value.
 
 ## SpeciesPanel
 
-The species selector, bottom left on the underwater scene. White text with no card: the species name ("Pink salmon") with a round chevron to fold it away, "Last recorded in 2015" (Kids: "Last counted in 2015") and up to five round pictures with names. The selected one is larger, white, with a dark ring and a white ring. No source line here (it is in the Sources panel). When folded, only a "Salmon" pill remains. "Back to surface" is in the middle: at the bottom on desktop, above the species name on a phone.
+The species selector, bottom left on the underwater scene. White text with no card: the species name ("Pink salmon") with a round chevron to fold it away, "Last recorded in 2015" (Kids: "Last counted in 2015") and up to five round pictures with names. The first one is selected from the start. The selected one is larger, white, with a dark ring and a white ring. No source line here (it is in the Sources panel). When folded, only a "Salmon" pill remains. "Back to surface" is in the middle: at the bottom on desktop, above the species name on a phone.
 
 ## ChartPanel
 
