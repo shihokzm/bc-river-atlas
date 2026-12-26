@@ -90,16 +90,20 @@ export function RiverScene(props: RiverSceneProps) {
       landmarks.forEach((a, i) => {
         const e = pins.current[i];
         if (!e) return;
+        const names = latest.current.landmarkNames,
+          name = names[a.id];
         const p = renderer.project([a.x, a.y, a.z]),
           visibility = 1 - smooth(0.72, 0.8, current);
         const inside =
           p[2] && p[0] > 65 && p[0] < W - 65 && p[1] > 70 && p[1] < H - 100;
-        // A phone only has room for the lake.
-        const shown = W >= 640 || a.id === 'lake';
+        // A phone only has room for one: the lake, or else the river.
+        const shown =
+          name !== undefined &&
+          (W >= 640 || a.id === (names.lake ? 'lake' : 'river'));
         e.hidden = !(visibility > 0.001 && inside && shown);
         e.style.opacity = String(visibility);
         if (e.hidden) return;
-        const w = e.offsetWidth || a.name.length * 7 + 25,
+        const w = e.offsetWidth || name!.length * 7 + 25,
           h = e.offsetHeight || 28;
         const offsets = [
           [0, -16],
@@ -234,7 +238,7 @@ export function RiverScene(props: RiverSceneProps) {
       <canvas
         ref={canvas}
         className={styles.canvas}
-        aria-label="Illustrative Cowichan River watershed"
+        aria-label={`Illustrative ${props.landmarkNames.river ?? 'river'} watershed`}
       />
       <canvas
         ref={fallback}
@@ -257,7 +261,7 @@ export function RiverScene(props: RiverSceneProps) {
           disabled={!props.onLandmarkSelect}
           onClick={() => props.onLandmarkSelect?.(a.id)}
         >
-          {a.name}
+          {props.landmarkNames[a.id]}
         </button>
       ))}
       <div className={styles.shade} aria-hidden="true" />

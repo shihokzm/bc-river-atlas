@@ -97,6 +97,7 @@ function MapPage() {
               light={settings.theme}
               selectedSpecies={selectedSpecies}
               reducedMotion={false}
+              landmarkNames={river?.landmarks ?? {}}
             />
           </div>
 

@@ -545,45 +545,36 @@ export function cameraAt(progress: number) {
 export function phoneShift(progress: number, w: number, h: number) {
   return w < 640 ? h * 0.118 * (1 - smooth(0.6, 0.85, progress)) : 0;
 }
+/** Where the labels go. The names come from the river (landmarkNames). */
 export const landmarks: {
   id: Landmark;
-  name: string;
   x: number;
   y: number;
   z: number;
-  desc: string;
 }[] = [
   {
     id: 'headwaters',
-    name: 'Mountain headwaters',
     x: -12.8,
     z: 2.1,
     y: 3.6,
-    desc: 'Mountain streams feed the lake. Schematic landscape.',
   },
   {
     id: 'lake',
-    name: 'Cowichan Lake',
     x: -7.5,
     z: riverCenter(-7.5),
     y: waterHeight(-7.5) + 0.2,
-    desc: 'Water collects here before entering the river.',
   },
   {
     id: 'river',
-    name: 'Cowichan River',
     x: -1.0,
     z: riverCenter(-1.0),
     y: waterHeight(-1.0) + 0.18,
-    desc: 'Water flows from Cowichan Lake through the valley toward Cowichan Bay.',
   },
   {
     id: 'bay',
-    name: 'Cowichan Bay',
     x: 12,
     z: riverCenter(12),
     y: waterHeight(12) + 0.24,
-    desc: 'The river reaches the Salish Sea.',
   },
 ];
 
