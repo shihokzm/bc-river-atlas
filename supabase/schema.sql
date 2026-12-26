@@ -4,6 +4,9 @@
 -- 2026-12-11  species_records: added a unique constraint on (station_number, species).
 --             Not needed: the primary key already enforces it. Dropped on 2026-12-14
 -- 2026-12-14  species_records: add latest_counted_year integer
+-- 2026-12-26  ingest_runs: add station_number (older rows were all 08HA011).
+--             stations: add 08HB034, 08HB002 and 08HA001.
+--             NOT APPLIED YET. Run supabase/2026-12-26-add-three-rivers.sql
 --
 -- To change the database: run the change in the Supabase SQL editor,
 -- update the create table below, and add a line to this change log.
@@ -28,13 +31,14 @@ create table public.observations (
 );
 
 create table public.ingest_runs (
-  id            bigint generated always as identity primary key,
-  started_at    timestamptz not null default now(),
-  finished_at   timestamptz,
-  status        text not null default 'running'
-                check (status in ('running', 'success', 'failed')),
-  rows_upserted integer not null default 0,
-  error_message text
+  id             bigint generated always as identity primary key,
+  station_number text references public.stations,
+  started_at     timestamptz not null default now(),
+  finished_at    timestamptz,
+  status         text not null default 'running'
+                 check (status in ('running', 'success', 'failed')),
+  rows_upserted  integer not null default 0,
+  error_message  text
 );
 
 create table public.species_records (
@@ -59,5 +63,10 @@ grant select, insert, update on
   public.species_records
 to service_role;
 
+-- Names and coordinates: ECCC, https://api.weather.gc.ca/collections/hydrometric-stations
 insert into public.stations (station_number, station_name, latitude, longitude)
-values ('08HA011', 'COWICHAN RIVER NEAR DUNCAN', 48.77308, -123.71447);
+values
+  ('08HA011', 'COWICHAN RIVER NEAR DUNCAN', 48.77308, -123.71447),
+  ('08HB034', 'NANAIMO RIVER NEAR CASSIDY', 49.06861, -123.88694),
+  ('08HB002', 'ENGLISHMAN RIVER NEAR PARKSVILLE', 49.31611, -124.28527),
+  ('08HA001', 'CHEMAINUS RIVER NEAR WESTHOLME', 48.87836, -123.70464);
