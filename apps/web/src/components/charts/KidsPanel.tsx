@@ -2,6 +2,7 @@ import SegmentedControl from '@/src/components/ui/SegmentedControl';
 import ChartShell, { type Metric } from './ChartShell';
 import CompareSentence from './CompareSentence';
 import FlowCompare from './FlowCompare';
+import { earlierText, flowText, levelText } from './kidsText';
 import WaterCompare from './WaterCompare';
 
 export type KidsPeriod = '1h' | '1d';
@@ -11,16 +12,12 @@ type Props = {
   onMetricChange: (metric: Metric) => void;
   period: KidsPeriod;
   onPeriodChange: (period: KidsPeriod) => void;
-  /** The selected metric 1 hour or 1 day ago, in m or m³/s. */
+  /** The selected metric at the earlier reading, in m or m³/s. */
   earlier: number | null;
-  /** When the earlier value was measured, for example "62 min ago" or "Yesterday". */
-  earlierLabel: string;
+  /** Minutes between the earlier and the latest reading. Shown for 1 hour. */
+  minutesAgo: number;
   /** The latest value of the selected metric, in m or m³/s. */
   now: number | null;
-  /** Shown on the water, for example "+18.2 cm". Not used for flow rate. */
-  changeText: string;
-  /** The one plain sentence under the chart. */
-  sentence: string;
   onClose: () => void;
   place: string;
   stationNumber: string;
@@ -39,13 +36,14 @@ export default function KidsPanel({
   period,
   onPeriodChange,
   earlier,
-  earlierLabel,
+  minutesAgo,
   now,
-  changeText,
-  sentence,
   ...shell
 }: Props) {
-  const labels = { earlierLabel, nowLabel: NOW_LABELS[period] };
+  const labels = {
+    earlierLabel: earlierText(period, minutesAgo),
+    nowLabel: NOW_LABELS[period],
+  };
   return (
     <ChartShell metric={metric} {...shell}>
       <div className="self-start">
@@ -65,15 +63,14 @@ export default function KidsPanel({
           {...labels}
           earlier={earlier}
           now={now}
-          changeText={changeText}
-          sentence={sentence}
+          {...levelText(earlier, now, period, minutesAgo)}
         />
       ) : (
         <FlowCompare
           {...labels}
           earlier={earlier}
           now={now}
-          sentence={sentence}
+          sentence={flowText(now)}
         />
       )}
     </ChartShell>

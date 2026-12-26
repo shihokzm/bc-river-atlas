@@ -65,43 +65,12 @@ const POINTS = Array.from({ length: 721 }, (_, i) => ({
 })).filter((_, i) => i < 610 || i > 630);
 
 const KIDS_SAMPLES = [
-  {
-    metric: 'level',
-    earlier: 1.058,
-    now: 1.24,
-    changeText: '+18.2 cm',
-    sentence: 'The water rose by 18.2 cm in the last day!',
-  },
-  {
-    metric: 'level',
-    earlier: 1.24,
-    now: 0.9,
-    changeText: '-34 cm',
-    sentence: 'The water fell by 34 cm in the last day!',
-  },
-  {
-    metric: 'level',
-    earlier: 1.24,
-    now: 1.24,
-    changeText: 'Same',
-    sentence: 'The water stayed the same in the last day.',
-  },
-  {
-    metric: 'discharge',
-    earlier: 36.2,
-    now: 48.6,
-    changeText: '',
-    sentence:
-      'At this rate, the river could fill about one Olympic pool every 51 seconds.',
-  },
-  {
-    metric: 'discharge',
-    earlier: 1204,
-    now: 0,
-    changeText: '',
-    sentence: 'Sample sentence for no flow.',
-  },
-  { metric: 'level', earlier: null, now: 1.24, changeText: '', sentence: '' },
+  { metric: 'level', earlier: 1.058, now: 1.24 },
+  { metric: 'level', earlier: 1.24, now: 0.9 },
+  { metric: 'level', earlier: 1.24, now: 1.24 },
+  { metric: 'discharge', earlier: 36.2, now: 48.6 },
+  { metric: 'discharge', earlier: 1204, now: 0 },
+  { metric: 'level', earlier: null, now: 1.24 },
 ] as const;
 
 const noop = () => {};
@@ -251,13 +220,13 @@ export default function Samples({ theme, mode }: Props) {
             stationNumber="08HA011"
           />
         ))}
-        {KIDS_SAMPLES.map((sample) => (
+        {KIDS_SAMPLES.map((sample, i) => (
           <KidsPanel
-            key={sample.sentence}
+            key={i}
             {...sample}
             onMetricChange={noop}
             period={kidsPeriod}
-            earlierLabel={kidsPeriod === '1h' ? '62 min ago' : 'Yesterday'}
+            minutesAgo={62}
             onPeriodChange={setKidsPeriod}
             onClose={noop}
             place="Cowichan River"
