@@ -34,7 +34,7 @@ const IMAGE_BOUNDS: [[number, number], [number, number]] = [
  */
 export function maxBounds(w: number): [[number, number], [number, number]] {
   const [southWest, [east, north]] = IMAGE_BOUNDS;
-  return [southWest, [east, w < 640 ? north + 0.45 : north]];
+  return [southWest, [east, w < 640 ? north + 0.75 : north]];
 }
 
 /**
@@ -54,8 +54,7 @@ export const RIVERS: AtlasRiver[] = [
       river: 'Cowichan River',
       bay: 'Cowichan Bay',
     },
-    // Above would cover the Chemainus pin.
-    label: 'below',
+    label: 'above',
     camera: { center: [-123.853, 48.795], zoom: 10.8, pitch: 45 },
   },
   {
@@ -64,7 +63,7 @@ export const RIVERS: AtlasRiver[] = [
     stationNumber: '08HB034',
     station: [-123.88694, 49.06861],
     landmarks: { river: 'Nanaimo River' },
-    label: 'above',
+    label: 'right',
     camera: { center: [-124.13, 49.09], zoom: 10.3, pitch: 45 },
   },
   {
@@ -77,13 +76,13 @@ export const RIVERS: AtlasRiver[] = [
     camera: { center: [-124.4, 49.265], zoom: 10.8, pitch: 45 },
   },
   {
-    id: 'chemainus',
-    name: 'Chemainus River',
-    stationNumber: '08HA001',
-    station: [-123.70464, 48.87836],
-    landmarks: { river: 'Chemainus River' },
+    id: 'capilano',
+    name: 'Capilano River',
+    stationNumber: '08GA031',
+    station: [-123.11095, 49.35795],
+    landmarks: { river: 'Capilano River' },
     label: 'above',
-    camera: { center: [-123.92, 48.89], zoom: 10.5, pitch: 45 },
+    camera: { center: [-123.15, 49.43], zoom: 10.8, pitch: 45 },
   },
 ];
 
@@ -113,10 +112,10 @@ export function overviewCamera(w: number, h: number) {
     const [west, east] = [Math.min(...lngs), Math.max(...lngs)];
     const [south, north] = [Math.min(...lats), Math.max(...lats)];
     // Room (px) for the text, and for the names around the pins.
-    const top = 325;
-    const bottom = 126;
+    const top = 372;
+    const bottom = 80;
     const left = 25;
-    const right = 95;
+    const right = 88;
     // One degree of latitude is this much taller than one of longitude here.
     const tall = 1.527;
     const scale = Math.min(
@@ -135,10 +134,11 @@ export function overviewCamera(w: number, h: number) {
   }
   if (w / h < 1) {
     return {
-      center: [-123.87, 48.85] as [number, number],
-      pitch: 18,
+      // A tablet held upright: the rivers sit above and to the right of the text.
+      center: [-123.853, 48.98] as [number, number],
+      pitch: 0,
       bearing: 0,
-      zoom: zoomFor(Math.max(0.44 * h, 0.685 * w)),
+      zoom: zoomFor(Math.max(0.383 * h, 0.536 * w)),
     };
   }
   return {

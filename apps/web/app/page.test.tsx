@@ -40,7 +40,7 @@ const LEVELS: Record<string, number> = {
   '08HA011': 1.11,
   '08HB034': 2.22,
   '08HB002': 3.33,
-  '08HA001': 4.44,
+  '08GA031': 4.44,
 };
 
 function reply(url: string) {
@@ -142,11 +142,11 @@ describe('choosing a river', () => {
     await enter();
     expect(screen.getByText('2.22')).toBeTruthy();
 
-    pick('chemainus');
+    pick('capilano');
     // Late answers from Nanaimo must not end the loading either.
     await answer('08HB034');
     expect(screen.queryByText('2.22')).toBeNull();
-    await answer('08HA001');
+    await answer('08GA031');
     expect(screen.getByText('4.44')).toBeTruthy();
   });
 

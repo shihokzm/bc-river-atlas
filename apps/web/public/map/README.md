@@ -9,7 +9,7 @@ One line per river, from upstream to the sea. The `id` matches `RIVERS` in `src/
 | Cowichan   | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL                                       |
 | Nanaimo    | Freshwater Atlas - Stream Network, Province of British Columbia       | Open Government Licence - British Columbia |
 | Englishman | Freshwater Atlas - Stream Network, Province of British Columbia       | Open Government Licence - British Columbia |
-| Chemainus  | Freshwater Atlas - Stream Network, Province of British Columbia       | Open Government Licence - British Columbia |
+| Capilano   | Freshwater Atlas - Stream Network, Province of British Columbia       | Open Government Licence - British Columbia |
 
 Freshwater Atlas:
 
@@ -22,7 +22,7 @@ Freshwater Atlas:
 https://openmaps.gov.bc.ca/geo/pub/WHSE_BASEMAPPING.FWA_STREAM_NETWORKS_SP/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=pub:WHSE_BASEMAPPING.FWA_STREAM_NETWORKS_SP&outputFormat=application/json&srsName=EPSG:4326&CQL_FILTER=GNIS_NAME='Nanaimo River'
 ```
 
-- Changes: the parts were joined in the order of `DOWNSTREAM_ROUTE_MEASURE` and turned to run downstream, rounded to 5 decimals, and simplified (Douglas-Peucker, 5 m). Each name returns one river (`BLUE_LINE_KEY`): Nanaimo 354154938, Englishman 354153615, Chemainus 354154440.
+- Changes: the parts were joined in the order of `DOWNSTREAM_ROUTE_MEASURE` and turned to run downstream, rounded to 5 decimals, and simplified (Douglas-Peucker, 5 m). Each name returns one river (`BLUE_LINE_KEY`): Nanaimo 354154938, Englishman 354153615, Capilano 360875983.
 
 ## Station pins
 
