@@ -1,10 +1,15 @@
 import Image from 'next/image';
+import Button from '@/src/components/ui/Button';
 import PanelIconButton from '@/src/components/ui/PanelIconButton';
 import Pill from '@/src/components/ui/Pill';
 import type { SpeciesRecord } from '@/src/lib/types';
 
 type Props = {
-  species: SpeciesRecord[];
+  /** Null when the records could not load. */
+  species: SpeciesRecord[] | null;
+  /** True while "Try again" is loading. */
+  loading: boolean;
+  onRetry: () => void;
   /** The name of the selected species, or null. */
   selected: string | null;
   onSelect: (species: string) => void;
@@ -14,11 +19,14 @@ type Props = {
 };
 
 const PICTURES = ['chinook', 'chum', 'coho', 'pink', 'sockeye'];
+const message = 'text-std-body text-shadow-md kids:text-kids-body';
 const focusRing =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 export default function SpeciesPanel({
   species,
+  loading,
+  onRetry,
   selected,
   onSelect,
   open,
@@ -36,7 +44,7 @@ export default function SpeciesPanel({
     );
   }
 
-  const record = species.find((s) => s.species === selected);
+  const record = species?.find((s) => s.species === selected);
   return (
     <section
       aria-label="Salmon"
@@ -65,8 +73,19 @@ export default function SpeciesPanel({
         </div>
       </div>
 
-      {species.length === 0 ? (
-        <p className="text-std-body text-shadow-md kids:text-kids-body">
+      {species === null ? (
+        loading ? (
+          <p role="status" className={message}>
+            Loading salmon records…
+          </p>
+        ) : (
+          <div role="alert" className="flex flex-col items-start gap-3">
+            <p className={message}>Can&apos;t load the salmon records.</p>
+            <Button onClick={onRetry}>Try again</Button>
+          </div>
+        )
+      ) : species.length === 0 ? (
+        <p className={message}>
           No salmon species recorded in DFO NuSEDS for this river.
         </p>
       ) : (

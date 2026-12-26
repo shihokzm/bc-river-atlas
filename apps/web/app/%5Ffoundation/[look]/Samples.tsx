@@ -181,6 +181,8 @@ export default function Samples({ theme, mode }: Props) {
 
       <div className="flex flex-wrap items-start gap-4 bg-water-bottom p-4">
         <SpeciesPanel
+          loading={false}
+          onRetry={() => {}}
           species={SPECIES}
           selected={salmon}
           onSelect={setSalmon}
@@ -188,6 +190,8 @@ export default function Samples({ theme, mode }: Props) {
           onOpenChange={setSalmonOpen}
         />
         <SpeciesPanel
+          loading={false}
+          onRetry={() => {}}
           species={SPECIES.slice(1, 3)}
           selected={null}
           onSelect={noop}
@@ -195,6 +199,8 @@ export default function Samples({ theme, mode }: Props) {
           onOpenChange={noop}
         />
         <SpeciesPanel
+          loading={false}
+          onRetry={() => {}}
           species={[]}
           selected={null}
           onSelect={noop}
@@ -202,6 +208,8 @@ export default function Samples({ theme, mode }: Props) {
           onOpenChange={noop}
         />
         <SpeciesPanel
+          loading={false}
+          onRetry={() => {}}
           species={SPECIES}
           selected={null}
           onSelect={noop}

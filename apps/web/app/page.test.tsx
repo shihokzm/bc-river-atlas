@@ -25,17 +25,32 @@ vi.mock('@/src/components/map', async () => {
   };
 });
 vi.mock('@/src/components/river', () => ({
-  RiverScene: ({ landmarkNames }: { landmarkNames: object }) => (
-    <p data-testid="names">{Object.values(landmarkNames).join(', ')}</p>
+  RiverScene: (props: {
+    landmarkNames: object;
+    selectedSpecies: string | null;
+    reducedMotion: boolean;
+  }) => (
+    <>
+      <p data-testid="names">{Object.values(props.landmarkNames).join(', ')}</p>
+      <p data-testid="fish">{props.selectedSpecies ?? 'none'}</p>
+      <p data-testid="motion">{props.reducedMotion ? 'reduced' : 'full'}</p>
+    </>
   ),
 }));
+// Where the visitor is: at the surface, or under water.
+const SURFACE = { scroll: 0, progress: 0.6 };
+const UNDERWATER = { scroll: 1, progress: 1 };
+let position = SURFACE;
 vi.mock('@/src/hooks/useRiverScroll', () => ({
-  useRiverScroll: () => ({ scroll: 0, progress: 0.6, reset: () => {} }),
+  useRiverScroll: () => ({ ...position, reset: () => {} }),
 }));
 
 // Every request waits until the test answers it.
 type Call = { url: string; signal: AbortSignal; answer: () => void };
 let calls: Call[] = [];
+// The kinds of request that fail: "latest", "range" or "species".
+let broken: string[] = [];
+let reduceMotion = false;
 const LEVELS: Record<string, number> = {
   '08HA011': 1.11,
   '08HB034': 2.22,
@@ -46,7 +61,14 @@ const LEVELS: Record<string, number> = {
 function reply(url: string) {
   const [, stationNumber, kind] = url.match(/stations\/(\w+)\/(\w+)$/)!;
   if (kind === 'range') return { stationNumber, points: [] };
-  if (kind === 'species') return { stationNumber, species: [] };
+  if (kind === 'species')
+    return {
+      stationNumber,
+      species: ['Chum', 'Coho'].map((species) => ({
+        species,
+        latestCountedYear: 2024,
+      })),
+    };
   return {
     stationNumber,
     observedAt: '2026-12-26T08:00:00Z',
@@ -64,32 +86,46 @@ const answer = (station: string) =>
 const pick = (id: string) => fireEvent.click(screen.getByText(`pick ${id}`));
 const enter = () => act(async () => vi.advanceTimersByTime(1400));
 
-describe('choosing a river', () => {
-  beforeEach(() => {
-    calls = [];
-    vi.useFakeTimers();
-    vi.stubGlobal('scrollTo', vi.fn());
-    vi.stubGlobal(
-      'fetch',
-      // Answers even after an abort, like a reply that was already on its way.
-      vi.fn(
-        (url: string, { signal }: { signal: AbortSignal }) =>
-          new Promise((resolve) => {
-            calls.push({
-              url,
-              signal,
-              answer: () => resolve(Response.json(reply(url))),
-            });
-          }),
-      ),
-    );
-  });
-  afterEach(() => {
-    cleanup();
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
-  });
+beforeEach(() => {
+  calls = [];
+  broken = [];
+  reduceMotion = false;
+  position = SURFACE;
+  vi.useFakeTimers({ now: new Date('2026-12-26T09:00:00Z') });
+  vi.stubGlobal('matchMedia', () => ({
+    matches: reduceMotion,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  vi.stubGlobal('scrollTo', vi.fn());
+  vi.stubGlobal(
+    'fetch',
+    // Answers even after an abort, like a reply that was already on its way.
+    vi.fn(
+      (url: string, { signal }: { signal: AbortSignal }) =>
+        new Promise((resolve) => {
+          calls.push({
+            url,
+            signal,
+            answer: () =>
+              resolve(
+                broken.some((kind) => url.endsWith(kind))
+                  ? new Response(null, { status: 500 })
+                  : Response.json(reply(url)),
+              ),
+          });
+        }),
+    ),
+  );
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
+describe('choosing a river', () => {
   it.each(RIVERS.map((r) => [r.name, r] as const))(
     'loads latest, range and species for %s',
     async (name, river) => {
@@ -164,4 +200,102 @@ describe('choosing a river', () => {
       screen.getByRole('heading', { name: 'Englishman River' }),
     ).toBeTruthy();
   });
+});
+
+describe('when a request fails', () => {
+  // The hook logs every failure.
+  beforeEach(
+    () => void vi.spyOn(console, 'error').mockImplementation(() => {}),
+  );
+
+  it.each(['Standard', 'Kids'])(
+    'says that the chart could not load, in %s',
+    async (mode) => {
+      broken = ['range'];
+      render(<Home />);
+      fireEvent.click(screen.getByText(mode));
+      pick('nanaimo');
+      await answer('08HB034');
+      await enter();
+      expect(screen.getByText('2.22')).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: /30-day trends/ }));
+      expect(screen.getByRole('alert').textContent).toContain(
+        "Can't load the chart",
+      );
+
+      broken = [];
+      fireEvent.click(screen.getByText('Try again'));
+      await answer('08HB034');
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.getByLabelText('River trends')).toBeTruthy();
+    },
+  );
+
+  it('says that the salmon records could not load', async () => {
+    broken = ['species'];
+    position = UNDERWATER;
+    render(<Home />);
+    pick('nanaimo');
+    await answer('08HB034');
+    await enter();
+    expect(screen.getByRole('alert').textContent).toContain(
+      "Can't load the salmon records.",
+    );
+    expect(screen.getByTestId('fish').textContent).toBe('none');
+
+    broken = [];
+    fireEvent.click(screen.getByText('Try again'));
+    expect(screen.getByText('Loading salmon records…')).toBeTruthy();
+    await answer('08HB034');
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Chum salmon' })).toBeTruthy();
+  });
+});
+
+describe('the salmon', () => {
+  const fish = () => screen.getByTestId('fish').textContent;
+
+  it('starts with one selected, and again for the next river', async () => {
+    position = UNDERWATER;
+    render(<Home />);
+    pick('nanaimo');
+    await answer('08HB034');
+    await enter();
+    expect(fish()).toBe('Chum');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Coho' }));
+    expect(fish()).toBe('Coho');
+    pick('capilano');
+    await answer('08GA031');
+    expect(fish()).toBe('Chum');
+  });
+
+  it('can be turned off', async () => {
+    position = UNDERWATER;
+    render(<Home />);
+    pick('nanaimo');
+    await answer('08HB034');
+    await enter();
+    fireEvent.click(screen.getByRole('button', { name: 'Chum' }));
+    expect(fish()).toBe('none');
+  });
+});
+
+describe('the reading', () => {
+  it('says how old it is after three hours', async () => {
+    render(<Home />);
+    pick('nanaimo');
+    await answer('08HB034');
+    await enter();
+    expect(screen.queryByText(/Last reading/)).toBeNull();
+
+    await act(async () => vi.advanceTimersByTime(2 * 60 * 60 * 1000));
+    expect(screen.getByText('Last reading 3 hours ago')).toBeTruthy();
+  });
+});
+
+it('passes the reduced motion setting to the scene', () => {
+  reduceMotion = true;
+  render(<Home />);
+  expect(screen.getByTestId('motion').textContent).toBe('reduced');
 });

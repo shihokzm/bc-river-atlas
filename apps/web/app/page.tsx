@@ -25,6 +25,11 @@ import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 import MapHero from '@/src/components/map-ui/MapHero';
 import SceneControls from '@/src/components/map-ui/SceneControls';
 import KidsPanel, { type KidsPeriod } from '@/src/components/charts/KidsPanel';
+import ChartStatus from '@/src/components/charts/ChartStatus';
+import { useNow } from '@/src/hooks/useNow';
+import { useReducedMotion } from '@/src/hooks/useReducedMotion';
+import { firstSpecies, toFishModel } from '@/src/lib/firstSpecies';
+import { olderText } from '@/src/lib/olderText';
 import { findEarlier, minutesBetween } from '@/src/lib/findEarlier';
 
 // The production build removes license comments from the JavaScript, so the
@@ -32,13 +37,6 @@ import { findEarlier, minutesBetween } from '@/src/lib/findEarlier';
 // removing it.
 const GSAP_NOTICE =
   'GSAP 3.15.1 https://gsap.com @license Copyright 2008-2026, GreenSock. All rights reserved. Subject to the terms at https://gsap.com/standard-license';
-
-// RiverScene can draw only these fish models. Species per river come from /species.
-const FISH_MODELS: Species[] = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'];
-
-function toFishModel(name: string): Species | null {
-  return FISH_MODELS.find((s) => s === name) ?? null;
-}
 
 function MapPage() {
   const settings = useSettings();
@@ -48,7 +46,10 @@ function MapPage() {
   const enterTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [entered, setEntered] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
-  const [selectedSpecies, setSelectedSpecies] = useState<Species | null>(null);
+  // Undefined until the visitor chooses. Null when they turn the fish off.
+  const [chosenSpecies, setChosenSpecies] = useState<
+    Species | null | undefined
+  >(undefined);
   const [salmonOpen, setSalmonOpen] = useState(true);
   const [metric, setMetric] = useState<Metric>('level');
   const [period, setPeriod] = useState<Period>('30d');
@@ -56,6 +57,12 @@ function MapPage() {
   const river = RIVERS.find((r) => r.id === focus);
   const { latest, range, species, error, loading, retry } =
     useStationData(stationNumber);
+  const selectedSpecies =
+    chosenSpecies === undefined
+      ? firstSpecies(species?.species ?? [])
+      : chosenSpecies;
+  const reducedMotion = useReducedMotion();
+  const currentTime = useNow();
   const [kidsPeriod, setKidsPeriod] = useState<KidsPeriod>('1d');
   const now = latest?.[metric] ?? null;
   const earlierPoint = findEarlier(range?.points ?? [], kidsPeriod);
@@ -72,7 +79,7 @@ function MapPage() {
     setFocus(id);
     if (selected.stationNumber !== stationNumber) {
       setStationNumber(selected.stationNumber);
-      setSelectedSpecies(null);
+      setChosenSpecies(undefined);
     }
     // Let the camera fly in before switching to the river view. Choosing
     // another river on the way starts the wait again.
@@ -87,10 +94,7 @@ function MapPage() {
     window.scrollTo({ top: 0 });
   }
   function backToSurface() {
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   }
   return (
     <>
@@ -105,20 +109,20 @@ function MapPage() {
               progress={progress}
               light={settings.theme}
               selectedSpecies={selectedSpecies}
-              reducedMotion={false}
+              reducedMotion={reducedMotion}
               landmarkNames={river?.landmarks ?? {}}
             />
           </div>
 
           <div
-            className={`absolute inset-0 z-[5] transition-opacity duration-700 ${
+            className={`absolute inset-0 z-[5] transition-opacity duration-700 motion-reduce:transition-none ${
               entered ? 'pointer-events-none opacity-0' : 'opacity-100'
             }`}
           >
             <AtlasMap
               light={settings.theme}
               focus={focus}
-              reducedMotion={false}
+              reducedMotion={reducedMotion}
               onSelectRiver={selectRiver}
             />
           </div>
@@ -143,12 +147,27 @@ function MapPage() {
               ) : latest ? (
                 <InfoBar
                   latest={latest}
+                  olderText={
+                    currentTime === null
+                      ? undefined
+                      : olderText(latest.observedAt, currentTime)
+                  }
                   onTrendsClick={() => setTrendsOpen((current) => !current)}
                 />
               ) : error ? (
                 <StatusCard status="error" onRetry={retry} />
               ) : (
                 <StatusCard status="empty" onRetry={retry} />
+              )}
+              {trendsOpen && latest && !range && !loading && (
+                <ChartStatus
+                  metric={metric}
+                  onMetricChange={setMetric}
+                  onRetry={retry}
+                  onClose={() => setTrendsOpen(false)}
+                  place={river?.name ?? ''}
+                  stationNumber={stationNumber}
+                />
               )}
               {trendsOpen && range && settings.mode === 'standard' && (
                 <ChartPanel
@@ -180,13 +199,15 @@ function MapPage() {
             </div>
           )}
 
-          {entered && progress > 0.9 && species && (
+          {entered && progress > 0.9 && (
             <div className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px]">
               <SpeciesPanel
-                species={species.species}
+                species={species?.species ?? null}
+                loading={loading}
+                onRetry={retry}
                 selected={selectedSpecies}
                 onSelect={(name) =>
-                  setSelectedSpecies(
+                  setChosenSpecies(
                     name === selectedSpecies ? null : toFishModel(name),
                   )
                 }
