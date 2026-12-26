@@ -1,3 +1,5 @@
+import type { Landmark } from '@/src/components/river';
+
 export type Light = 'day' | 'dawn' | 'night';
 /** "overview" shows southern BC. Any other value is a river id from RIVERS. */
 export type AtlasFocus = 'overview' | string;
@@ -15,6 +17,8 @@ export interface AtlasRiver {
   stationNumber: string;
   /** [lng, lat] of the hydrometric station marker. */
   station: [number, number];
+  /** Names for the river view. A place without a name here gets no label. */
+  landmarks: Partial<Record<Landmark, string>>;
   /** Which side of the pin the name sits on. */
   label: 'above' | 'below' | 'left' | 'right';
   /** Camera used when the parent sets focus to this river. */

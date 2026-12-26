@@ -11,7 +11,7 @@ import { addWaves, atlasStyle, PALETTES, pigment } from './atlasStyle';
 import {
   ATLAS_FILES,
   AREAS,
-  MAX_BOUNDS,
+  maxBounds,
   overviewCamera,
   RIVERS,
   TOWNS,
@@ -99,7 +99,7 @@ export function AtlasMap({
           minZoom: 6.7,
           maxZoom: 12.7,
           maxPitch: 45,
-          maxBounds: MAX_BOUNDS,
+          maxBounds: maxBounds(el.clientWidth),
           attributionControl: false,
           fadeDuration: 0,
         });
@@ -131,7 +131,9 @@ export function AtlasMap({
             latest.current.focus === 'overview' &&
             latest.current.flight === undefined
           )
-            map!.jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
+            map!
+              .setMaxBounds(maxBounds(el.clientWidth))
+              .jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
         });
         // Keep the HTML labels and pins on their coordinates.
         map.on('render', () => {

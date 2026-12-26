@@ -106,7 +106,7 @@ export function atlasStyle(
   });
   return {
     version: 8,
-    name: 'Cowichan · River Atlas',
+    name: 'BC River Atlas',
     sources: {
       slope: { type: 'image', url: land, coordinates: IMAGE_CORNERS },
       tide: { type: 'image', url: coast, coordinates: IMAGE_CORNERS },
