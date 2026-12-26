@@ -24,6 +24,8 @@ import GuideAccordion, {
 import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 import MapHero from '@/src/components/map-ui/MapHero';
 import SceneControls from '@/src/components/map-ui/SceneControls';
+import KidsPanel, { type KidsPeriod } from '@/src/components/charts/KidsPanel';
+import { findEarlier, minutesBetween } from '@/src/lib/findEarlier';
 
 // The production build removes license comments from the JavaScript, so the
 // notice from the GSAP package is kept here as text. The GSAP license forbids
@@ -53,6 +55,14 @@ function MapPage() {
   const river = RIVERS.find((r) => r.id === focus);
   const { latest, range, species, error, loading, retry } =
     useStationData(stationNumber);
+  const [kidsPeriod, setKidsPeriod] = useState<KidsPeriod>('1d');
+  const now = latest?.[metric] ?? null;
+  const earlierPoint = findEarlier(range?.points ?? [], kidsPeriod);
+  const earlier = earlierPoint?.[metric] ?? null;
+  const minutesAgo =
+    latest && earlierPoint
+      ? minutesBetween(earlierPoint.observedAt, latest.observedAt)
+      : 0;
   const { scroll, progress, reset } = useRiverScroll(riverSection, entered);
 
   function selectRiver(id: string) {
@@ -130,7 +140,7 @@ function MapPage() {
               ) : (
                 <StatusCard status="empty" onRetry={retry} />
               )}
-              {trendsOpen && range && (
+              {trendsOpen && range && settings.mode === 'standard' && (
                 <ChartPanel
                   metric={metric}
                   onMetricChange={setMetric}
@@ -138,6 +148,20 @@ function MapPage() {
                   onPeriodChange={setPeriod}
                   points={filterByPeriod(range.points, period)}
                   value={latest?.[metric] ?? null}
+                  onClose={() => setTrendsOpen(false)}
+                  place={river?.name ?? ''}
+                  stationNumber={stationNumber}
+                />
+              )}
+              {trendsOpen && range && settings.mode === 'kids' && (
+                <KidsPanel
+                  metric={metric}
+                  onMetricChange={setMetric}
+                  period={kidsPeriod}
+                  onPeriodChange={setKidsPeriod}
+                  earlier={earlier}
+                  minutesAgo={minutesAgo}
+                  now={now}
                   onClose={() => setTrendsOpen(false)}
                   place={river?.name ?? ''}
                   stationNumber={stationNumber}
