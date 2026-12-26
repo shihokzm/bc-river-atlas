@@ -72,7 +72,8 @@ export function levelText(
 // Fire Boss, one large scoop, up to 2,700 L: https://blog.gov.bc.ca/bcwildfire/meet-the-bc-wildfire-service-aviation-fleet/
 // 25 m pool: 25 x 10 x 2 m.
 // UBC Aquatic Centre, all pools and the hot tub: https://magazine.alumni.ubc.ca/2017/winter-2017/features/making-a-splash
-// Science World: a ball 40 m across. Only the width comes from the dome.
+// Science World: a ball 40 m across. Only the width comes from the dome, as reported in 2026
+// (other sites say 36 or 47 m): https://dailyhive.com/vancouver/science-world-vancouver-fifa-world-cup-beautiful-dome
 const FILLS: [number, number, KidsIconName, (time: string) => string][] = [
   [1, 1, 'bottle', (t) => `It could fill a 1 L bottle in about ${t}!`],
   [4, 4, 'milk', (t) => `It could fill a 4 L milk jug in about ${t}!`],
