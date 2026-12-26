@@ -148,6 +148,12 @@
     --kids-box: 0 3px 0 #081c1b;
   }
 
+  /* Under water, Kids has soft shadows and no outlines. */
+  [data-mode='kids']:has([data-underwater='true']) {
+    --color-kids-line: transparent;
+    --kids-box: var(--panel);
+  }
+
   body {
     background: var(--color-surface);
     color: var(--color-ink);

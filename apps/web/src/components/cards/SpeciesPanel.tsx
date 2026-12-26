@@ -1,5 +1,4 @@
 import Image from 'next/image';
-import Panel from '@/src/components/ui/Panel';
 import PanelIconButton from '@/src/components/ui/PanelIconButton';
 import Pill from '@/src/components/ui/Pill';
 import type { SpeciesRecord } from '@/src/lib/types';
@@ -15,9 +14,8 @@ type Props = {
 };
 
 const PICTURES = ['chinook', 'chum', 'coho', 'pink', 'sockeye'];
-const CREDIT = 'Salmon counts: Fisheries and Oceans Canada.';
 const focusRing =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
 
 export default function SpeciesPanel({
   species,
@@ -40,21 +38,35 @@ export default function SpeciesPanel({
 
   const record = species.find((s) => s.species === selected);
   return (
-    <Panel aria-label="Salmon">
+    <section
+      aria-label="Salmon"
+      className="flex w-full flex-col gap-4 text-white sm:w-[380px]"
+    >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-std-title kids:text-kids-title">
-          {record?.species ?? 'Salmon'}
-        </h2>
-        <PanelIconButton
-          icon="hide-salmon"
-          label="Hide salmon"
-          aria-expanded
-          onClick={() => onOpenChange(false)}
-        />
+        <div className="text-shadow-md">
+          <h2 className="text-[28px] leading-[34px] font-[750] tracking-[-0.02em] kids:font-[850]">
+            {record ? `${record.species} salmon` : 'Salmon'}
+          </h2>
+          {record && (
+            <p className="text-std-body kids:text-kids-body">
+              Last <span className="kids:hidden">recorded</span>
+              <span className="hidden kids:inline">counted</span> in{' '}
+              <strong>{record.latestCountedYear ?? '—'}</strong>
+            </p>
+          )}
+        </div>
+        <div className="rounded-full bg-white/16">
+          <PanelIconButton
+            icon="hide-salmon"
+            label="Hide salmon"
+            aria-expanded
+            onClick={() => onOpenChange(false)}
+          />
+        </div>
       </div>
 
       {species.length === 0 ? (
-        <p className="text-std-body text-ink-2 kids:text-kids-body">
+        <p className="text-std-body text-shadow-md kids:text-kids-body">
           No salmon species recorded in DFO NuSEDS for this river.
         </p>
       ) : (
@@ -65,47 +77,28 @@ export default function SpeciesPanel({
               <li key={name}>
                 <button
                   type="button"
-                  aria-label={name}
                   aria-pressed={name === selected}
                   onClick={() => onSelect(name)}
-                  className={`flex h-11 w-full items-center justify-center overflow-hidden rounded-sm bg-surface-2 p-1 text-std-axis inset-ring-ink aria-pressed:inset-ring-2 kids:inset-ring-kids-line kids:aria-pressed:inset-ring-3 ${focusRing}`}
+                  className={`group flex w-full flex-col items-center gap-2 rounded-md text-std-small aria-pressed:font-bold kids:text-kids-small kids:aria-pressed:font-[850] ${focusRing}`}
                 >
-                  {PICTURES.includes(picture) ? (
-                    <Image
-                      src={`/salmon/${picture}.svg`}
-                      alt=""
-                      width={1000}
-                      height={350}
-                    />
-                  ) : (
-                    name
-                  )}
+                  <span className="flex size-15 items-center justify-center rounded-full bg-white/75 ring-kids-on outline-white transition-transform group-aria-pressed:scale-110 group-aria-pressed:bg-white group-aria-pressed:ring-3 group-aria-pressed:outline-2 group-aria-pressed:outline-offset-3 motion-reduce:transition-none max-[374px]:size-13 sm:size-16">
+                    {PICTURES.includes(picture) && (
+                      <Image
+                        src={`/salmon/${picture}.svg`}
+                        alt=""
+                        width={1000}
+                        height={350}
+                        className="w-[88%]"
+                      />
+                    )}
+                  </span>
+                  <span className="text-shadow-md">{name}</span>
                 </button>
               </li>
             );
           })}
         </ul>
       )}
-
-      {record && (
-        <p className="text-std-body text-ink-2 kids:text-kids-body">
-          Last recorded in {record.latestCountedYear ?? '—'}
-        </p>
-      )}
-      <p className="text-std-meta text-ink-3 kids:text-kids-meta">
-        {record ? (
-          <a
-            href={record.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`underline ${focusRing}`}
-          >
-            {CREDIT}
-          </a>
-        ) : (
-          CREDIT
-        )}
-      </p>
-    </Panel>
+    </section>
   );
 }

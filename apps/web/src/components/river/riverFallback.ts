@@ -17,6 +17,7 @@ import {
   salmonSpecies,
   type MeshData,
 } from './riverGeometry';
+import { paintUnderwater, underwaterFade } from './riverUnderwater';
 import type { createFishMotion } from './fishMotion';
 import type { Light } from './types';
 type Face = { p: [number, number][]; z: number; c: number[]; alpha: number };
@@ -41,6 +42,7 @@ export function createRiverFallback(
     up: number[] = [],
     shift = 0,
     focal = 1;
+  const picture = canvas.ownerDocument.createElement('canvas');
   function setup(k: ReturnType<typeof cameraAt>) {
     cam = k;
     fw = norm(sub(k.look, k.eye));
@@ -116,9 +118,26 @@ export function createRiverFallback(
   function cpu(t: number, light: Light) {
     ctx!.setTransform(D, 0, 0, D, 0, 0);
     paintSky(ctx!, W, H, light, cam.underwater > 0.5, t);
+    const fade = underwaterFade(cam.underwater);
     let list: Face[] = [];
-    addFaces(list, data.land);
-    addFaces(list, data.water, cam.waterOpacity);
+    if (fade < 1) {
+      addFaces(list, data.land);
+      addFaces(list, data.water, cam.waterOpacity);
+      drawFaces(list, light);
+      list = [];
+    }
+    if (fade > 0) {
+      if (picture.width !== canvas.width || picture.height !== canvas.height) {
+        picture.width = canvas.width;
+        picture.height = canvas.height;
+        const c = picture.getContext('2d')!;
+        c.scale(D, D);
+        paintUnderwater(c, W, H);
+      }
+      ctx!.globalAlpha = fade;
+      ctx!.drawImage(picture, 0, 0, W, H);
+      ctx!.globalAlpha = 1;
+    }
     if (cam.underwater > 0.5)
       for (let i = 0; i < fishVariants.length; i++) {
         let f = fishPose(i, t, current);
@@ -140,11 +159,14 @@ export function createRiverFallback(
           },
         );
       }
+    drawFaces(list, light);
+  }
+  function drawFaces(list: Face[], light: Light) {
     list.sort((a, b) => b.z - a.z);
     let mode = light,
       haze = hex(
         cam.underwater > 0.5
-          ? '#569eab'
+          ? '#3f9fa6'
           : mode === 'day'
             ? '#bbd7d6'
             : mode === 'dawn'
@@ -157,7 +179,7 @@ export function createRiverFallback(
         haze,
         smooth(
           cam.underwater > 0.5 ? 3 : 10,
-          cam.underwater > 0.5 ? 23 : 40,
+          cam.underwater > 0.5 ? 13 : 40,
           f.z,
         ),
       );
@@ -179,7 +201,7 @@ export function createRiverFallback(
   function flow(t: number) {
     oc!.setTransform(D, 0, 0, D, 0, 0);
     oc!.clearRect(0, 0, W, H);
-    if (cam.underwater > 0.8) return;
+    if (underwaterFade(cam.underwater) === 1) return;
     for (let i = 0; i < 80; i++) {
       let x = -12 + ((i / 80 + t * 0.028) % 1) * 29,
         lane = Math.sin(i * 12.989) * 0.77,

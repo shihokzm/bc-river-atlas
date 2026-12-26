@@ -83,7 +83,7 @@ Small things that sit on the 3D scene.
 
 - **Back to surface** and **Salmon** pills (white, 48px high).
 - **Scroll hint**: white text and a moving arrow that dips into the water, in the middle of the bottom. Desktop: "Scroll down to explore underwater" with the arrow below. Phone: "Swipe up to explore underwater" with the arrow above. Kids ends with "to meet the salmon!". The arrow stands still under reduced motion.
-- **Note**: "Illustrative watershed · Not to scale" or "Illustrative fish · not an observation or population count", 12px white, bottom right on desktop, centred on a phone. Required wording, always visible.
+- **Note**: "Illustrative watershed · Not to scale" or "Illustrated fish · Not a live count", 12px white, bottom right on desktop, centred on a phone. Required wording, always visible.
 
 The bottom of every scene fades to dark ink so the white text stays readable.
 
@@ -110,7 +110,7 @@ The same card in every data state, never a blank space.
 
 ## SpeciesPanel
 
-The species selector over the underwater scene. Title (species name) with a chevron to fold it away, five thumbnails (the selected one outlined, 2px `ink` in Standard, 3px `kids-line` in Kids) and one line: "Last recorded in 2015" with "Sample data". When folded, only a "Salmon" pill remains.
+The species selector, bottom left on the underwater scene. White text with no card: the species name ("Pink salmon") with a round chevron to fold it away, "Last recorded in 2015" (Kids: "Last counted in 2015") and up to five round pictures with names. The selected one is larger, white, with a dark ring and a white ring. No source line here (it is in the Sources panel). When folded, only a "Salmon" pill remains. "Back to surface" is in the middle: at the bottom on desktop, above the species name on a phone.
 
 ## ChartPanel
 

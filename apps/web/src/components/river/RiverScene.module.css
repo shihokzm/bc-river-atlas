@@ -112,8 +112,17 @@
   text-shadow: 0 1px 3px #10302f99;
   pointer-events: none;
 }
-.disclaimer span {
-  display: block;
+/* Under water the species panel sits at the bottom left. */
+.scene[data-underwater='true'] .shade {
+  height: 48%;
+  background:
+    radial-gradient(
+      ellipse 60% 100% at 12% 100%,
+      #10302fb3,
+      #10302f73 45%,
+      #10302f00
+    ),
+    linear-gradient(to top, #10302f80, #10302f26 45%, #10302f00);
 }
 /* The phone layout: one white label with a pin, and the note in the middle. */
 @media (max-width: 639px) {

@@ -37,18 +37,24 @@ export function createFishMotion() {
     reduced = false,
     selectedFocus: Focus | null = null;
   const fishVariants = [0, 2, 4, 1];
-  function focusAnchor(progress: number, sideOffset: number, depth: number) {
+  function focusAnchor(
+    progress: number,
+    sideOffset: number,
+    depth: number,
+    // Above the middle, because the species panel covers the bottom.
+    height = W < 640 ? 0.26 : 0.14,
+  ) {
     const k = cameraAt(progress),
       forward = norm(sub(k.look, k.eye)),
       right = norm(cross(forward, [0, 1, 0]));
-    const halfWidth =
-      (depth * Math.tan((k.fov * Math.PI) / 360) * W) / Math.max(1, H);
+    const halfHeight = depth * Math.tan((k.fov * Math.PI) / 360),
+      halfWidth = (halfHeight * W) / Math.max(1, H);
     const pos = k.eye.map(
       (v, j) => v + forward[j] * depth + right[j] * sideOffset * halfWidth,
     );
     return {
       x: pos[0],
-      y: pos[1],
+      y: pos[1] + halfHeight * height,
       z: pos[2],
       yaw: Math.atan2(right[2], right[0]),
     };
@@ -58,8 +64,9 @@ export function createFishMotion() {
       (1.25 * Math.tan((cameraAt(progress).fov * Math.PI) / 360) * W) /
       Math.max(1, H);
     return Math.min(
-      0.34,
-      (halfWidth * 0.47) / Math.max(1, salmonSpecies[variant].length),
+      0.58,
+      (halfWidth * (W < 640 ? 0.84 : 0.4)) /
+        Math.max(1, salmonSpecies[variant].length),
     );
   }
   function focusPose(t: number, progress: number): FishPose {
@@ -84,7 +91,11 @@ export function createFishMotion() {
     }
     const arrive = 1 - Math.pow(1 - clamp((elapsed - exitDuration) / 1.4), 3),
       depth = lerp(1.12, 0.96, arrive);
-    const pose = focusAnchor(progress, lerp(-1.5, 0, arrive), depth);
+    const pose = focusAnchor(
+      progress,
+      lerp(-1.5, W < 640 ? 0 : 0.08, arrive),
+      depth,
+    );
     const holding = arrive === 1;
     if (holding && !reduced) pose.y += 0.005 * Math.sin(t * 1.5);
     return {
@@ -109,48 +120,55 @@ export function createFishMotion() {
       let v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
       return v - Math.floor(v);
     };
-    const period = [10.8, 15.1, 19.7, 13.4][i],
-      clock = t + [1.5, 5.2, 8.3, 7.1][i],
+    if (i > 0) {
+      // The others stay small and far away, so they never cover the selected fish.
+      const period = [0, 52, 64, 58][i],
+        u = (t / period + [0, 0.24, 0.62, 0.85][i]) % 1,
+        dir = i === 2 ? -1 : 1,
+        depth = [0, 7, 8.5, 9.5][i],
+        pose = focusAnchor(
+          progress,
+          dir * lerp(-1.25, 1.25, u),
+          depth,
+          [0, 0.24, -0.12, 0.36][i] + 0.03 * Math.sin(u * TAU * 2 + i),
+        );
+      return {
+        ...pose,
+        yaw: pose.yaw + (dir > 0 ? 0 : Math.PI),
+        scale: depth * [0, 0.085, 0.07, 0.055][i],
+        phase: t * 3.7 + i * 2,
+        visible: true,
+      };
+    }
+    const period = 10.8,
+      clock = t + 1.5,
       cycle = Math.floor(clock / period),
       u = (clock % period) / period,
-      seed = cycle * 19 + i * 71;
+      seed = cycle * 19;
     const dir = hash(seed + 2) > 0.5 ? 1 : -1,
       travel = 0.66 + hash(seed + 3) * 0.14,
       k = Math.min(1, u / travel);
-    // Anchor ambient fish near the main-channel dive location.
+    // This one crosses the main channel near the dive location.
     const path = (p: number) => {
-      if (i === 0 || i === 3) {
-        const x =
-          DIVE_X -
-          (i === 0 ? 0.77 : 1.35) +
-          0.14 * Math.sin(p * Math.PI) +
-          0.12 * (hash(seed + 4) - 0.5);
-        const lane = dir * (2 * p - 1);
-        return [x, riverCenter(x) + lane * riverWidth(x) * 0.65];
-      }
-      const x = DIVE_X + (dir > 0 ? 1.4 - 6.6 * p : -5.2 + 6.6 * p);
-      return [
-        x,
-        riverCenter(x) +
-          riverWidth(x) *
-            (0.27 * Math.sin(p * 3.6 + hash(seed + 5) * 5) +
-              (i === 1 ? -0.13 : 0.17)),
-      ];
+      const x =
+        DIVE_X -
+        0.77 +
+        0.14 * Math.sin(p * Math.PI) +
+        0.12 * (hash(seed + 4) - 0.5);
+      const lane = dir * (2 * p - 1);
+      return [x, riverCenter(x) + lane * riverWidth(x) * 0.65];
     };
     const [x, z] = path(k),
       [xx, zz] = path(k + 0.001),
-      scale = [0.36, 0.29, 0.21, 0.31][i] * (0.92 + 0.16 * hash(seed + 7));
-    const y =
-      waterHeight(x) -
-      [0.2, 0.27, 0.33, 0.22][i] +
-      0.02 * Math.sin(k * TAU + i);
+      scale = 0.36 * (0.92 + 0.16 * hash(seed + 7));
+    const y = waterHeight(x) - 0.2 + 0.02 * Math.sin(k * TAU);
     return {
       x,
       y,
       z,
       yaw: Math.atan2(zz - z, xx - x),
       scale,
-      phase: t * (3.7 + hash(seed + 1) * 1.5) + i * 2,
+      phase: t * (3.7 + hash(seed + 1) * 1.5),
       visible: u < travel,
     };
   }

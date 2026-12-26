@@ -41,7 +41,7 @@ When you build a component, list its props in your report so the owner can wire 
 - Icons: use the supplied SVGs in `design/icons`. Do not draw new icons. Line icons use `currentColor`. (`check` is the one approved addition: it is only in `ui-icons.tsx`.)
 - Exception: salmon pictures are `public/salmon/*.svg`, side views of the 3D models in `components/river` (`fishMesh`). Do not use `design/icons/Salmon`. If the models change, export these again.
 - No decoration the design does not show: no extra headings, hints, icon tiles, dashed frames, em dashes in copy.
-- Required wording exactly: "Latest observation" (never "Live"), "Illustrative watershed · Not to scale", "Illustrative fish · not an observation or population count", "Data Source: Environment and Climate Change Canada", "Salmon counts: Fisheries and Oceans Canada.".
+- Required wording exactly: "Latest observation" (never "Live"), "Illustrative watershed · Not to scale", "Illustrated fish · Not a live count", "Data Source: Environment and Climate Change Canada", "Salmon counts: Fisheries and Oceans Canada.".
 - Missing values show the same dash the app already uses (see `InfoBar.tsx`). A real 0 stays 0 (use `??`, not `||`).
 - Use `new Date()` only inside effects (cacheComponents).
 - Respect `prefers-reduced-motion`.

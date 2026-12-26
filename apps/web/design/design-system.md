@@ -6,7 +6,7 @@ An interactive 3D atlas of BC rivers: water level, discharge and salmon records,
 
 - English, plain and short. Say what the data is: "Water level", "Discharge", "Latest observation · Dec 11, 2026 · 16:20 UTC".
 - Never write "Live". Always "Latest observation" with the UTC time.
-- Required wording, exactly: "Illustrative watershed · Not to scale" and "Illustrative fish · not an observation or population count".
+- Required wording, exactly: "Illustrative watershed · Not to scale" and "Illustrated fish · Not a live count".
 - Required credits: "Data Source: Environment and Climate Change Canada", "Salmon counts: Fisheries and Oceans Canada.", the Mapbox logo, and a "Sources & licences" dialog in About.
 - Kids mode uses the same cards as Standard. Only the charts change: plain comparisons such as "Up 18 cm in a day". Short words, no baby talk.
 - Do not add anything for decoration: no extra headings, hints, icon tiles or dashed frames.

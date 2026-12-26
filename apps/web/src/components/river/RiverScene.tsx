@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRiverRenderer } from './riverRenderer';
 import { createRiverFallback } from './riverFallback';
+import { underwaterFade } from './riverUnderwater';
 import { createAmbience } from './riverAmbience';
 import { createFishMotion } from './fishMotion';
 import {
@@ -170,7 +171,11 @@ export function RiverScene(props: RiverSceneProps) {
         positionPins(current);
         atmosphere.render(current, ms, seconds, light, reducedMotion);
         if (tint.current)
-          tint.current.style.opacity = String(cameraAt(current).underwater);
+          // Only while the water closes in. The picture has its own colours.
+          tint.current.style.opacity = String(
+            cameraAt(current).underwater *
+              (1 - underwaterFade(cameraAt(current).underwater)),
+          );
         lastDraw = ms;
       },
     });
@@ -257,12 +262,9 @@ export function RiverScene(props: RiverSceneProps) {
       ))}
       <div className={styles.shade} aria-hidden="true" />
       <div className={styles.disclaimer}>
-        <span>Illustrative watershed · Not to scale</span>
-        {underwater && (
-          <span>
-            Illustrative fish · not an observation or population count
-          </span>
-        )}
+        {underwater
+          ? 'Illustrated fish · Not a live count'
+          : 'Illustrative watershed · Not to scale'}
       </div>
       {error && (
         <p className={styles.status} role="alert">
