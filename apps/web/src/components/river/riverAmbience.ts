@@ -158,14 +158,14 @@ export function createAmbience(canvas: HTMLCanvasElement) {
     } else {
       // Subtle water-surface ripples placed along the actual river's edges.
       for (let i = 0; i < 16; i++) {
-        let x = -8 + i * 1.12,
+        const x = -8 + i * 1.12,
           lane = (i % 2 ? 1 : -1) * (0.68 + 0.12 * Math.sin(i)),
           z = riverCenter(x) + riverWidth(x) * lane;
-        let k = (i * 0.23 + t * 0.22) % 1,
+        const k = (i * 0.23 + t * 0.22) % 1,
           r = 0.045 + k * 0.17;
         const pts: [number, number][] = [];
         for (let j = 0; j <= 12; j++) {
-          let a = (j / 12) * Math.PI * 1.55,
+          const a = (j / 12) * Math.PI * 1.55,
             xx = x + Math.cos(a) * r,
             zz = z + Math.sin(a) * r * 0.62,
             p = point(xx, waterHeight(xx) + 0.036, zz);
@@ -181,7 +181,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
         ac!.lineWidth = 1;
         ac!.beginPath();
         ac!.moveTo(...pts[0]);
-        for (let p of pts.slice(1)) ac!.lineTo(...p);
+        for (const p of pts.slice(1)) ac!.lineTo(...p);
         ac!.stroke();
       }
     }

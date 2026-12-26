@@ -67,19 +67,19 @@ export function createRiverFallback(
     ];
   }
   function project(p: number[]): [number, number, boolean] {
-    let a = point(p[0], p[1], p[2]);
+    const a = point(p[0], p[1], p[2]);
     return [...screen(a), a[2] > 0.035];
   }
   function clip(ps: number[][]) {
-    let out: number[][] = [];
+    const out: number[][] = [];
     for (let i = 0; i < ps.length; i++) {
-      let a = ps[i],
+      const a = ps[i],
         b = ps[(i + 1) % ps.length],
         av = a[2] > 0.035,
         bv = b[2] > 0.035;
       if (av) out.push(a);
       if (av !== bv) {
-        let t = (0.035 - a[2]) / (b[2] - a[2]);
+        const t = (0.035 - a[2]) / (b[2] - a[2]);
         out.push(a.map((v, j) => lerp(v, b[j], t)));
       }
     }
@@ -91,7 +91,7 @@ export function createRiverFallback(
     alpha = 1,
     transform?: (p: number[]) => number[],
   ) {
-    let v = d.positions,
+    const v = d.positions,
       c = d.colors;
     for (let i = 0; i < v.length; i += 9) {
       let p: number[][] = [];
@@ -100,7 +100,7 @@ export function createRiverFallback(
         if (transform) a = transform(a);
         p.push(point(a[0], a[1], a[2]));
       }
-      let z = (p[0][2] + p[1][2] + p[2][2]) / 3;
+      const z = (p[0][2] + p[1][2] + p[2][2]) / 3;
       if (Math.max(p[0][2], p[1][2], p[2][2]) <= 0.035) continue;
       if (p.some((a) => a[2] <= 0.035)) p = clip(p);
       p = p.map(screen);
@@ -140,7 +140,7 @@ export function createRiverFallback(
     }
     if (cam.underwater > 0.5)
       for (let i = 0; i < fishVariants.length; i++) {
-        let f = fishPose(i, t, current);
+        const f = fishPose(i, t, current);
         if (!f.visible) continue;
         addFaces(
           list,
@@ -163,7 +163,7 @@ export function createRiverFallback(
   }
   function drawFaces(list: Face[], light: Light) {
     list.sort((a, b) => b.z - a.z);
-    let mode = light,
+    const mode = light,
       haze = hex(
         cam.underwater > 0.5
           ? '#3f9fa6'
@@ -173,8 +173,8 @@ export function createRiverFallback(
               ? '#a9b4b7'
               : '#52718a',
       );
-    for (let f of list) {
-      let c = mix(
+    for (const f of list) {
+      const c = mix(
         f.c,
         haze,
         smooth(
@@ -188,7 +188,7 @@ export function createRiverFallback(
         ctx!.strokeStyle = `rgb(${c.map((v) => Math.round(v * 255)).join(',')})`;
       ctx!.beginPath();
       ctx!.moveTo(...f.p[0]);
-      for (let p of f.p.slice(1)) ctx!.lineTo(...p);
+      for (const p of f.p.slice(1)) ctx!.lineTo(...p);
       ctx!.closePath();
       ctx!.fill();
       if (f.alpha === 1) {
@@ -203,7 +203,7 @@ export function createRiverFallback(
     oc!.clearRect(0, 0, W, H);
     if (underwaterFade(cam.underwater) === 1) return;
     for (let i = 0; i < 80; i++) {
-      let x = -12 + ((i / 80 + t * 0.028) % 1) * 29,
+      const x = -12 + ((i / 80 + t * 0.028) % 1) * 29,
         lane = Math.sin(i * 12.989) * 0.77,
         xx = x + 0.12 + 0.12 * (i % 3),
         a = point(
@@ -217,7 +217,7 @@ export function createRiverFallback(
           riverCenter(xx) + riverWidth(xx) * lane,
         );
       if (a[2] < 0.25 || b[2] < 0.25) continue;
-      let p = screen(a),
+      const p = screen(a),
         q = screen(b);
       oc!.strokeStyle = 'rgba(214,247,224,.49)';
       oc!.lineWidth = clamp((3.1 / a[2]) * 2, 0.6, 2.3);

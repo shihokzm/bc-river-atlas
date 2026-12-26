@@ -6,7 +6,7 @@ export interface MeshData {
 export const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const smooth = (a: number, b: number, v: number) => {
-  let t = clamp((v - a) / (b - a));
+  const t = clamp((v - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
 const TAU = Math.PI * 2;
@@ -21,7 +21,7 @@ export const cross = (a: number[], b: number[]) => [
   a[0] * b[1] - a[1] * b[0],
 ];
 export const norm = (a: number[]) => {
-  let l = Math.hypot(...a) || 1;
+  const l = Math.hypot(...a) || 1;
   return a.map((v) => v / l);
 };
 export const dot = (a: number[], b: number[]) =>
@@ -67,8 +67,8 @@ export function createLandscape() {
   ) {
     let n = norm(cross(sub(b, a), sub(c, a)));
     if (n[1] < 0) n = n.map((v) => -v);
-    let f = lit ? 0.78 + 0.24 * Math.max(0, dot(n, light)) : 1;
-    let color = col.map((v) => clamp(v * f));
+    const f = lit ? 0.78 + 0.24 * Math.max(0, dot(n, light)) : 1;
+    const color = col.map((v) => clamp(v * f));
     group.positions.push(...a, ...b, ...c);
     group.colors.push(...color, ...color, ...color);
   }
@@ -85,15 +85,15 @@ export function createLandscape() {
   }
   const peaks: number[][] = [];
   // High headwaters at the far end; the lower river opens into a low floodplain.
-  for (let s of [-1, 1]) {
+  for (const s of [-1, 1]) {
     for (let i = 0; i < 12; i++) {
-      let x = -16 + i * 2.15,
+      const x = -16 + i * 2.15,
         z = s * (3.2 + rand() * 3.8),
         h = (2.1 + rand() * 3.7) * (1 - 0.88 * smooth(-5, 10, x));
       peaks.push([x, z, h, 1.15 + rand() * 1.7, 1.35 + rand() * 1.8]);
     }
     for (let i = 0; i < 8; i++) {
-      let x = -20 + i * 4.2,
+      const x = -20 + i * 4.2,
         z = s * (8 + rand() * 4),
         h = (3.5 + rand() * 3.4) * (1 - 0.7 * smooth(-4, 12, x));
       peaks.push([x, z, h, 2.4 + rand() * 2.3, 2.7 + rand() * 2.5]);
@@ -105,7 +105,7 @@ export function createLandscape() {
     [-15, 4, 5.2, 2, 2],
   );
   function ground(x: number, z: number) {
-    let d = Math.abs(z - riverCenter(x)) - riverWidth(x);
+    const d = Math.abs(z - riverCenter(x)) - riverWidth(x);
     if (d < 0)
       return (
         waterHeight(x) -
@@ -120,8 +120,8 @@ export function createLandscape() {
       0.1 +
       0.08 * Math.sin(x * 2.2 + z * 2.4) +
       0.07 * Math.cos(z * 3.8 - x * 0.95);
-    for (let [px, pz, ph, sx, sz] of peaks) {
-      let r = Math.hypot((x - px) / sx, (z - pz) / sz);
+    for (const [px, pz, ph, sx, sz] of peaks) {
+      const r = Math.hypot((x - px) / sx, (z - pz) / sz);
       h = Math.max(h, ph * Math.exp(-r * r * 0.95));
     }
     return waterHeight(x) + 0.014 + smooth(0, 2.6, d) * Math.max(0.04, h);
@@ -135,7 +135,7 @@ export function createLandscape() {
     bed: hex('#6c9792'),
   };
   function landColor(x: number, y: number, z: number) {
-    let e = y - waterHeight(x),
+    const e = y - waterHeight(x),
       d = Math.abs(z - riverCenter(x)) - riverWidth(x);
     if (d < 0) return mix(pal.bed, pal.sand, 0.12 + rand() * 0.22);
     let c = mix(
@@ -152,12 +152,13 @@ export function createLandscape() {
   const nx = 124,
     nz = 26,
     xs = Array.from({ length: nx + 1 }, (_, i) => -22 + (44 * i) / nx);
-  for (let s of [-1, 1]) {
-    let grid: number[][][] = [];
+  for (const s of [-1, 1]) {
+    const grid: number[][][] = [];
     for (let i = 0; i <= nx; i++) {
-      let row: number[][] = [];
+      const row: number[][] = [];
       for (let j = 0; j <= nz; j++) {
-        let x = xs[i] + (j > 0 && i > 0 && i < nx ? (rand() - 0.5) * 0.26 : 0);
+        const x =
+          xs[i] + (j > 0 && i > 0 && i < nx ? (rand() - 0.5) * 0.26 : 0);
         let z =
           riverCenter(x) + s * lerp(riverWidth(x), 19, Math.pow(j / nz, 1.36));
         if (j > 0 && j < nz) z += (rand() - 0.5) * 0.26;
@@ -167,7 +168,7 @@ export function createLandscape() {
     }
     for (let i = 0; i < nx; i++)
       for (let j = 0; j < nz; j++) {
-        let a = grid[i][j],
+        const a = grid[i][j],
           b = grid[i + 1][j],
           c = grid[i + 1][j + 1],
           d = grid[i][j + 1],
@@ -186,11 +187,11 @@ export function createLandscape() {
   // Riverbed. The river surface is a separate mesh, so transparency is controllable.
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < 8; j++) {
-      let p = (x: number, k: number) => {
-        let z = riverCenter(x) + riverWidth(x) * (2 * k - 1);
+      const p = (x: number, k: number) => {
+        const z = riverCenter(x) + riverWidth(x) * (2 * k - 1);
         return [x, ground(x, z) - 0.018, z];
       };
-      let a = p(xs[i], j / 8),
+      const a = p(xs[i], j / 8),
         b = p(xs[i + 1], j / 8),
         c = p(xs[i + 1], (j + 1) / 8),
         d = p(xs[i], (j + 1) / 8);
@@ -214,11 +215,11 @@ export function createLandscape() {
     phase: number,
     lean = 0.12,
   ) {
-    let top = [x + r * lean, y + h, z - r * 0.1];
+    const top = [x + r * lean, y + h, z - r * 0.1];
     for (let k = 0; k < n; k++) {
-      let a = phase + (k * TAU) / n,
+      const a = phase + (k * TAU) / n,
         b = phase + ((k + 1) * TAU) / n;
-      let c = col.map((v) => v * (0.85 + rand() * 0.21));
+      const c = col.map((v) => v * (0.85 + rand() * 0.21));
       tri(
         [x + Math.cos(a) * r, y, z + Math.sin(a) * r],
         top,
@@ -228,14 +229,14 @@ export function createLandscape() {
     }
   }
   function tree(x: number, z: number, h: number) {
-    let y = ground(x, z),
+    const y = ground(x, z),
       r = h * (0.2 + rand() * 0.15),
       phase = rand() * TAU,
       col = treeColors[(rand() * treeColors.length) | 0];
     cone(x, y - 0.02, z, r * 0.15, h * 0.55, 5, hex('#aa8f76'), phase);
-    let layers = rand() < 0.48 ? 2 : 3;
+    const layers = rand() < 0.48 ? 2 : 3;
     for (let i = 0; i < layers; i++) {
-      let f = i / (layers - 1);
+      const f = i / (layers - 1);
       cone(
         x,
         y + h * (0.12 + 0.43 * f),
@@ -249,7 +250,7 @@ export function createLandscape() {
     }
   }
   for (let k = 0; k < 3600; k++) {
-    let x = -19 + rand() * 37,
+    const x = -19 + rand() * 37,
       z = (rand() - 0.5) * 31,
       d = Math.abs(z - riverCenter(x)) - riverWidth(x),
       y = ground(x, z);
@@ -259,11 +260,11 @@ export function createLandscape() {
       rand() > 0.67 + 0.24 * Math.sin(x * 1.15 + z * 0.8)
     )
       continue;
-    let h = 0.22 + rand() * 0.49;
+    const h = 0.22 + rand() * 0.49;
     tree(x, z, Math.sin(x * 3.1 + z * 7.4) > 0.82 ? h * 0.46 : h);
   }
   // A few deliberately placed foreground trees frame both close views.
-  for (let [x, s, d, h] of [
+  for (const [x, s, d, h] of [
     [2, -1, 0.58, 1.28],
     [3, 1, 0.66, 1.38],
     [4.6, -1, 0.46, 0.92],
@@ -274,23 +275,23 @@ export function createLandscape() {
   ])
     tree(x, riverCenter(x) + s * (riverWidth(x) + d), h);
   function rock(x: number, y: number, z: number, r: number, col: number[]) {
-    let p = rand() * TAU;
-    let base = Array.from({ length: 6 }, (_, i) => {
-      let a = p + (i * TAU) / 6;
+    const p = rand() * TAU;
+    const base = Array.from({ length: 6 }, (_, i) => {
+      const a = p + (i * TAU) / 6;
       return [
         x + Math.cos(a) * r * (0.75 + rand() * 0.3),
         y - r * 0.12,
         z + Math.sin(a) * r * (0.75 + rand() * 0.3),
       ];
     });
-    let top = base.map((v) => [
+    const top = base.map((v) => [
         lerp(x, v[0], 0.55),
         y + r * (0.36 + rand() * 0.43),
         lerp(z, v[2], 0.57),
       ]),
       c = [x - r * 0.13, y + r * 0.74, z + r * 0.1];
     for (let i = 0; i < 6; i++) {
-      let j = (i + 1) % 6;
+      const j = (i + 1) % 6;
       tri(base[i], base[j], top[i], col);
       tri(
         base[j],
@@ -305,26 +306,26 @@ export function createLandscape() {
     hex,
   );
   for (let i = 0; i < 350; i++) {
-    let x = -12 + rand() * 27,
+    const x = -12 + rand() * 27,
       s = rand() < 0.5 ? -1 : 1,
       z = riverCenter(x) + s * (riverWidth(x) + 0.015 + rand() * 0.32),
       r = 0.035 + rand() * 0.13 + (rand() < 0.12 ? 0.15 : 0);
     rock(x, ground(x, z) - 0.02, z, r, rocks[i % 5]);
   }
   for (let i = 0; i < 80; i++) {
-    let x = -2 + rand() * 13,
+    const x = -2 + rand() * 13,
       z = riverCenter(x) + (rand() - 0.5) * riverWidth(x) * 1.6;
     rock(x, ground(x, z), z, 0.035 + rand() * 0.09, rocks[i % 5]);
   }
   // Fern-like triangular fronds and grass clusters on near banks.
   for (let i = 0; i < 235; i++) {
-    let x = -4 + rand() * 17,
+    const x = -4 + rand() * 17,
       s = rand() < 0.5 ? -1 : 1,
       z = riverCenter(x) + s * (riverWidth(x) + 0.15 + rand() * 0.7),
       y = ground(x, z),
       h = 0.07 + rand() * 0.19;
     for (let j = 0; j < 5; j++) {
-      let a = rand() * TAU,
+      const a = rand() * TAU,
         dx = Math.cos(a),
         dz = Math.sin(a),
         w = h * 0.11;
@@ -338,7 +339,7 @@ export function createLandscape() {
   }
   function ribbon(points: number[][], w: number, col: number[]) {
     for (let i = 0; i < points.length - 1; i++) {
-      let a = points[i],
+      const a = points[i],
         b = points[i + 1],
         dx = b[0] - a[0],
         dz = b[2] - a[2],
@@ -354,12 +355,12 @@ export function createLandscape() {
       );
     }
   }
-  for (let s of [-1, 1])
+  for (const s of [-1, 1])
     for (let n = 0; n < 2; n++) {
-      let pts: number[][] = [],
+      const pts: number[][] = [],
         x0 = -8.8 + n * 1.65;
       for (let j = 0; j <= 28; j++) {
-        let t = j / 28,
+        const t = j / 28,
           x = x0 + 0.35 * Math.sin(t * 7 + n),
           z = riverCenter(x) + s * (riverWidth(x) + (1 - t) * 4.0);
         pts.push([x, ground(x, z) + 0.055, z]);
@@ -369,12 +370,12 @@ export function createLandscape() {
   group = groups.water;
   for (let i = 0; i < nx; i++)
     for (let j = 0; j < 9; j++) {
-      let p = (x: number, k: number) => [
+      const p = (x: number, k: number) => [
         x,
         waterHeight(x) + 0.018,
         riverCenter(x) + riverWidth(x) * (2 * k - 1),
       ];
-      let a = p(xs[i], j / 9),
+      const a = p(xs[i], j / 9),
         b = p(xs[i + 1], j / 9),
         c = p(xs[i + 1], (j + 1) / 9),
         d = p(xs[i], (j + 1) / 9);
@@ -437,10 +438,10 @@ export const salmonSpecies = [
 export function fishMesh(variant = 0) {
   const spec = salmonSpecies[variant];
   const [back, side, belly] = spec.colors.map(hex);
-  let positions: number[] = [],
+  const positions: number[] = [],
     colors: number[] = [];
   const hash = (a: number, b: number) => {
-    let v = Math.sin(a * 127.1 + b * 311.7 + variant * 13.4) * 43758.5453;
+    const v = Math.sin(a * 127.1 + b * 311.7 + variant * 13.4) * 43758.5453;
     return v - Math.floor(v);
   };
   const rings = [
@@ -453,7 +454,7 @@ export function fishMesh(variant = 0) {
     [0.72, 0.012, 0.013],
   ].map(([x, h, w], j) =>
     Array.from({ length: 8 }, (_, i) => {
-      let a = ((i + 0.3 * (j % 2)) * TAU) / 8;
+      const a = ((i + 0.3 * (j % 2)) * TAU) / 8;
       return [
         x + (j === 0 || j === 6 ? 0 : (hash(j, i) - 0.5) * 0.055),
         Math.cos(a) * h,
@@ -462,22 +463,22 @@ export function fishMesh(variant = 0) {
     }),
   );
   function face(a: number[], b: number[], c: number[], col: number[]) {
-    let n = norm(cross(sub(b, a), sub(c, a)));
-    let f = 0.74 + 0.26 * Math.abs(dot(n, norm([-0.3, 0.85, 0.5])));
+    const n = norm(cross(sub(b, a), sub(c, a)));
+    const f = 0.74 + 0.26 * Math.abs(dot(n, norm([-0.3, 0.85, 0.5])));
     for (const p of [a, b, c])
       positions.push(
         p[0] * spec.length,
         p[1] * spec.height * (p[0] < -0.8 ? spec.tail : 1),
         p[2] * spec.width,
       );
-    let d = col.map((v) => clamp(v * f));
+    const d = col.map((v) => clamp(v * f));
     colors.push(...d, ...d, ...d);
   }
   for (let j = 0; j < rings.length - 1; j++)
     for (let i = 0; i < 8; i++) {
-      let k = (i + 1) % 8,
-        q = Math.cos(((i + 0.5) * TAU) / 8),
-        c = q > 0 ? mix(side, back, q * 0.9) : mix(side, belly, -q * 0.8);
+      const k = (i + 1) % 8,
+        q = Math.cos(((i + 0.5) * TAU) / 8);
+      let c = q > 0 ? mix(side, back, q * 0.9) : mix(side, belly, -q * 0.8);
       c = c.map((v) => v * (0.86 + hash(j, i) * 0.25));
       face(rings[j][i], rings[j + 1][i], rings[j][k], c);
       face(
@@ -494,7 +495,7 @@ export function fishMesh(variant = 0) {
   fin([-0.68, 0.04, 0], [-1, 0.22, 0], [-0.88, 0, 0], [-1, -0.22, 0]);
   fin([-0.13, 0.17, 0], [-0.05, 0.33, 0], [0.09, 0.32, 0], [0.2, 0.17, 0]);
   fin([-0.53, 0.1, 0], [-0.43, 0.17, 0], [-0.37, 0.15, 0], [-0.34, 0.12, 0]);
-  for (let s of [-1, 1])
+  for (const s of [-1, 1])
     fin(
       [0.28, -0.05, s * 0.08],
       [0.02, -0.21, s * 0.16],
@@ -587,7 +588,7 @@ export function paintSky(
   t = 0,
 ) {
   const g = c.createLinearGradient(0, 0, 0, h);
-  let colors = under
+  const colors = under
     ? ['#8fc9c6', '#569eab', '#397a90']
     : light === 'night'
       ? ['#20364f', '#52718a', '#75919e']
@@ -629,12 +630,12 @@ export function paintSky(
     }
     c.restore();
   }
-  let x = w * 0.73,
+  const x = w * 0.73,
     y = h * 0.13,
     rad = Math.max(13, Math.min(w, h) * 0.044);
   c.save();
   if (light === 'night') {
-    let glow = c.createRadialGradient(x, y, rad * 0.4, x, y, rad * 2.5);
+    const glow = c.createRadialGradient(x, y, rad * 0.4, x, y, rad * 2.5);
     glow.addColorStop(0, '#e3effa55');
     glow.addColorStop(1, '#e3effa00');
     c.fillStyle = glow;
@@ -650,14 +651,14 @@ export function paintSky(
     c.fillStyle = '#e4eef7';
     c.fill();
     for (let i = 0; i < 24; i++) {
-      let sx = w * (0.36 + ((i * 67) % 61) / 100),
+      const sx = w * (0.36 + ((i * 67) % 61) / 100),
         sy = h * (0.025 + ((i * 19) % 20) / 100);
       if (Math.hypot(sx - x, sy - y) < rad * 1.8) continue;
       c.fillStyle = i % 3 ? '#d7e9f5a0' : '#f0f6ff';
       c.fillRect(sx, sy, 1.3, 1.3);
     }
   } else {
-    let glow = c.createRadialGradient(x, y, rad * 0.45, x, y, rad * 3);
+    const glow = c.createRadialGradient(x, y, rad * 0.45, x, y, rad * 3);
     glow.addColorStop(0, '#fff1bcb0');
     glow.addColorStop(1, '#fff1bc00');
     c.fillStyle = glow;

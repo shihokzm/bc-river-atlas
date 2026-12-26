@@ -70,13 +70,14 @@ export function AtlasMap({
     const el = container.current;
     if (!el) return;
     const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN;
-    if (!token) {
-      setError('Map unavailable: NEXT_PUBLIC_MAPBOX_TOKEN is not set.');
-      return;
-    }
-    if (!mapboxgl.supported()) {
-      setError('Map unavailable: WebGL is turned off in this browser.');
-      return;
+    const problem = !token
+      ? 'Map unavailable: NEXT_PUBLIC_MAPBOX_TOKEN is not set.'
+      : !mapboxgl.supported()
+        ? 'Map unavailable: WebGL is turned off in this browser.'
+        : null;
+    if (problem) {
+      const timer = setTimeout(() => setError(problem));
+      return () => clearTimeout(timer);
     }
     let disposed = false;
     let map: mapboxgl.Map | null = null;

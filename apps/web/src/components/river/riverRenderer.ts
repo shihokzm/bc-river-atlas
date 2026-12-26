@@ -191,7 +191,7 @@ export function createRiverRenderer(
       picture.needsUpdate = true;
     }
     for (let i = 0; i < fishes.length; i++) {
-      let f = fishes[i],
+      const f = fishes[i],
         p = fishPose(i, t, progress),
         variant = p.variant ?? fishVariants[i];
       if (f.userData.variant !== variant) {
@@ -204,10 +204,10 @@ export function createRiverRenderer(
       f.position.set(p.x, p.y, p.z);
       f.rotation.y = -p.yaw;
       f.scale.setScalar(p.scale);
-      let a = f.geometry.attributes.position,
+      const a = f.geometry.attributes.position,
         b = f.geometry.userData.base;
       for (let j = 0; j < a.array.length; j += 3) {
-        let x = b[j];
+        const x = b[j];
         a.array[j + 2] =
           b[j + 2] +
           (p.tailAmplitude ?? 0.12) *
@@ -217,7 +217,7 @@ export function createRiverRenderer(
       a.needsUpdate = true;
     }
     for (let i = 0; i < 80; i++) {
-      let x = -12 + ((i / 80 + t * 0.028) % 1) * 29,
+      const x = -12 + ((i / 80 + t * 0.028) % 1) * 29,
         lane = Math.sin(i * 12.989) * 0.77,
         xx = x + 0.12 + 0.12 * (i % 3);
       flowPositions.set(

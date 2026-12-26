@@ -117,7 +117,7 @@ export function createFishMotion() {
     if (i === 0 && selectedFocus) return focusPose(t, progress);
     t *= 0.75; // Slow swimming and tail beats together; preserve paths and staggering.
     const hash = (n: number) => {
-      let v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
       return v - Math.floor(v);
     };
     if (i > 0) {

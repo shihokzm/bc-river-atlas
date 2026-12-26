@@ -70,8 +70,10 @@ export function RiverScene(props: RiverSceneProps) {
         fb.hidden = false;
         fc.hidden = false;
       } catch {
-        setError('River rendering is unavailable.');
-        return;
+        const timer = setTimeout(() =>
+          setError('River rendering is unavailable.'),
+        );
+        return () => clearTimeout(timer);
       }
     }
     const atmosphere = createAmbience(ac);
