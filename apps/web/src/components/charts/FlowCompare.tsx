@@ -1,14 +1,14 @@
 import CompareSentence from './CompareSentence';
 
 type Props = {
-  /** "1 hour ago" or "Yesterday". */
+  /** For example "62 min ago" or "Yesterday". */
   earlierLabel: string;
   /** "Now" or "Today". */
   nowLabel: string;
   /** Flow rates in m³/s. Shown in litres. */
   earlier: number;
   now: number;
-  /** For example "At this rate, the river could fill a swimming pool in about 5 minutes and 12 seconds." */
+  /** For example "At this rate, the river could fill about one Olympic pool every 51 seconds." */
   sentence: string;
 };
 

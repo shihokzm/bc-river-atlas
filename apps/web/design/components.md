@@ -122,13 +122,13 @@ Standard mode chart panel. Metric tabs (Water level, Flow rate) with a chevron t
 
 ## WaterCompare
 
-Kids water level: two blocks of water side by side, "1 hour ago" and "Now" (or "Yesterday" and "Today"). Each block has a wavy surface drawn in `ink`, filled with a soft `accent` gradient (darker for now). A dashed line carries the earlier level across, an up arrow shows the gain and a pill inside the new block says "+18.2 cm". Below, one plain sentence with a tape-measure icon: "The water rose by 18.2 cm in the last day!".
+Kids water level: two blocks of water side by side, the real time of the earlier reading (for example "62 min ago") and "Now" (or "Yesterday" and "Today"). Each block has a wavy surface drawn in `ink`, filled with a soft `accent` gradient (darker for now). A dashed line carries the earlier level across, an up arrow shows the gain and a pill inside the new block says "+18.2 cm". Below, one plain sentence with a tape-measure icon: "The water rose by 18.2 cm in the last day!".
 
 Numbers are `ink`, 800 weight. The wave and the gradient are the only decoration.
 
 ## FlowCompare
 
-Kids flow rate: two horizontal bars for "How much water flows by in one second?", earlier and now, in litres. The earlier bar is `accent-bg` with an `accent` end mark; the new bar is solid `accent`, both with a soft stripe. One plain comparison underneath, with a swimming-pool icon: "At this rate, the river could fill a swimming pool in about 5 minutes and 12 seconds."
+Kids flow rate: two horizontal bars for "How much water flows by in one second?", earlier and now, in litres. The earlier bar is `accent-bg` with an `accent` end mark; the new bar is solid `accent`, both with a soft stripe. One plain comparison underneath, with a swimming-pool icon: "At this rate, the river could fill about one Olympic pool every 51 seconds." The pool is 2,500 m³ (50 x 25 x 2 m), a rough guide.
 
 ## GuideAccordion
 

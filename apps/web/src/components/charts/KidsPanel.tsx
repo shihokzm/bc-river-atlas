@@ -13,6 +13,8 @@ type Props = {
   onPeriodChange: (period: KidsPeriod) => void;
   /** The selected metric 1 hour or 1 day ago, in m or m³/s. */
   earlier: number | null;
+  /** When the earlier value was measured, for example "62 min ago" or "Yesterday". */
+  earlierLabel: string;
   /** The latest value of the selected metric, in m or m³/s. */
   now: number | null;
   /** Shown on the water, for example "+18.2 cm". Not used for flow rate. */
@@ -29,10 +31,7 @@ const PERIODS = [
   { value: '1d', label: '1 day' },
 ] as const;
 
-const LABELS = {
-  '1h': { earlierLabel: '1 hour ago', nowLabel: 'Now' },
-  '1d': { earlierLabel: 'Yesterday', nowLabel: 'Today' },
-};
+const NOW_LABELS = { '1h': 'Now', '1d': 'Today' };
 
 /** The Kids chart panel. It takes the place of ChartPanel in Kids mode. */
 export default function KidsPanel({
@@ -40,12 +39,13 @@ export default function KidsPanel({
   period,
   onPeriodChange,
   earlier,
+  earlierLabel,
   now,
   changeText,
   sentence,
   ...shell
 }: Props) {
-  const labels = LABELS[period];
+  const labels = { earlierLabel, nowLabel: NOW_LABELS[period] };
   return (
     <ChartShell metric={metric} {...shell}>
       <div className="self-start">

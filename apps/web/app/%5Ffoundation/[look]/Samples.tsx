@@ -92,7 +92,7 @@ const KIDS_SAMPLES = [
     now: 48.6,
     changeText: '',
     sentence:
-      'At this rate, the river could fill a swimming pool in about 5 minutes and 12 seconds.',
+      'At this rate, the river could fill about one Olympic pool every 51 seconds.',
   },
   {
     metric: 'discharge',
@@ -257,6 +257,7 @@ export default function Samples({ theme, mode }: Props) {
             {...sample}
             onMetricChange={noop}
             period={kidsPeriod}
+            earlierLabel={kidsPeriod === '1h' ? '62 min ago' : 'Yesterday'}
             onPeriodChange={setKidsPeriod}
             onClose={noop}
             place="Cowichan River"
