@@ -5,7 +5,7 @@ An interactive 3D atlas of rivers in British Columbia. Choose a river on the map
 Website: https://bc-river-atlas.vercel.app/
 
 - **Standard and Kids.** The same data in two ways. Standard has line charts. Kids compares the water with everyday things.
-- **Day and Night.**
+- **Day and Night.** Follows sunrise and sunset in BC, and a button changes it.
 - **Clear about its data.** Every reading shows when it was observed. The scenery and the fish are illustrations, and the app says so.
 
 ## Rivers

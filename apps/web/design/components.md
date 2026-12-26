@@ -29,7 +29,7 @@ The logo, placed straight on the map with no box behind it. Top left, 30px high 
 The three controls at the top right of every screen: the Kids mode switch, the day and night button, and the (i) About button. 16px from the screen edges, 10px apart.
 
 - "Kids mode" is one on/off switch in a pill on `surface`. Off is Standard (`ink-3` track). On is Kids (`kids-fill` track). Changing it keeps the current screen: only the look changes.
-- The round button switches day and night, nothing else. It shows a moon in Day and a sun in Night.
+- The round button switches day and night, nothing else. It shows a moon in Day and a sun in Night. Until it is pressed, the page follows sunrise and sunset in BC. After that the visitor's choice stays until the page is closed.
 - The (i) button opens one panel with the licences and what the data is. It is the same on every screen.
 - Buttons are 44px. Do not add other controls here.
 
@@ -63,7 +63,7 @@ The introduction on the left of the map screen: it says what the app does. Text 
 - In Kids the heading is Nunito in `ink`, with a `kids-fill` line under the second line.
 - Kids has no body text. **KidsSteps** takes its place: four pictures on a path (click a river name, follow the river in 3D, check water levels and flow, collect salmon stamps). Below 1024px they are in one row. The map and river pictures (`public/guide`) are taken from the app.
 - The first step is 50% bigger (25% in the row) with a `kids-line` frame like the river names, because it is the one to do now.
-- Both modes say "Click any river name to start." beside the Cowichan label, with an arrow (**MapCallout**). On a phone the line is under the body text in Standard, and in the first step in Kids. It says "Tap" on a touch screen.
+- Both modes say "Click any river name to start." beside the Cowichan label, with an arrow (**MapCallout**). On a phone and in a small window the line is under the body text in Standard, and in the first step in Kids. It says "Tap" on a touch screen.
 - **RiverPreview** (Standard): the river under the pointer, below the text: name, time, water level, flow rate and a small line of the level over 30 days. The callout fades out meanwhile. Not on a touch screen or a screen held upright: there a tap opens the river.
 
 ## SceneControls

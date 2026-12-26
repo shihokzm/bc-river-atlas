@@ -1,11 +1,11 @@
 /**
  * A note with an arrow to a river label. It sits inside the box of
- * that label. There is no room for it on a phone: MapHero says it there.
+ * that label. There is no room for it on a phone or in a small window: MapHero says it there.
  */
 export default function MapCallout({ hidden }: { hidden: boolean }) {
   return (
     <div
-      className={`pointer-events-none absolute bottom-full left-[78%] hidden text-ink transition-opacity duration-200 motion-reduce:transition-none sm:block ${hidden ? 'opacity-0' : ''}`}
+      className={`pointer-events-none absolute bottom-full left-[78%] hidden text-ink transition-opacity duration-200 motion-reduce:transition-none sm:block tight:hidden ${hidden ? 'opacity-0' : ''}`}
     >
       <svg
         viewBox="0 0 58 54"

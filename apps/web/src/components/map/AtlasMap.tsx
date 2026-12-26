@@ -17,7 +17,7 @@ import {
   RIVERS,
   TOWNS,
 } from './atlasData';
-import type { AtlasMapProps } from './types';
+import type { AtlasMapProps, Palette } from './types';
 import styles from './AtlasMap.module.css';
 
 const CREDITS = [
@@ -84,12 +84,21 @@ export function AtlasMap({
     }
     let disposed = false;
     let map: mapboxgl.Map | null = null;
-    const start = PALETTES[light];
-    Promise.all([
-      pigment(ATLAS_FILES.relief, start, false),
-      pigment(ATLAS_FILES.tide, start, true),
-    ])
-      .then(([land, coast]) => {
+    // Day can turn into night while the images load. Then paint them again.
+    type Painted = { start: Palette; land: string; coast: string };
+    const paint = async (): Promise<Painted> => {
+      const painted = currentLight.current;
+      const start = PALETTES[painted];
+      const [land, coast] = await Promise.all([
+        pigment(ATLAS_FILES.relief, start, false),
+        pigment(ATLAS_FILES.tide, start, true),
+      ]);
+      return painted === currentLight.current || disposed
+        ? { start, land, coast }
+        : paint();
+    };
+    paint()
+      .then(({ start, land, coast }) => {
         if (disposed) return;
         map = new mapboxgl.Map({
           container: el,
@@ -173,7 +182,6 @@ export function AtlasMap({
       mapRef.current = null;
     };
     // Created once; light and focus are handled by the effects below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Restyle when the light changes.

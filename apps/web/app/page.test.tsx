@@ -294,6 +294,33 @@ describe('the salmon', () => {
   });
 });
 
+describe('day and night', () => {
+  const theme = () => document.documentElement.dataset.theme;
+  const at = (time: string) => vi.setSystemTime(new Date(time));
+  const minute = () => act(async () => vi.advanceTimersByTime(60_000));
+
+  it('follows the sun in BC', async () => {
+    at('2026-12-26T12:00:00-08:00');
+    render(<Home />);
+    expect(theme()).toBe('day');
+    at('2026-12-26T18:00:00-08:00');
+    await minute();
+    expect(theme()).toBe('night');
+    at('2026-12-27T10:00:00-08:00');
+    await minute();
+    expect(theme()).toBe('day');
+  });
+
+  it('keeps what the visitor chose', async () => {
+    at('2026-12-26T12:00:00-08:00');
+    render(<Home />);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to night' }));
+    expect(theme()).toBe('night');
+    await minute();
+    expect(theme()).toBe('night');
+  });
+});
+
 describe('pointing at a river name on the map', () => {
   const wait = (ms: number) => act(async () => vi.advanceTimersByTime(ms));
   const point = (id: string) =>

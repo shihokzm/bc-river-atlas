@@ -6,6 +6,8 @@
 /* night:... and kids:... follow the attributes on <html>. */
 @custom-variant night (&:where([data-theme='night'], [data-theme='night'] *));
 @custom-variant kids (&:where([data-mode='kids'], [data-mode='kids'] *));
+/* A small window that is wider than high: the river names are close together. */
+@custom-variant tight (@media (width < 1130px) and (height < 700px) and (orientation: landscape));
 
 @theme static {
   /* Colours: Day. Night overrides are below. */

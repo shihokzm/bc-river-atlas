@@ -16,7 +16,7 @@ An interactive 3D atlas of BC rivers: water level, discharge and salmon records,
 - **Small UI over a big scene.** Panels never cover more than a corner. Sizes: river bar 52px high, buttons 44px, panels 360 to 400px wide, all 16px (`space-4`) from the screen edge.
 - **Information in levels.** Level 1 is one number or one question (`ink`, `std-hero` or `kids-question`). Level 2 is supporting data (`ink-2`, `std-body`). Level 3 is meta (`ink-3`, `std-meta`: time, source, units). Everything else is behind a button.
 - **Colour.** Teal system: `accent` for Standard actions and selection, `kids-fill` yellow for Kids. The palette is fixed: no other hues in the UI. Do not use red or green to show a rise or fall.
-- **Light** is switched by one button (day and night). There is no menu.
+- **Light** follows sunrise and sunset in BC. One button (day and night) changes it. There is no menu.
 - **Standard** panels are `surface` with `radius-md` and a soft `panel` shadow. **Kids** boxes are `surface` with a 3px `kids-line` outline, `radius-kids` and the hard `kids-box` shadow; yellow marks the tag, the selected choice and the primary action.
 - **Type.** Standard: Figtree (headings 650, body 450, buttons 650). Kids: Nunito (headings 800, body 550, buttons 750). Numbers use tabular figures. The logo is Chango, drawn as outlines.
 - **Day and Night** are two themes of the same tokens (`day`, `night`). Text is 4.5:1 or better in both.

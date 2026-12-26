@@ -45,14 +45,18 @@ export default function MapHero({
         <p className="max-w-[300px] text-[16px] leading-[24px] sm:max-w-[330px] sm:text-[18px] sm:leading-[27px] kids:hidden">
           {children}
         </p>
-        <p className="flex items-center gap-2 text-std-label whitespace-nowrap sm:hidden kids:hidden">
+        <p className="flex items-center gap-2 text-std-label whitespace-nowrap sm:hidden tight:flex kids:hidden">
           <Image
             src="/map-pins/river-pin-prompt.svg"
             alt=""
             width={27}
             height={27}
           />
-          Tap any river name to start.
+          <span>
+            <span className="pointer-coarse:hidden">Click</span>
+            <span className="hidden pointer-coarse:inline">Tap</span> any river
+            name to start.
+          </span>
         </p>
         <div className="hidden kids:block">
           <KidsSteps />
