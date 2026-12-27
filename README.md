@@ -6,9 +6,9 @@ An interactive 3D experience that brings British Columbia's rivers to life throu
 
 **[Open the live demo](https://bc-river-atlas.vercel.app/)**
 
-![A river screen with its water level and flow, the 30-day chart, the same data in Kids mode, and the way down to the salmon under water](docs/demo.gif)
+![A river screen with its 30-day chart, then Kids mode, which compares the change in water level with four hockey pucks and the flow with the UBC Aquatic Centre, and the way down to the salmon under water](docs/demo.gif)
 
-_The river screen, recorded with real readings for the Cowichan River (December 2026) and its salmon records._
+_The river screen, recorded with real readings for the Englishman River (26 December 2026) and its salmon records._
 
 ## Overview
 
@@ -36,13 +36,13 @@ It covers four rivers:
 - **Trends** over 24 hours, 7 days or 30 days, with the lowest and highest reading and a data table.
 - **3D river and underwater scene**, connected by one scroll or one button.
 - **Salmon records**: each species with the last year at least one fish was counted.
-- **Standard and Kids mode.** Kids compares the water with everyday things and has a salmon book with stamps.
+- **Standard and Kids mode.** Kids compares the water with everyday things, such as a stack of hockey pucks, and has a salmon book with stamps.
 - **Day and Night** that follow the sunrise and sunset in BC, with a button to change them.
 - **River guide** that explains water level, flow rate and salmon records in plain words.
 
-|             Standard             |                           Kids                           |
-| :------------------------------: | :------------------------------------------------------: |
-| ![Line chart](docs/standard.jpg) | ![Yesterday and today in litres, as bars](docs/kids.jpg) |
+|             Standard             |                                         Kids                                          |
+| :------------------------------: | :-----------------------------------------------------------------------------------: |
+| ![Line chart](docs/standard.jpg) | ![The water dropped 10.3 cm in a day, about 4 hockey pucks stacked up](docs/kids.jpg) |
 
 The scenery and the fish are illustrations, and the app says so on the screen.
 
