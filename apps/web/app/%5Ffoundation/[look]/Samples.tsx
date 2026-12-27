@@ -267,7 +267,7 @@ export default function Samples({ theme, mode }: Props) {
 
       <div className="flex flex-col gap-4 bg-sea-light">
         <div className="relative h-[700px]">
-          <MapHero title="Explore" highlight="BC’s rivers">
+          <MapHero title="Explore" highlight="BC’s rivers" onStart={noop}>
             Follow a river in 3D, compare 30 days of water levels and flow
             rates, and explore past salmon records.
           </MapHero>

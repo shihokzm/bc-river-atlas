@@ -9,6 +9,9 @@
 /* A small window that is wider than high: the river names are close together. */
 @custom-variant tight (@media (width < 1130px) and (height < 700px) and (orientation: landscape));
 
+/* A phone on its side. Comes last, so it wins over sm, kids and tight. */
+@custom-variant short (@media (height < 500px) and (orientation: landscape));
+
 @theme static {
   /* Colours: Day. Night overrides are below. */
   --color-ink: #10302f;

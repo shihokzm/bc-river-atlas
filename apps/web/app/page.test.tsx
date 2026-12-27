@@ -111,6 +111,8 @@ beforeEach(() => {
     removeEventListener: () => {},
   }));
   vi.stubGlobal('scrollTo', vi.fn());
+  window.history.replaceState(null, '', '/');
+  localStorage.clear();
   vi.stubGlobal(
     'fetch',
     // Answers even after an abort, like a reply that was already on its way.
@@ -291,6 +293,86 @@ describe('the salmon', () => {
     await enter();
     fireEvent.click(screen.getByRole('button', { name: 'Chum' }));
     expect(fish()).toBe('none');
+  });
+});
+
+describe("the browser's address", () => {
+  const river = () => screen.queryByRole('heading', { name: /River$/ });
+  const visit = (hash: string) =>
+    act(async () => {
+      window.history.replaceState(null, '', hash);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+  it('names the river, and back leads to the map', async () => {
+    render(<Home />);
+    pick('nanaimo');
+    await enter();
+    expect(window.location.hash).toBe('#nanaimo');
+    await visit('/');
+    expect(river()).toBeNull();
+    await visit('#nanaimo');
+    expect(river()?.textContent).toBe('Nanaimo River');
+  });
+
+  it('opens the river of a link, and Map stays on the site', async () => {
+    window.history.replaceState(null, '', '#capilano');
+    const back = vi.spyOn(window.history, 'back');
+    render(<Home />);
+    await act(async () => vi.advanceTimersByTime(1));
+    expect(river()?.textContent).toBe('Capilano River');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    expect(river()).toBeNull();
+    expect(window.location.hash).toBe('');
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it('shows the map for a river that does not exist', async () => {
+    window.history.replaceState(null, '', '#amazon');
+    render(<Home />);
+    await act(async () => vi.advanceTimersByTime(1));
+    expect(river()).toBeNull();
+  });
+});
+
+describe('Kids mode', () => {
+  const kids = () =>
+    screen
+      .getByRole('switch', { name: 'Kids mode' })
+      .getAttribute('aria-checked');
+
+  it('is kept for the next visit, on and off', () => {
+    render(<Home />);
+    expect(kids()).toBe('false');
+    turnOnKids();
+    cleanup();
+    render(<Home />);
+    expect(kids()).toBe('true');
+    turnOnKids();
+    cleanup();
+    render(<Home />);
+    expect(kids()).toBe('false');
+  });
+
+  it('works when the browser blocks storage', () => {
+    const blocked = () => {
+      throw new Error('blocked');
+    };
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(blocked);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(blocked);
+    render(<Home />);
+    turnOnKids();
+    expect(kids()).toBe('true');
+  });
+
+  it('opens the Cowichan River from the first picture', async () => {
+    render(<Home />);
+    turnOnKids();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Open Cowichan River' }),
+    );
+    await enter();
+    expect(window.location.hash).toBe('#cowichan');
   });
 });
 

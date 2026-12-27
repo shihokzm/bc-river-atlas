@@ -7,10 +7,11 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { isNight } from './isNight';
+import { readMode, saveMode, type Mode } from './savedMode';
 
 type BrowserSettings = {
-  mode: 'standard' | 'kids';
-  setMode: (v: 'standard' | 'kids') => void;
+  mode: Mode;
+  setMode: (v: Mode) => void;
   theme: 'day' | 'night';
   setTheme: (v: 'day' | 'night') => void;
 };
@@ -24,6 +25,7 @@ function watchSun(onChange: () => void) {
     document.removeEventListener('visibilitychange', onChange);
   };
 }
+const neverChanges = () => () => {};
 const sunTheme = () => (isNight(Date.now()) ? 'night' : 'day');
 
 const DisplayContext = createContext<BrowserSettings | null>(null);
@@ -33,7 +35,16 @@ export function DisplaySettingsProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const [mode, setMode] = useState<BrowserSettings['mode']>('standard');
+  // The mode of the last visit, until the visitor changes it. Null on the
+  // server, which cannot read the browser's storage.
+  const [chosenMode, setChosenMode] = useState<Mode | null>(null);
+  const savedMode = useSyncExternalStore(neverChanges, readMode, () => null);
+  const knownMode = chosenMode ?? savedMode;
+  const mode = knownMode ?? 'standard';
+  function setMode(next: Mode) {
+    setChosenMode(next);
+    saveMode(next);
+  }
   // Day and night follow the sun in BC until the visitor presses the button.
   // Their choice stays until the page is closed.
   const [chosenTheme, setTheme] = useState<BrowserSettings['theme'] | null>(
@@ -46,8 +57,8 @@ export function DisplaySettingsProvider({
 
   useEffect(() => {
     if (knownTheme) document.documentElement.dataset.theme = knownTheme;
-    document.documentElement.dataset.mode = mode;
-  }, [knownTheme, mode]);
+    if (knownMode) document.documentElement.dataset.mode = knownMode;
+  }, [knownTheme, knownMode]);
   return (
     <DisplayContext.Provider value={{ mode, setMode, theme, setTheme }}>
       {children}

@@ -30,7 +30,7 @@ export default function RiverLabel({ name, onClick, active = false }: Props) {
       type="button"
       onClick={handleClick}
       data-active={active || undefined}
-      className="group relative inline-flex h-9 items-center gap-2 rounded-sm bg-surface pr-[7px] pl-[14px] text-std-label tracking-[-0.02em] whitespace-nowrap text-ink shadow-panel transition duration-100 after:absolute after:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:active:scale-95 data-active:bg-ink data-active:text-surface data-active:ring-2 data-active:ring-surface motion-reduce:transition-none sm:h-12 sm:gap-3 sm:rounded-md sm:pr-[9px] sm:pl-4 sm:text-std-title kids:gap-1 kids:rounded-kids kids:border-3 kids:border-kids-line kids:pr-[14px] kids:text-kids-title kids:shadow-kids-box kids:data-active:bg-kids-fill kids:data-active:text-kids-on kids:data-active:ring-0 kids:sm:gap-3"
+      className="group relative inline-flex h-9 items-center gap-2 rounded-sm bg-surface pr-[7px] pl-[14px] text-std-label tracking-[-0.02em] whitespace-nowrap text-ink shadow-panel transition duration-100 after:absolute after:-inset-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:active:scale-95 data-active:bg-ink data-active:text-surface data-active:ring-2 data-active:ring-surface motion-reduce:transition-none sm:h-12 sm:gap-3 sm:rounded-md sm:pr-[9px] sm:pl-4 sm:text-std-title kids:gap-1 kids:rounded-kids kids:border-3 kids:border-kids-line kids:pr-[14px] kids:text-kids-title kids:shadow-kids-box kids:data-active:bg-kids-fill kids:data-active:text-kids-on kids:data-active:ring-0 kids:sm:gap-3 short:h-9 short:gap-2 short:pr-[9px] short:pl-3 short:text-std-label"
     >
       {/* Standard: once, when the map opens, to show that the names can be pressed. */}
       <span
@@ -38,7 +38,7 @@ export default function RiverLabel({ name, onClick, active = false }: Props) {
         className="pointer-events-none absolute inset-0 motion-safe:animate-label-ring rounded-[inherit] opacity-0 outline-2 outline-accent kids:hidden"
       />
       {name}
-      <span className="flex size-[22px] items-center justify-center rounded-full bg-accent text-on-accent group-data-active:bg-surface group-data-active:text-ink sm:size-[30px] kids:size-4 kids:bg-transparent kids:text-current kids:group-data-active:bg-transparent kids:group-data-active:text-current">
+      <span className="flex size-[22px] items-center justify-center rounded-full bg-accent text-on-accent group-data-active:bg-surface group-data-active:text-ink sm:size-[30px] kids:size-4 not-kids:short:size-[22px] kids:bg-transparent kids:text-current kids:group-data-active:bg-transparent kids:group-data-active:text-current">
         <Icon
           name="arrow-right"
           className="size-[14px] sm:size-[18px] kids:hidden"

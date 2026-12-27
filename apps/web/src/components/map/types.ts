@@ -1,13 +1,8 @@
 import type { Landmark } from '@/src/components/river';
 
 export type Light = 'day' | 'dawn' | 'night';
-/** "overview" shows southern BC. Any other value is a river id from RIVERS. */
-export type AtlasFocus = 'overview' | string;
 export interface AtlasMapProps {
   light: Light;
-  focus: AtlasFocus;
-  reducedMotion: boolean;
-  flight?: number;
   /** The river whose name looks pressed or pointed at. */
   activeRiver?: string | null;
   onSelectRiver?: (id: string) => void;
@@ -25,8 +20,6 @@ export interface AtlasRiver {
   landmarks: Partial<Record<Landmark, string>>;
   /** Which side of the pin the name sits on. */
   label: 'above' | 'below' | 'left' | 'right';
-  /** Camera used when the parent sets focus to this river. */
-  camera: { center: [number, number]; zoom: number; pitch: number };
 }
 
 export interface PlaceLabel {

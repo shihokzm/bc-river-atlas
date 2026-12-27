@@ -130,8 +130,19 @@ const MARKS = [
   [176, 214, 12],
 ];
 
+const box = 'block h-[49px] w-[74px] lg:h-[78px] lg:w-[118px]';
+
+/** The pictures are drawn at 118 x 78, and made smaller in the row. */
+function Picture({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative h-[78px] w-[118px] origin-top-left text-left drop-shadow-md max-lg:scale-[0.627]">
+      {children}
+    </div>
+  );
+}
+
 /** Kids: what to do in the app, as four pictures on a path. On a phone or tablet they are in one row. */
-export default function KidsSteps() {
+export default function KidsSteps({ onStart }: { onStart: () => void }) {
   return (
     <ol className="relative flex w-full justify-between sm:w-[400px] text-ink lg:block lg:h-[310px] lg:w-[408px]">
       <li
@@ -169,18 +180,23 @@ export default function KidsSteps() {
           className={`relative flex flex-col items-center gap-2 lg:absolute lg:w-[150px] lg:gap-[14px] ${i === 0 ? 'w-[92px]' : 'w-[74px]'} ${place}`}
         >
           {/* The first step is bigger, because it is the one to do now. */}
-          {/* The pictures are drawn at 118 x 78, and made smaller in the row. */}
-          <div
-            aria-hidden="true"
-            className={`h-[49px] w-[74px] lg:h-[78px] lg:w-[118px] ${i === 0 ? 'origin-bottom scale-125 lg:scale-150' : ''}`}
-          >
-            <div className="relative h-[78px] w-[118px] origin-top-left drop-shadow-md max-lg:scale-[0.627]">
-              {picture}
+          {i === 0 ? (
+            <button
+              type="button"
+              aria-label="Open Cowichan River"
+              onClick={onStart}
+              className={`pointer-events-auto origin-bottom scale-125 rounded-[10px] transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-safe:active:translate-y-0.5 lg:scale-150 ${box}`}
+            >
+              <Picture>{picture}</Picture>
+            </button>
+          ) : (
+            <div aria-hidden="true" className={box}>
+              <Picture>{picture}</Picture>
             </div>
-          </div>
+          )}
           <span
             aria-hidden="true"
-            className={`absolute flex items-center justify-center rounded-full font-[850] ${
+            className={`pointer-events-none absolute flex items-center justify-center rounded-full font-[850] ${
               i === 0
                 ? '-top-5 -left-1.5 size-6 text-[14px] lg:-top-12 lg:-left-7 lg:size-10 lg:text-[22px] border-2 border-ink bg-kids-fill text-kids-on night:border-kids-on'
                 : '-top-2 -left-1 size-5 bg-ink text-[12px] text-surface lg:-top-1 lg:left-1 lg:size-[26px] lg:text-[15px]'

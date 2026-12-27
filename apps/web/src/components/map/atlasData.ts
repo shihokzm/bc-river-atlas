@@ -55,7 +55,6 @@ export const RIVERS: AtlasRiver[] = [
       bay: 'Cowichan Bay',
     },
     label: 'above',
-    camera: { center: [-123.853, 48.795], zoom: 10.8, pitch: 45 },
   },
   {
     id: 'nanaimo',
@@ -64,7 +63,6 @@ export const RIVERS: AtlasRiver[] = [
     station: [-123.88694, 49.06861],
     landmarks: { river: 'Nanaimo River' },
     label: 'right',
-    camera: { center: [-124.13, 49.09], zoom: 10.3, pitch: 45 },
   },
   {
     id: 'englishman',
@@ -73,7 +71,6 @@ export const RIVERS: AtlasRiver[] = [
     station: [-124.28527, 49.31611],
     landmarks: { river: 'Englishman River' },
     label: 'right',
-    camera: { center: [-124.4, 49.265], zoom: 10.8, pitch: 45 },
   },
   {
     id: 'capilano',
@@ -82,7 +79,6 @@ export const RIVERS: AtlasRiver[] = [
     station: [-123.11095, 49.35795],
     landmarks: { river: 'Capilano River' },
     label: 'above',
-    camera: { center: [-123.15, 49.43], zoom: 10.8, pitch: 45 },
   },
 ];
 

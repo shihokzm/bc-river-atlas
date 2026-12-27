@@ -12,6 +12,8 @@ type Props = {
   children: ReactNode;
   /** Standard: the river under the pointer (RiverPreview). */
   preview?: ReactNode;
+  /** Kids: the first picture was pressed. It shows the Cowichan River. */
+  onStart: () => void;
 };
 
 /**
@@ -23,6 +25,7 @@ export default function MapHero({
   highlight,
   children,
   preview,
+  onStart,
 }: Props) {
   return (
     <div className="pointer-events-none absolute inset-0 text-ink">
@@ -34,18 +37,18 @@ export default function MapHero({
         tone="white"
         className="absolute top-[25px] left-3 hidden h-[18px] w-auto sm:top-[42px] sm:left-[54px] sm:h-[30px] night:block"
       />
-      <div className="absolute inset-x-4 top-20 flex flex-col gap-4 sm:top-[53%] sm:right-auto sm:left-[54px] sm:-translate-y-1/2 sm:gap-7 kids:sm:top-[58%] sm:portrait:top-auto sm:portrait:bottom-16 sm:portrait:translate-y-0 kids:sm:portrait:top-auto kids:gap-7 kids:sm:gap-16">
-        <h1 className="text-std-metric tracking-[-0.05em] sm:text-[72px] sm:leading-[72px] kids:text-kids-metric kids:tracking-[-0.02em] kids:sm:text-[56px] kids:sm:leading-[60px]">
+      <div className="absolute inset-x-4 top-20 flex flex-col gap-4 sm:top-[53%] sm:right-auto sm:left-[54px] sm:-translate-y-1/2 sm:gap-7 kids:sm:top-[58%] sm:portrait:top-auto short:top-[92px] short:translate-y-0 short:gap-3 sm:portrait:bottom-16 sm:portrait:translate-y-0 kids:sm:portrait:top-auto kids:gap-7 kids:sm:gap-16">
+        <h1 className="text-std-metric tracking-[-0.05em] sm:text-[72px] sm:leading-[72px] kids:text-kids-metric kids:tracking-[-0.02em] kids:sm:text-[56px] kids:sm:leading-[60px] short:text-[36px] short:leading-[40px]">
           <span className="whitespace-nowrap">{title}</span>
           <br />
-          <span className="relative isolate inline-block whitespace-nowrap text-accent kids:text-ink kids:before:absolute kids:before:inset-x-[-3px] kids:before:bottom-[2px] kids:before:-z-1 kids:before:h-[9px] kids:before:bg-kids-fill kids:before:[clip-path:polygon(0_20%,100%_0,98.5%_75%,0_100%)] kids:sm:before:h-[14px]">
+          <span className="relative isolate inline-block whitespace-nowrap text-accent kids:text-ink kids:before:absolute kids:before:inset-x-[-3px] kids:before:bottom-[2px] kids:before:-z-1 kids:before:h-[9px] kids:before:bg-kids-fill kids:before:[clip-path:polygon(0_20%,100%_0,98.5%_75%,0_100%)] kids:sm:before:h-[14px] short:before:h-[9px]">
             {highlight}
           </span>
         </h1>
-        <p className="max-w-[300px] text-[16px] leading-[24px] sm:max-w-[330px] sm:text-[18px] sm:leading-[27px] kids:hidden">
+        <p className="max-w-[300px] text-[16px] leading-[24px] sm:max-w-[330px] sm:text-[18px] sm:leading-[27px] kids:hidden short:max-w-[270px] short:text-[15px] short:leading-[21px]">
           {children}
         </p>
-        <p className="flex items-center gap-2 text-std-label whitespace-nowrap sm:hidden tight:flex kids:hidden">
+        <p className="hidden items-center gap-2 text-std-label whitespace-nowrap not-kids:max-sm:flex not-kids:tight:flex short:flex">
           <Image
             src="/map-pins/river-pin-prompt.svg"
             alt=""
@@ -58,11 +61,11 @@ export default function MapHero({
             name to start.
           </span>
         </p>
-        <div className="hidden kids:block">
-          <KidsSteps />
+        <div className="hidden kids:block short:hidden">
+          <KidsSteps onStart={onStart} />
         </div>
         {/* It hangs below the text, so the text does not move. */}
-        <div className="absolute top-full left-0 mt-6 hidden sm:landscape:block kids:sm:landscape:hidden">
+        <div className="absolute top-full left-0 mt-6 hidden sm:landscape:block kids:sm:landscape:hidden short:hidden">
           {preview}
         </div>
       </div>

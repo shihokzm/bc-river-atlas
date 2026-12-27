@@ -43,12 +43,9 @@ const lineSizes = {
   right: 'before:h-px before:w-3',
 };
 
-/** Visual-only map. The parent owns light, focus and what happens after a river is chosen. */
+/** Visual-only map. The parent owns the light and what happens after a river is chosen. */
 export function AtlasMap({
   light,
-  focus,
-  reducedMotion,
-  flight,
   activeRiver = null,
   onSelectRiver,
   onPreviewRiver,
@@ -57,7 +54,7 @@ export function AtlasMap({
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const labelEls = useRef<(HTMLElement | null)[]>([]);
   const markerEls = useRef<(HTMLDivElement | null)[]>([]);
-  const latest = useRef({ focus, reducedMotion, flight, onSelectRiver });
+  const latest = useRef({ onSelectRiver });
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +62,7 @@ export function AtlasMap({
   const p = PALETTES[light];
 
   useEffect(() => {
-    latest.current = { focus, reducedMotion, flight, onSelectRiver };
+    latest.current = { onSelectRiver };
   });
 
   // Create the map once. Light changes restyle it below.
@@ -140,13 +137,9 @@ export function AtlasMap({
         );
         map.on('mouseleave', 'hit', () => (map!.getCanvas().style.cursor = ''));
         map.on('resize', () => {
-          if (
-            latest.current.focus === 'overview' &&
-            latest.current.flight === undefined
-          )
-            map!
-              .setMaxBounds(maxBounds(el.clientWidth))
-              .jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
+          map!
+            .setMaxBounds(maxBounds(el.clientWidth))
+            .jumpTo(overviewCamera(el.clientWidth, el.clientHeight));
         });
         // Keep the HTML labels and pins on their coordinates.
         map.on('render', () => {
@@ -181,7 +174,7 @@ export function AtlasMap({
       map?.remove();
       mapRef.current = null;
     };
-    // Created once; light and focus are handled by the effects below.
+    // Created once; the light is handled by the effect below.
   }, []);
 
   // Restyle when the light changes.
@@ -203,39 +196,6 @@ export function AtlasMap({
       stale = true;
     };
   }, [light]);
-
-  // Move the camera when the parent changes focus.
-  useEffect(() => {
-    const map = mapRef.current;
-    const el = container.current;
-    if (!map || !el || !ready || flight !== undefined) return;
-    const river = RIVERS.find((r) => r.id === focus);
-    const camera = river
-      ? { ...river.camera, bearing: 0 }
-      : overviewCamera(el.clientWidth, el.clientHeight);
-    map.easeTo({ ...camera, duration: reducedMotion ? 0 : 1250 });
-  }, [focus, reducedMotion, ready, flight]);
-
-  // Scroll-driven camera: blend from the overview to the river camera.
-  useEffect(() => {
-    const map = mapRef.current;
-    const el = container.current;
-    if (!map || !el || !ready || flight === undefined) return;
-    const t = Math.min(1, Math.max(0, flight));
-    const e = t * t * (3 - 2 * t);
-    const from = overviewCamera(el.clientWidth, el.clientHeight);
-    const to = (RIVERS.find((r) => r.id === focus) ?? RIVERS[0]).camera;
-    const mix = (a: number, b: number) => a + (b - a) * e;
-    map.jumpTo({
-      center: [
-        mix(from.center[0], to.center[0]),
-        mix(from.center[1], to.center[1]),
-      ],
-      zoom: mix(from.zoom, to.zoom),
-      pitch: mix(from.pitch, to.pitch),
-      bearing: 0,
-    });
-  }, [flight, focus, ready]);
 
   const vars = {
     '--ink': p.ink,

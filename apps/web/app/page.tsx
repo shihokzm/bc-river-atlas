@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import ChartPanel, { type Period } from '@/src/components/charts/ChartPanel';
 import type { Metric } from '@/src/components/charts/ChartShell';
 import { filterByPeriod } from '@/src/lib/filterByPeriod';
@@ -45,6 +45,8 @@ function MapPage() {
   const [focus, setFocus] = useState('overview');
   const riverSection = useRef<HTMLElement>(null);
   const enterTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The page before this one in the history is our map.
+  const cameFromMap = useRef(false);
   const [entered, setEntered] = useState(false);
   const [trendsOpen, setTrendsOpen] = useState(false);
   // Undefined until the visitor chooses. Null when they turn the fish off.
@@ -107,14 +109,52 @@ function MapPage() {
   function selectRiver(id: string) {
     const selected = RIVERS.find((r) => r.id === id);
     if (!selected) return;
-    setFocus(id);
     clearTimeout(previewTimer.current);
     loadStation(selected.stationNumber);
     // Show the press before the map fades into the river. Choosing another
     // river on the way starts the wait again.
     clearTimeout(enterTimer.current);
-    enterTimer.current = setTimeout(() => setEntered(true), 240);
+    enterTimer.current = setTimeout(() => {
+      setEntered(true);
+      // The address names the river, so the browser's back button leads to the
+      // map, and a reload or a shared link opens the same river.
+      window.history.pushState(null, '', `#${id}`);
+      cameFromMap.current = true;
+    }, 240);
+    setFocus(id);
   }
+
+  function showMap() {
+    setEntered(false);
+    setFocus('overview');
+    setPreviewId(null);
+    reset();
+    window.scrollTo({ top: 0 });
+  }
+
+  // The address changed: the back or forward button, or the first load.
+  const followAddress = useEffectEvent(() => {
+    const id = window.location.hash.slice(1);
+    const linked = RIVERS.find((r) => r.id === id);
+    clearTimeout(enterTimer.current);
+    if (linked) {
+      loadStation(linked.stationNumber);
+      setFocus(linked.id);
+      setEntered(true);
+    } else {
+      cameFromMap.current = false;
+      showMap();
+    }
+  });
+  useEffect(() => {
+    const follow = () => followAddress();
+    const first = window.location.hash ? setTimeout(follow) : undefined;
+    window.addEventListener('popstate', follow);
+    return () => {
+      clearTimeout(first);
+      window.removeEventListener('popstate', follow);
+    };
+  }, []);
 
   function selectSalmon(name: string) {
     setMetSpecies([...new Set([...met, name])]);
@@ -122,12 +162,16 @@ function MapPage() {
   }
 
   function backToMap() {
-    setEntered(false);
-    setFocus('overview');
-    setPreviewId(null);
-    reset();
-    window.scrollTo({ top: 0 });
+    if (cameFromMap.current) {
+      cameFromMap.current = false;
+      window.history.back();
+    } else {
+      // Opened from a link: there is no map to go back to in the history.
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    showMap();
   }
+
   function backToSurface() {
     window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   }
@@ -157,10 +201,7 @@ function MapPage() {
           >
             <AtlasMap
               light={settings.theme}
-              // The camera stays: the map only fades into the river.
-              focus="overview"
               activeRiver={river?.id ?? previewId}
-              reducedMotion={reducedMotion}
               onSelectRiver={selectRiver}
               onPreviewRiver={previewRiver}
             />
@@ -168,6 +209,7 @@ function MapPage() {
               <MapHero
                 title="Explore"
                 highlight="BC’s rivers"
+                onStart={() => selectRiver('cowichan')}
                 preview={
                   previewed && (
                     <RiverPreview
@@ -198,7 +240,7 @@ function MapPage() {
             </div>
           )}
           {entered && scroll < 0.3 && (
-            <div className="absolute bottom-[118px] left-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 max-sm:[&>:not(:last-child)]:hidden sm:bottom-auto sm:top-24">
+            <div className="absolute bottom-[118px] left-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 max-sm:[&>:not(:last-child)]:hidden short:[&>:not(:last-child)]:hidden sm:bottom-auto sm:top-24">
               {loading ? (
                 <StatusCard status="loading" onRetry={retry} />
               ) : latest ? (
@@ -280,7 +322,7 @@ function MapPage() {
             </div>
           )}
           {entered && progress > 0.9 && (
-            <div className="absolute bottom-[242px] left-1/2 z-10 -translate-x-1/2 max-lg:kids:bottom-[316px] lg:bottom-8">
+            <div className="absolute bottom-[242px] left-1/2 z-10 -translate-x-1/2 max-lg:kids:bottom-[316px] lg:bottom-8 short:right-5 short:bottom-14 short:left-auto short:translate-x-0">
               <SceneControls underwater onBackToSurface={backToSurface} />
             </div>
           )}
