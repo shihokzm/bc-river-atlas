@@ -1,34 +1,33 @@
 # BC River Atlas
 
-**Making public environmental data accessible, interactive, and engaging for everyone.**
+**Explore British Columbia's rivers through data and interactive 3D landscapes.**
 
-An interactive 3D experience that brings British Columbia's rivers to life through real-world hydrometric data, historical salmon records, and inclusive design.
+BC River Atlas is a full-stack web application that combines government hydrometric data, historical salmon records, and interactive maps to help families explore local rivers.
 
-**[Open the live demo](https://bc-river-atlas.vercel.app/)**
+Built with Next.js, TypeScript, Three.js, Node.js, and PostgreSQL.
+
+**[Live demo](https://bc-river-atlas.vercel.app/)**
 
 ![A river screen with its 30-day chart, then Kids mode, which compares the change in water level with four hockey pucks and the flow with the UBC Aquatic Centre, and the way down to the salmon under water](docs/demo.gif)
 
+[Features](#features) · [Architecture](#architecture) · [Technical decisions](#technical-decisions) · [Accessibility](#accessibility) · [Getting started](#getting-started) · [Testing](#testing)
+
 ## Overview
 
-Canada publishes river levels and salmon counts as open data, mostly as tables and large files made for specialists. BC River Atlas turns them into something anyone can explore. Choose a river on the map, read its latest water level and flow, look back over 30 days, and go under water to meet its salmon.
+Public river data is spread across government services and large datasets made for specialists. BC River Atlas brings it together in an interactive experience designed for families and curious learners.
 
-It is made above all for families:
+- **Standard mode** presents the latest observations, 30-day trends, and salmon records.
+- **Kids mode** explains the same data through familiar objects, local landmarks, and a stamp book of salmon.
 
-- **Children who love nature** and want to know what is happening in a real river.
-- **Children who find graphs and maths difficult.** Kids mode explains the same numbers with things they know, such as hockey pucks.
-- **Parents who want to share nature with their children**, with a Standard mode for more detail.
+The project focuses on three areas:
 
-The project brings three things together:
+- **Engineering.** A complete path from government open data to the screen: ingestion, database, API, and web app.
+- **Data visualization.** Interactive charts and everyday comparisons explain real observations, while illustrative 3D landscapes set the scene.
+- **Inclusive design.** Two ways to read the data, and more than one way to operate every feature.
 
-- **Engineering.** One path from government open data to the screen: collection, database, API and web app.
-- **Data visualization.** Charts, everyday comparisons and a 3D scene for the same readings.
-- **Inclusive design.** Two ways to read the data, and more than one way to operate everything.
+The atlas covers the Cowichan, Nanaimo, Englishman, and Capilano rivers.
 
-The atlas covers the Cowichan, Nanaimo, Englishman and Capilano rivers.
-
-## Live demo
-
-**https://bc-river-atlas.vercel.app/**
+## Screenshots
 
 |                                                        Standard                                                         |                                               Kids                                               |
 | :---------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: |
@@ -39,14 +38,14 @@ The recording and the river pictures show real readings for the Englishman River
 
 ## Features
 
-- **Map** of southern Vancouver Island and Vancouver, with faceted terrain and four rivers to open.
+- **Map** of southern Vancouver Island and Vancouver, with faceted terrain and four selectable rivers.
 - **Latest observation** of water level and flow rate, with the time it was observed.
-- **Trends** over 24 hours, 7 days or 30 days, with the lowest and highest reading and a data table.
-- **3D river and underwater scene**, connected by a scroll or a button.
+- **Trends** over 24 hours, 7 days or 30 days, with the lowest and highest readings and a data table.
+- **3D river and underwater scene**, reached by scrolling or with a button.
 - **Salmon records** with the last year each species was counted in the river.
-- **Kids mode** that compares the water with everyday things and has a salmon book with stamps.
-- **Day and Night** that follow the sunrise and sunset in BC, with a button to change them.
-- **River guide** that explains the terms in plain words.
+- **Kids mode** that compares the water with everyday objects and includes a salmon stamp book.
+- **Day and Night themes** that follow sunrise and sunset in BC and can be switched by hand.
+- **River guide** that explains the terms in plain language.
 
 ## Tech stack
 
@@ -165,40 +164,40 @@ Each river connects one ECCC station with one place in NuSEDS:
 
 ### Data engineering
 
-- **A database between ECCC and the app.** ECCC serves only the last 30 days. Saving the readings keeps the history, and the app does not depend on the ECCC service for each visit.
-- **An ingest that is safe to repeat.** Each run asks again for the 24 hours before the newest saved reading and upserts on station and time. A repeated reading replaces itself, and a late one is filled in.
-- **Failures stay small and visible.** A station that fails does not stop the others. Every run is recorded, and `/health` shows the last success of each station.
-- **Streaming the salmon file.** The NuSEDS CSV is 227 MB with about 421,000 rows. The import reads it row by row and keeps the 1,100 or so that belong to the four rivers.
-- **Less data for the chart.** Thirty days of one station is about 8,400 readings. The API keeps the last one of each hour, so the browser gets about 700.
+- **A database between ECCC and the app.** ECCC serves only the last 30 days. Storing the readings preserves the history and means that page views do not depend on the ECCC service.
+- **Idempotent ingestion.** Each run re-fetches the 24 hours before the newest stored reading and upserts on station and time. Duplicates overwrite themselves, and late readings are filled in.
+- **Isolated, visible failures.** If one station fails, the others still run. Every run is recorded, and `/health` reports the last success of each station.
+- **Streaming a large file.** The NuSEDS CSV is 227 MB with about 421,000 rows. The import streams it row by row and keeps the 1,100 or so rows that belong to the four rivers.
+- **Hourly downsampling.** Thirty days of readings from one station is about 8,400 rows. The API keeps the last reading of each hour, so the browser receives about 700.
 
 ### Geospatial data
 
-- **A custom map style.** The map uses no ready-made basemap. Terrain, water, coast and rivers are its own layers in Mapbox GL JS.
-- **Terrain as data, not as a picture.** The slope of the land and the distance from the shore are stored as two greyscale images. The browser colours them from a palette, so Day and Night share the same files.
+- **A custom map style.** The map does not use a ready-made basemap. Terrain, water, coast, and rivers are custom layers in Mapbox GL JS.
+- **Terrain as data, not as a picture.** The slope of the land and the distance from the shore are stored as two greyscale images. The browser colours them from a palette, so the Day and Night themes share the same files.
 - **River lines from official data.** The segments of the BC Freshwater Atlas were joined in downstream order and simplified with Douglas-Peucker (5 m). The steps and the query are in [`public/map/README.md`](apps/web/public/map/README.md).
 
 ### Data visualization
 
-- **One reading, two explanations.** Standard shows a line chart. Kids turns a change of 10.3 cm into "About 4 hockey pucks stacked up!", and a flow of 34.9 m³/s into the time it would take to fill the pools of the UBC Aquatic Centre. The comparisons are plain functions with unit tests.
-- **3D that rests.** The river scene stops drawing when it is off the screen or the tab is hidden. With reduced motion it draws only when something changes. Without WebGL, a 2D canvas draws the scene.
+- **One reading, two explanations.** Standard shows a line chart. Kids turns a change of 10.3 cm into "About 4 hockey pucks stacked up!", and a flow of 34.9 m³/s into the time it would take to fill the pools of the UBC Aquatic Centre. The comparisons are pure functions with unit tests.
+- **Rendering only when needed.** The river scene pauses when it is off screen or the tab is hidden. With reduced motion, it renders only when something changes. Without WebGL, it falls back to a 2D canvas.
 
 ### Data integrity
 
-- **Observations and illustrations are kept apart.** Every reading has its time and source. The scenery is marked "Illustrative watershed · Not to scale" and the fish "Illustrated fish · Not a live count".
+- **Observations and illustrations are kept apart.** Every reading shows its time and source. The scenery is labelled "Illustrative watershed · Not to scale" and the fish "Illustrated fish · Not a live count".
 - **"Not counted" is not zero.** An empty cell in NuSEDS is never read as a count. The app shows the last year with a count and makes no claim about today. For sockeye in the Capilano River, that year is 1983.
-- **Rivers with the same name stay apart.** NuSEDS has a Seymour River in three areas of BC, so records are matched by name and area together.
-- **No data from the last river.** Changing the river cancels the old requests, and a late answer never appears under the wrong name.
+- **Rivers that share a name are not mixed.** NuSEDS lists a Seymour River in three different areas of BC, so records are matched by both name and area.
+- **No stale data.** Switching rivers cancels the pending requests, so a late response never appears under the wrong river.
 
 ## Accessibility
 
-- **Keyboard.** Every action has a button, and scrolling is never the only way. When a part of the screen goes away, the focus moves to the part that took its place.
-- **Screen readers.** Buttons and regions have names, loading and errors are announced, and the chart has a text summary and a data table.
-- **No map needed.** On a very small screen, or when the map cannot load, the rivers are a list of buttons.
-- **Motion.** The app follows the reduced motion setting of the system.
-- **Text.** Layouts hold with the text spacing of WCAG 1.4.12 and without the web fonts.
-- **Plain language.** Short words, a river guide, and Kids mode with the same data.
+- **Keyboard.** Every action has a button, and scrolling is never the only option. When part of the screen is replaced, focus moves to its replacement.
+- **Screen readers.** Buttons and regions are labelled, loading and error states are announced, and the chart has a text summary and a data table.
+- **Map fallback.** On very small screens, or when the map cannot load, the rivers appear as a list of buttons.
+- **Reduced motion.** The app respects the system setting.
+- **Text spacing.** Layouts hold up with the text spacing of WCAG 1.4.12 and without the web fonts.
+- **Plain language.** Short words, a river guide, and a Kids mode for the same data.
 
-Checked by hand with VoiceOver and in Safari on an iPhone.
+Tested manually with VoiceOver and in Safari on an iPhone.
 
 ## Getting started
 
@@ -256,14 +255,14 @@ You need Node.js 24, pnpm, a Supabase project and a Mapbox token.
 
 ## Testing
 
-| Level         | What it covers                                                                                                            |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Unit tests    | 149 tests: data mapping, the salmon import, date ranges, API routes, chart periods, Kids comparisons                      |
-| Browser tests | 32 tests: the way through the app, keyboard focus, axe in Standard, Kids, Day and Night, and layouts at eight phone sizes |
+| Level         | What it covers                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Unit tests    | 149 tests: data mapping, the salmon import, date ranges, API routes, chart periods, Kids comparisons                    |
+| Browser tests | 32 tests: the main user journey, keyboard focus, axe in Standard, Kids, Day and Night, and layouts at eight phone sizes |
 
 CI runs both on every pull request, with formatting, types, lint and the web build.
 
-The browser tests run in Chromium with made-up readings and a list in place of the map. They do not cover the Mapbox map or the deployed API. VoiceOver and Safari on an iPhone were checked by hand.
+The browser tests run in Chromium with mock readings and the list of rivers in place of the map. They do not cover the Mapbox map or the deployed API. VoiceOver and Safari on an iPhone were tested manually.
 
 ```bash
 pnpm -r run test
@@ -280,12 +279,12 @@ pnpm --filter web e2e
 ## Limitations
 
 - **Readings can be hours old.** The ingest is scheduled every hour, but GitHub Actions often starts it only every four to eight hours. The app always shows the time of the observation.
-- **One station is one point.** A reading describes the water at the station, not the whole river. Water level is the height above a fixed mark, not the depth.
-- **The 3D scenes are illustrations.** The valley, the water and the fish do not change with the readings and are not to scale.
-- **Salmon records have gaps.** They show when a species was last counted. An old year can mean that nobody counted, not that the fish are gone.
-- **Kids comparisons are approximate.** They use rounded sizes of everyday things.
+- **Each river has one station.** A reading describes the water at that station, not the whole river. Water level is the height above a fixed mark, not the depth.
+- **The 3D scenes are illustrations.** All four rivers share one illustrated valley. It does not change with the readings and is not to scale.
+- **Salmon records have gaps.** They show when a species was last counted. An old year may mean that nobody has counted since, not that the fish are gone.
+- **Kids comparisons are approximate.** They use rounded sizes of everyday objects.
 
-Not for navigation or safety decisions.
+Do not use this app for navigation or safety decisions.
 
 ## Credits and licences
 
