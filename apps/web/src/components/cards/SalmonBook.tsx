@@ -60,11 +60,11 @@ export default function SalmonBook({
   return (
     <div className="flex flex-col gap-3 rounded-panel bg-surface px-3 pt-4 pb-4 text-ink short:gap-2 short:py-2 shadow-panel">
       <div className="flex items-center justify-between gap-2 px-1">
-        <h3 className="flex items-center gap-2 text-kids-title">
+        <h3 className="flex items-center gap-2 text-kids-title whitespace-nowrap max-[374px]:gap-1.5 max-[374px]:text-[15px]">
           <Icon name="sources" size={20} />
           My salmon book
         </h3>
-        <p className="text-kids-small font-bold text-ink-2">
+        <p className="text-kids-small font-bold whitespace-nowrap text-ink-2">
           <strong className="font-[850] text-ink">{stamps}</strong> of{' '}
           {species.length} {species.length === 1 ? 'stamp' : 'stamps'}
         </p>

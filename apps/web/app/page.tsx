@@ -339,7 +339,7 @@ function MapPage() {
           {underwater && (
             <div
               data-salmon
-              className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px] short:max-sm:bottom-9 short:max-sm:right-[206px] short:max-[35rem]:right-5 short:max-[35rem]:bottom-18"
+              className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px] short:max-sm:bottom-9 short:max-sm:right-[206px] short:max-[35rem]:right-5 short:max-[35rem]:bottom-19"
             >
               <SpeciesPanel
                 mode={settings.mode}
