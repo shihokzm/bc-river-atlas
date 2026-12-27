@@ -54,6 +54,26 @@ async function expectNoProblems(page: Page) {
   ).toEqual([]);
 }
 
+test('a click on the background closes the About dialog', async ({ page }) => {
+  const about = page.getByRole('button', { name: 'About' });
+  await about.click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+
+  // A click in the panel keeps it open, and so does a drag out of it.
+  const heading = dialog.getByRole('heading').first();
+  await heading.click();
+  await heading.hover();
+  await page.mouse.down();
+  await page.mouse.move(5, 5);
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
+  await expect(about).toBeFocused();
+});
+
 /** The two parts do not touch, not even at an edge. */
 async function expectApart(a: Locator, b: Locator) {
   const [one, two] = await Promise.all([a.boundingBox(), b.boundingBox()]);
