@@ -58,7 +58,7 @@ export default function SalmonBook({
   const stamps = species.filter((name) => met.includes(name)).length;
   const complete = stamps === species.length;
   return (
-    <div className="flex flex-col gap-3 rounded-panel bg-surface px-3 pt-4 pb-4 text-ink shadow-panel">
+    <div className="flex flex-col gap-3 rounded-panel bg-surface px-3 pt-4 pb-4 text-ink short:gap-2 short:py-2 shadow-panel">
       <div className="flex items-center justify-between gap-2 px-1">
         <h3 className="flex items-center gap-2 text-kids-title">
           <Icon name="sources" size={20} />
@@ -70,7 +70,7 @@ export default function SalmonBook({
         </p>
       </div>
 
-      <ul className="flex justify-center border-b border-line pt-1 pb-3">
+      <ul className="flex justify-center border-b border-line pt-1 pb-3 short:pb-2">
         {species.map((name, i) => {
           const isMet = met.includes(name);
           const isSelected = name === selected;

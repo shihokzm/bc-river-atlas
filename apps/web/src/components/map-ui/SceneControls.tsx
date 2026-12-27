@@ -20,6 +20,7 @@ function DiveIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      className="short:max-[30rem]:hidden"
     >
       <g className={styles.arrow}>
         <path

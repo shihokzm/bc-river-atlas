@@ -56,11 +56,11 @@ export default function SpeciesPanel({
     <section
       aria-label="Salmon"
       tabIndex={-1}
-      className="flex outline-none w-full flex-col gap-4 text-white sm:w-[380px]"
+      className="flex outline-none w-full flex-col gap-4 text-white sm:w-[380px] short:-m-2 short:box-content short:max-h-[calc(100dvh-104px)] short:gap-2 short:overflow-y-auto short:p-2 short:max-[35rem]:max-h-[calc(100dvh-136px)]"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="text-shadow-md">
-          <h2 className="text-[28px] leading-[34px] font-[750] tracking-[-0.02em] kids:font-[850]">
+          <h2 className="text-[28px] leading-[34px] short:max-[35rem]:text-[20px] short:max-[35rem]:leading-[24px] font-[750] tracking-[-0.02em] kids:font-[850]">
             {record ? `${record.species} salmon` : 'Salmon'}
           </h2>
           {record && (
@@ -114,7 +114,7 @@ export default function SpeciesPanel({
                   onClick={() => onSelect(name)}
                   className={`group flex w-full flex-col items-center gap-2 rounded-md text-std-small aria-pressed:font-bold ${focusRing}`}
                 >
-                  <span className="flex size-15 items-center justify-center rounded-full bg-white/75 ring-kids-on outline-white transition-transform group-aria-pressed:scale-110 group-aria-pressed:bg-white group-aria-pressed:ring-3 group-aria-pressed:outline-2 group-aria-pressed:outline-offset-3 motion-reduce:transition-none max-[374px]:size-13 sm:size-16">
+                  <span className="flex size-15 items-center justify-center rounded-full bg-white/75 ring-kids-on outline-white transition-transform group-aria-pressed:scale-110 group-aria-pressed:bg-white group-aria-pressed:ring-3 group-aria-pressed:outline-2 group-aria-pressed:outline-offset-3 motion-reduce:transition-none max-[374px]:size-13 sm:size-16 short:max-[35rem]:size-11">
                     {PICTURES.includes(picture) && (
                       <Image
                         src={`/salmon/${picture}.svg`}

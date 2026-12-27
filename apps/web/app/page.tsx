@@ -277,7 +277,7 @@ function MapPage() {
             </div>
           )}
           {atSurface && (
-            <div className="absolute bottom-[118px] left-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 max-sm:[&>:not(:last-child)]:hidden short:[&>:not(:last-child)]:hidden sm:bottom-auto sm:top-24">
+            <div className="absolute bottom-[118px] left-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 max-sm:[&>:not(:last-child)]:hidden short:[&>:not(:last-child)]:hidden sm:bottom-auto sm:top-24 short:bottom-auto short:top-20 short:max-sm:top-15">
               {loading ? (
                 <StatusCard status="loading" onRetry={retry} />
               ) : latest ? (
@@ -339,7 +339,7 @@ function MapPage() {
           {underwater && (
             <div
               data-salmon
-              className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px]"
+              className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px] short:max-sm:bottom-9 short:max-sm:right-[206px] short:max-[35rem]:right-5 short:max-[35rem]:bottom-18"
             >
               <SpeciesPanel
                 mode={settings.mode}
@@ -355,7 +355,7 @@ function MapPage() {
             </div>
           )}
           {atSurface && !trendsOpen && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center sm:bottom-7">
+            <div className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center sm:bottom-7 short:bottom-10 short:max-sm:bottom-9 short:left-[380px] short:max-sm:left-[346px] short:max-[30rem]:bottom-6 short:max-[30rem]:left-0">
               <SceneControls
                 underwater={false}
                 onDive={dive}
@@ -364,7 +364,7 @@ function MapPage() {
             </div>
           )}
           {underwater && (
-            <div className="absolute bottom-[242px] left-1/2 z-10 -translate-x-1/2 max-lg:kids:bottom-[316px] lg:bottom-8 short:right-5 short:bottom-14 short:left-auto short:translate-x-0">
+            <div className="absolute bottom-[242px] left-1/2 z-10 -translate-x-1/2 max-lg:kids:bottom-[316px] lg:bottom-8 short:right-5 short:bottom-14 short:left-auto short:translate-x-0 short:max-[35rem]:right-auto short:max-[35rem]:bottom-7 short:max-[35rem]:left-1/2 short:max-[35rem]:-translate-x-1/2">
               <SceneControls
                 underwater
                 onDive={dive}

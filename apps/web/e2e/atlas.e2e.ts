@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const HOUR = 3_600_000;
+const SALMON = ['Chinook', 'Chum', 'Coho', 'Pink', 'Sockeye'];
 
 // Made-up readings. The real API is never called.
 async function answerApi(page: Page) {
@@ -26,7 +27,7 @@ async function answerApi(page: Page) {
         })),
       },
       species: {
-        species: ['Chum', 'Coho'].map((species) => ({
+        species: SALMON.map((species) => ({
           species,
           latestCountedYear: 2024,
         })),
@@ -93,6 +94,8 @@ test("the browser's back button and a reload keep the place", async ({
   await expect(page).toHaveURL(/#capilano$/);
   await page.reload();
   await expect(title(page, 'Capilano River')).toBeVisible();
+  // The list is still hidden, but the names must be there to go back to one.
+  await expect(page.locator('[data-map-problem]')).toBeAttached();
   await page.goBack();
   await expect(river(page, 'Capilano River')).toBeFocused();
 });
@@ -111,6 +114,8 @@ test('the numbers of the chart are also a table', async ({ page }) => {
 for (const mode of ['Standard', 'Kids'])
   for (const theme of ['day', 'night'])
     test(`axe finds no problems: ${mode}, ${theme}`, async ({ page }) => {
+      // axe must not measure a colour that is still changing.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       const other = page.getByRole('button', { name: `Switch to ${theme}` });
       if (await other.isVisible()) await other.click();
       if (mode === 'Kids')
@@ -139,18 +144,49 @@ for (const mode of ['Standard', 'Kids'])
       await expectNoProblems(page);
     });
 
-for (const [width, height] of [
-  [320, 568],
-  [568, 320],
-  [320, 256],
-])
-  test(`every river can be reached at ${width} x ${height}`, async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: width!, height: height! });
-    for (const name of ['Capilano River', 'Cowichan River']) {
-      await river(page, name).click();
-      await expect(title(page, name)).toBeVisible();
-      await page.goBack();
-    }
-  });
+// Playwright only clicks what a visitor can reach: a button under another part
+// of the screen, or outside it, fails the test.
+for (const mode of ['standard', 'kids'])
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [320, 256],
+    [500, 300],
+    [568, 320],
+    [640, 360],
+    [844, 390],
+  ] as const)
+    test(`nothing is covered at ${width} x ${height}: ${mode}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      if (mode === 'kids')
+        await page.getByRole('switch', { name: 'Kids mode' }).click();
+      await river(page, 'Capilano River').click();
+      await expect(title(page, 'Capilano River')).toBeVisible();
+
+      const card = page.getByRole('region', { name: 'Latest observation' });
+      await card.getByText('Water level').click({ trial: true });
+      await card.getByRole('button').click();
+      const chart = page.getByRole('region', { name: 'River trends' });
+      await chart.getByText('Flow rate', { exact: true }).click();
+      await chart.getByRole('button', { name: 'Close chart' }).click();
+
+      await page
+        .getByRole('button', { name: /explore underwater|meet the salmon/ })
+        .click();
+      const salmon = page.getByRole('region', { name: 'Salmon', exact: true });
+      await salmon.getByRole('heading', { level: 2 }).click({ trial: true });
+      for (const name of SALMON) {
+        const fish = salmon.getByRole('button', { name: new RegExp(name) });
+        // The first one is chosen at the start. A second click turns it off.
+        if ((await fish.getAttribute('aria-pressed')) === 'false')
+          await fish.click();
+        await expect(fish).toHaveAttribute('aria-pressed', 'true');
+      }
+      await page.getByRole('button', { name: 'Back to surface' }).click();
+      await expect(card).toBeVisible();
+
+      await page.getByRole('button', { name: 'Back to map' }).click();
+      await expect(river(page, 'Cowichan River')).toBeVisible();
+    });

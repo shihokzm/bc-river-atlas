@@ -79,6 +79,8 @@ Small things that sit on the 3D scene.
 
 The bottom of every scene fades to dark ink so the white text stays readable.
 
+On a phone on its side the reading card and the chart start below the river bar, and the hint is to the right of the card. "Back to surface" is to the right of the salmon, or below them when the screen is narrower than 560px. What does not fit scrolls inside its panel.
+
 On a phone the river bar and TopControls share one 36px row, the reading card sits above the scroll hint, and these have no Kids outline.
 
 ## InfoBar
