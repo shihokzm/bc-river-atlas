@@ -12,7 +12,11 @@ An interactive 3D experience that brings British Columbia's rivers to life throu
 
 Canada publishes river levels and salmon counts as open data, mostly as tables and large files made for specialists. BC River Atlas turns them into something anyone can explore. Choose a river on the map, read its latest water level and flow, look back over 30 days, and go under water to meet its salmon.
 
-It is made for people who live near these rivers, for families and classrooms, and for anyone who wants to understand the numbers without a background in hydrology.
+It is made above all for families:
+
+- **Children who love nature** and want to know what is happening in a real river.
+- **Children who find graphs and maths difficult.** Kids mode explains the same numbers with things they know, such as hockey pucks.
+- **Parents who want to share nature with their children**, with a Standard mode for more detail.
 
 - **Engineering.** One path from government open data to the screen: collection, database, API and web app.
 - **Data visualization.** Charts, everyday comparisons and a 3D scene for the same readings.
@@ -191,7 +195,7 @@ Each river connects one ECCC station with one place in NuSEDS:
 - **Text.** Layouts hold with the text spacing of WCAG 1.4.12 and without the web fonts.
 - **Plain language.** Short words, a river guide, and Kids mode with the same data.
 
-A manual test with VoiceOver has not been done yet.
+Checked by hand with VoiceOver and in Safari on an iPhone.
 
 ## Getting started
 
@@ -256,7 +260,7 @@ You need Node.js 24, pnpm, a Supabase project and a Mapbox token.
 
 CI runs both on every pull request, with formatting, types, lint and the web build.
 
-The browser tests run in Chromium with made-up readings and a list in place of the map. They do not cover the Mapbox map, the deployed API, Safari or a real phone.
+The browser tests run in Chromium with made-up readings and a list in place of the map. They do not cover the Mapbox map or the deployed API. VoiceOver and Safari on an iPhone were checked by hand.
 
 ```bash
 pnpm -r run test
