@@ -157,57 +157,94 @@ for (const mode of ['Standard', 'Kids'])
       await expectNoProblems(page);
     });
 
-// Playwright only clicks what a visitor can reach: a button under another part
-// of the screen, or outside it, fails the test.
+/**
+ * Playwright only clicks what a visitor can reach: a button under another part
+ * of the screen, or outside it, fails the test.
+ */
+async function expectNothingCovered(page: Page, mode: string) {
+  if (mode === 'kids')
+    await page.getByRole('switch', { name: 'Kids mode' }).click();
+  await river(page, 'Capilano River').click();
+  await expect(title(page, 'Capilano River')).toBeVisible();
+
+  const card = page.getByRole('region', { name: 'Latest observation' });
+  await card.getByText('Water level').click({ trial: true });
+  const back = page.getByRole('button', { name: 'Back to map' });
+  await expectApart(card, back);
+  await card.getByRole('button').click();
+  const chart = page.getByRole('region', { name: 'River trends' });
+  await chart.getByText('Flow rate', { exact: true }).click();
+  await chart.getByRole('button', { name: 'Close chart' }).click();
+
+  await page
+    .getByRole('button', { name: /explore underwater|meet the salmon/ })
+    .click();
+  const salmon = page.getByRole('region', { name: 'Salmon', exact: true });
+  const heading = salmon.getByRole('heading', { level: 2 });
+  const up = page.getByRole('button', { name: 'Back to surface' });
+  await heading.click({ trial: true });
+  for (const name of SALMON) {
+    const fish = salmon.getByRole('button', { name: new RegExp(name) });
+    // The first one is chosen at the start. A second click turns it off.
+    if ((await fish.getAttribute('aria-pressed')) === 'false')
+      await fish.click();
+    await expect(fish).toHaveAttribute('aria-pressed', 'true');
+    // Kids: the text under the stamps changes, and with it the height.
+    await expectApart(salmon, up);
+    await expectApart(salmon, back);
+  }
+  await up.click();
+  await expect(card).toBeVisible();
+
+  await back.click();
+  await expect(river(page, 'Cowichan River')).toBeVisible();
+}
+
+const SCREENS = [
+  [320, 568],
+  [360, 640],
+  [390, 844],
+  [320, 256],
+  [500, 300],
+  [568, 320],
+  [640, 360],
+  [844, 390],
+] as const;
+
 for (const mode of ['standard', 'kids'])
-  for (const [width, height] of [
-    [320, 568],
-    [360, 640],
-    [390, 844],
-    [320, 256],
-    [500, 300],
-    [568, 320],
-    [640, 360],
-    [844, 390],
-  ] as const)
+  for (const [width, height] of SCREENS)
     test(`nothing is covered at ${width} x ${height}: ${mode}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      if (mode === 'kids')
-        await page.getByRole('switch', { name: 'Kids mode' }).click();
-      await river(page, 'Capilano River').click();
-      await expect(title(page, 'Capilano River')).toBeVisible();
-
-      const card = page.getByRole('region', { name: 'Latest observation' });
-      await card.getByText('Water level').click({ trial: true });
-      const back = page.getByRole('button', { name: 'Back to map' });
-      await expectApart(card, back);
-      await card.getByRole('button').click();
-      const chart = page.getByRole('region', { name: 'River trends' });
-      await chart.getByText('Flow rate', { exact: true }).click();
-      await chart.getByRole('button', { name: 'Close chart' }).click();
-
-      await page
-        .getByRole('button', { name: /explore underwater|meet the salmon/ })
-        .click();
-      const salmon = page.getByRole('region', { name: 'Salmon', exact: true });
-      const heading = salmon.getByRole('heading', { level: 2 });
-      const up = page.getByRole('button', { name: 'Back to surface' });
-      await heading.click({ trial: true });
-      for (const name of SALMON) {
-        const fish = salmon.getByRole('button', { name: new RegExp(name) });
-        // The first one is chosen at the start. A second click turns it off.
-        if ((await fish.getAttribute('aria-pressed')) === 'false')
-          await fish.click();
-        await expect(fish).toHaveAttribute('aria-pressed', 'true');
-        // Kids: the text under the stamps changes, and with it the height.
-        await expectApart(salmon, up);
-        await expectApart(salmon, back);
-      }
-      await up.click();
-      await expect(card).toBeVisible();
-
-      await back.click();
-      await expect(river(page, 'Cowichan River')).toBeVisible();
+      await expectNothingCovered(page, mode);
     });
+
+// The size of the text differs between computers, and visitors can change it.
+for (const [width, height] of [
+  [320, 568],
+  [568, 320],
+  [768, 1024],
+  [1024, 700],
+] as const) {
+  test(`nothing is covered without the web fonts at ${width} x ${height}`, async ({
+    page,
+  }) => {
+    await page.route('**/*.woff2', (route) => route.abort());
+    await page.setViewportSize({ width, height });
+    await page.reload();
+    await expectNothingCovered(page, 'kids');
+  });
+
+  test(`nothing is covered with wide text at ${width} x ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    // The text spacing of WCAG 1.4.12.
+    await page.addStyleTag({
+      content:
+        '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+    });
+    await expectNothingCovered(page, 'kids');
+  });
+}

@@ -336,24 +336,6 @@ function MapPage() {
             </div>
           )}
 
-          {underwater && (
-            <div
-              data-salmon
-              className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px] short:max-sm:bottom-9 short:max-sm:right-[206px] short:max-[35rem]:right-5 short:max-[35rem]:bottom-19"
-            >
-              <SpeciesPanel
-                mode={settings.mode}
-                met={met}
-                species={species?.species ?? null}
-                loading={loading}
-                onRetry={retry}
-                selected={selectedSpecies}
-                onSelect={selectSalmon}
-                open={salmonOpen}
-                onOpenChange={setSalmonOpen}
-              />
-            </div>
-          )}
           {atSurface && !trendsOpen && (
             <div className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center sm:bottom-7 short:bottom-10 short:max-sm:bottom-9 short:left-[380px] short:max-sm:left-[346px] short:max-[30rem]:bottom-6 short:max-[30rem]:left-0">
               <SceneControls
@@ -363,13 +345,34 @@ function MapPage() {
               />
             </div>
           )}
+          {/* The panel and the button share one layout, so the button follows the
+              real size of the panel: above it, beside it on a wide screen or a
+              phone on its side, and below it on a very small one. */}
           {underwater && (
-            <div className="absolute bottom-[242px] left-1/2 z-10 -translate-x-1/2 max-lg:kids:bottom-[316px] lg:bottom-8 short:right-5 short:bottom-14 short:left-auto short:translate-x-0 short:max-[35rem]:right-auto short:max-[35rem]:bottom-7 short:max-[35rem]:left-1/2 short:max-[35rem]:-translate-x-1/2">
-              <SceneControls
-                underwater
-                onDive={dive}
-                onBackToSurface={backToSurface}
-              />
+            <div className="pointer-events-none absolute inset-x-5 top-15 bottom-10 z-10 flex flex-col-reverse gap-5 *:pointer-events-auto sm:inset-x-[34px] sm:top-24 sm:bottom-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-end short:top-17 short:right-5 short:flex short:flex-row short:items-end short:justify-between short:max-sm:top-15 short:max-sm:bottom-9 short:max-[35rem]:bottom-7 short:max-[35rem]:flex-col short:max-[35rem]:items-stretch short:max-[35rem]:justify-end short:max-[35rem]:gap-3">
+              <div
+                data-salmon
+                className="flex max-h-full min-h-0 min-w-0 flex-col items-start"
+              >
+                <SpeciesPanel
+                  mode={settings.mode}
+                  met={met}
+                  species={species?.species ?? null}
+                  loading={loading}
+                  onRetry={retry}
+                  selected={selectedSpecies}
+                  onSelect={selectSalmon}
+                  open={salmonOpen}
+                  onOpenChange={setSalmonOpen}
+                />
+              </div>
+              <div className="shrink-0 self-center short:mb-6 short:self-end short:max-[35rem]:mb-0 short:max-[35rem]:self-center lg:self-end">
+                <SceneControls
+                  underwater
+                  onDive={dive}
+                  onBackToSurface={backToSurface}
+                />
+              </div>
             </div>
           )}
         </div>
