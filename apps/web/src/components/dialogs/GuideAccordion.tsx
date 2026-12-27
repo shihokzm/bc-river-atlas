@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { GuideDiagram, Icon } from '@/src/components/icons';
 import Panel from '@/src/components/ui/Panel';
 import PanelIconButton from '@/src/components/ui/PanelIconButton';
+import { AUTHOR } from '@/src/lib/author';
 
 export type GuideTopic = 'water-level' | 'flow-rate' | 'salmon-records';
 
@@ -102,6 +103,15 @@ export default function GuideAccordion({
           Sources and licences
           <Icon name="chevron-right" />
         </button>
+        <a
+          href={AUTHOR.portfolio}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={row}
+        >
+          Made by {AUTHOR.name} · Portfolio
+          <Icon name="external-link" />
+        </a>
       </div>
     </Panel>
   );

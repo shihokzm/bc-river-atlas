@@ -60,6 +60,11 @@ test('a click on the background closes the About dialog', async ({ page }) => {
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
 
+  await expect(dialog.getByRole('link', { name: /Portfolio/ })).toHaveAttribute(
+    'href',
+    'https://shihokazama.vercel.app/',
+  );
+
   // A click in the panel keeps it open, and so does a drag out of it.
   const heading = dialog.getByRole('heading').first();
   await heading.click();

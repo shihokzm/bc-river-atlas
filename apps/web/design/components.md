@@ -140,7 +140,7 @@ Kids flow rate: two horizontal bars for "How much water flows by in one second?"
 
 ## GuideAccordion
 
-The River guide dialog: a title with a close button and three accordions: "What is water level?", "What is flow rate?", "How to read salmon records", then "Sources and licences" as a link row. One accordion is open at a time. Each opens to one sentence, a small line diagram in `ink` strokes (a gauge with a reference mark, a 1 m³ = 1,000 L cube, an example fish) and one more line. Rows are separated by `line` hairlines. Content is the same in Standard and Kids.
+The River guide dialog: a title with a close button and three accordions: "What is water level?", "What is flow rate?", "How to read salmon records", then "Sources and licences" and "Made by Shiho · Portfolio" as link rows. The map credits also have "Made by Shiho". One accordion is open at a time. Each opens to one sentence, a small line diagram in `ink` strokes (a gauge with a reference mark, a 1 m³ = 1,000 L cube, an example fish) and one more line. Rows are separated by `line` hairlines. Content is the same in Standard and Kids.
 
 ## SourcesPanel
 
