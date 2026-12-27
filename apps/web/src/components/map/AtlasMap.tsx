@@ -8,6 +8,7 @@ import SourcesPanel from '@/src/components/dialogs/SourcesPanel';
 import MapCallout from '@/src/components/map-ui/MapCallout';
 import RiverLabel from '@/src/components/map-ui/RiverLabel';
 import Dialog from '@/src/components/ui/Dialog';
+import { AUTHOR } from '@/src/lib/author';
 import { addWaves, atlasStyle, PALETTES, pigment } from './atlasStyle';
 import {
   ATLAS_FILES,
@@ -300,6 +301,14 @@ export function AtlasMap({
         <button type="button" onClick={() => setSourcesOpen(true)}>
           Sources
         </button>
+        <a
+          href={AUTHOR.portfolio}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={styles.author}
+        >
+          Made by {AUTHOR.name}
+        </a>
       </p>
       {sourcesOpen && (
         <Dialog

@@ -97,7 +97,8 @@
 .credits span + span::before {
   content: ' · ';
 }
-.credits button {
+.credits button,
+.credits .author {
   margin-left: 9px;
   font-weight: 700;
   text-decoration: underline;
