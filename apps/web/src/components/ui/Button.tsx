@@ -5,7 +5,7 @@ import { Icon, type IconName } from '@/src/components/icons';
 type NativeProps = Omit<
   ComponentProps<'button'>,
   'children' | 'className' | 'aria-label'
->;
+> & { [data: `data-${string}`]: unknown };
 
 type TextProps = {
   /** "reading" is the button of the reading card. On a phone it is ink and 36px high. */

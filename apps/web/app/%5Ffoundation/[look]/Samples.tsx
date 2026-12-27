@@ -267,17 +267,28 @@ export default function Samples({ theme, mode }: Props) {
 
       <div className="flex flex-col gap-4 bg-sea-light">
         <div className="relative h-[700px]">
-          <MapHero title="Explore" highlight="BC’s rivers" onStart={noop}>
+          <MapHero
+            title="Explore"
+            highlight="BC’s rivers"
+            onStart={noop}
+            rivers={[]}
+            activeRiver={null}
+            onSelectRiver={noop}
+          >
             Follow a river in 3D, compare 30 days of water levels and flow
             rates, and explore past salmon records.
           </MapHero>
         </div>
         {/* The text is white: in the app the scene is dark here. */}
         <div className="bg-water-night py-4">
-          <SceneControls underwater={false} onBackToSurface={noop} />
+          <SceneControls
+            underwater={false}
+            onDive={noop}
+            onBackToSurface={noop}
+          />
         </div>
         <div className="p-4">
-          <SceneControls underwater onBackToSurface={noop} />
+          <SceneControls underwater onDive={noop} onBackToSurface={noop} />
         </div>
       </div>
     </main>

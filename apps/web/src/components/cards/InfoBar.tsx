@@ -10,6 +10,8 @@ type Props = {
   latest: LatestObservation;
   /** "30-day trends" in Standard, "Compare" in Kids. */
   onTrendsClick: () => void;
+  /** The chart is open. */
+  trendsOpen?: boolean;
   /** Only when the reading is old, for example "Last reading 3 hours ago". */
   olderText?: string;
 };
@@ -39,7 +41,12 @@ function Reading({ value, unit }: { value: number | null; unit: string }) {
   );
 }
 
-export default function InfoBar({ latest, onTrendsClick, olderText }: Props) {
+export default function InfoBar({
+  latest,
+  onTrendsClick,
+  trendsOpen = false,
+  olderText,
+}: Props) {
   const missing = missingText(latest);
   return (
     <Panel size="reading" aria-label="Latest observation">
@@ -62,7 +69,12 @@ export default function InfoBar({ latest, onTrendsClick, olderText }: Props) {
         Observed {formatTime(latest.observedAt)}
       </p>
       <div className="flex items-center justify-between gap-3 max-sm:border-t max-sm:border-line max-sm:pt-3">
-        <Button variant="reading" onClick={onTrendsClick}>
+        <Button
+          variant="reading"
+          data-trends
+          aria-expanded={trendsOpen}
+          onClick={onTrendsClick}
+        >
           <Icon name="trend" size={18} className="sm:hidden" />
           <span className="kids:hidden">30-day trends</span>
           <span className="hidden kids:inline">Compare</span>

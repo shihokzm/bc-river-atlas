@@ -27,6 +27,7 @@ import RiverPreview from '@/src/components/map-ui/RiverPreview';
 import SceneControls from '@/src/components/map-ui/SceneControls';
 import KidsPanel, { type KidsPeriod } from '@/src/components/charts/KidsPanel';
 import ChartStatus from '@/src/components/charts/ChartStatus';
+import { useScreenFocus } from '@/src/hooks/useScreenFocus';
 import { useNow } from '@/src/hooks/useNow';
 import { useReducedMotion } from '@/src/hooks/useReducedMotion';
 import { firstSpecies, toFishModel } from '@/src/lib/firstSpecies';
@@ -48,6 +49,8 @@ function MapPage() {
   // The page before this one in the history is our map.
   const cameFromMap = useRef(false);
   const [entered, setEntered] = useState(false);
+  // Why the map cannot be shown. The rivers are then a list.
+  const [mapProblem, setMapProblem] = useState<string | null>(null);
   const [trendsOpen, setTrendsOpen] = useState(false);
   // Undefined until the visitor chooses. Null when they turn the fish off.
   const [chosenSpecies, setChosenSpecies] = useState<
@@ -84,9 +87,27 @@ function MapPage() {
       ? minutesBetween(earlierPoint.observedAt, latest.observedAt)
       : 0;
   const { scroll, progress, reset } = useRiverScroll(riverSection, entered);
+  const atSurface = entered && scroll < 0.3;
+  const underwater = entered && progress > 0.9;
+  const chartShown =
+    atSurface &&
+    trendsOpen &&
+    (range !== null || (latest !== null && !loading));
+  // Between the surface and the salmon, after one of the two buttons.
+  const travellingRef = useRef(false);
+  const screenRef = useRef<HTMLDivElement>(null);
+  useScreenFocus(screenRef, travellingRef, {
+    riverId: entered ? (river?.id ?? null) : null,
+    atSurface,
+    underwater,
+    chartShown,
+    salmonOpen,
+    loading,
+  });
 
   function loadStation(next: string) {
     if (next === stationNumber) return;
+    setTrendsOpen(false);
     setStationNumber(next);
     setChosenSpecies(undefined);
   }
@@ -126,6 +147,7 @@ function MapPage() {
 
   function showMap() {
     setEntered(false);
+    setTrendsOpen(false);
     setFocus('overview');
     setPreviewId(null);
     reset();
@@ -172,9 +194,18 @@ function MapPage() {
     showMap();
   }
 
-  function backToSurface() {
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  function scrollPage(top: number) {
+    window.scrollTo({ top, behavior: reducedMotion ? 'auto' : 'smooth' });
   }
+  function dive() {
+    travellingRef.current = true;
+    scrollPage(document.documentElement.scrollHeight);
+  }
+  function backToSurface() {
+    travellingRef.current = true;
+    scrollPage(0);
+  }
+
   return (
     <>
       <meta name="gsap-license" content={GSAP_NOTICE} />
@@ -182,8 +213,8 @@ function MapPage() {
         ref={riverSection}
         className={`relative ${entered ? 'h-[400vh]' : 'h-dvh'}`}
       >
-        <div className="sticky top-0 h-dvh">
-          <div className="absolute inset-0">
+        <div ref={screenRef} className="sticky top-0 h-dvh">
+          <div inert={!entered} className="absolute inset-0">
             <RiverScene
               progress={progress}
               light={settings.theme}
@@ -195,6 +226,7 @@ function MapPage() {
 
           <div
             inert={entered}
+            data-map-problem={mapProblem ? '' : undefined}
             className={`absolute inset-0 z-[5] transition-opacity duration-400 motion-reduce:transition-none ${
               entered ? 'pointer-events-none opacity-0' : 'opacity-100'
             }`}
@@ -204,12 +236,17 @@ function MapPage() {
               activeRiver={river?.id ?? previewId}
               onSelectRiver={selectRiver}
               onPreviewRiver={previewRiver}
+              onProblem={setMapProblem}
             />
-            <div className="pointer-events-none absolute inset-0 z-[6]">
+            <div className="pointer-events-none absolute inset-0">
               <MapHero
                 title="Explore"
                 highlight="BC’s rivers"
                 onStart={() => selectRiver('cowichan')}
+                rivers={RIVERS}
+                activeRiver={river?.id ?? null}
+                onSelectRiver={selectRiver}
+                problem={mapProblem}
                 preview={
                   previewed && (
                     <RiverPreview
@@ -239,7 +276,7 @@ function MapPage() {
               <RiverBar riverName={river.name} onBack={backToMap} />
             </div>
           )}
-          {entered && scroll < 0.3 && (
+          {atSurface && (
             <div className="absolute bottom-[118px] left-4 z-10 flex max-w-[calc(100%-2rem)] flex-col gap-3 max-sm:[&>:not(:last-child)]:hidden short:[&>:not(:last-child)]:hidden sm:bottom-auto sm:top-24">
               {loading ? (
                 <StatusCard status="loading" onRetry={retry} />
@@ -251,6 +288,7 @@ function MapPage() {
                       ? undefined
                       : olderText(latest.observedAt, currentTime)
                   }
+                  trendsOpen={trendsOpen}
                   onTrendsClick={() => setTrendsOpen((current) => !current)}
                 />
               ) : error ? (
@@ -298,8 +336,11 @@ function MapPage() {
             </div>
           )}
 
-          {entered && progress > 0.9 && (
-            <div className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px]">
+          {underwater && (
+            <div
+              data-salmon
+              className="absolute inset-x-5 bottom-10 z-10 sm:right-auto sm:bottom-8 sm:left-[34px]"
+            >
               <SpeciesPanel
                 mode={settings.mode}
                 met={met}
@@ -313,17 +354,22 @@ function MapPage() {
               />
             </div>
           )}
-          {entered && scroll < 0.3 && !trendsOpen && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-9 z-10 sm:bottom-7">
+          {atSurface && !trendsOpen && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-9 z-10 flex justify-center sm:bottom-7">
               <SceneControls
                 underwater={false}
+                onDive={dive}
                 onBackToSurface={backToSurface}
               />
             </div>
           )}
-          {entered && progress > 0.9 && (
+          {underwater && (
             <div className="absolute bottom-[242px] left-1/2 z-10 -translate-x-1/2 max-lg:kids:bottom-[316px] lg:bottom-8 short:right-5 short:bottom-14 short:left-auto short:translate-x-0">
-              <SceneControls underwater onBackToSurface={backToSurface} />
+              <SceneControls
+                underwater
+                onDive={dive}
+                onBackToSurface={backToSurface}
+              />
             </div>
           )}
         </div>
@@ -338,7 +384,7 @@ function HomeContext() {
   const [topic, setTopic] = useState<GuideTopic | null>(null);
   return (
     <>
-      <div className="fixed right-3 top-4 z-20 sm:right-[54px] sm:top-[35px]">
+      <header className="fixed right-3 top-4 z-20 sm:right-[54px] sm:top-[35px] short:top-3 short:right-4">
         <TopControls
           mode={settings.mode}
           onModeChange={settings.setMode}
@@ -347,10 +393,15 @@ function HomeContext() {
           aboutOpen={dialog !== null}
           onAboutClick={() => setDialog('guide')}
         />
-      </div>
-      <MapPage />
+      </header>
+      <main>
+        <MapPage />
+      </main>
       {dialog && (
-        <Dialog onClose={() => setDialog(null)}>
+        <Dialog
+          label={dialog === 'guide' ? 'River guide' : 'Sources and licences'}
+          onClose={() => setDialog(null)}
+        >
           {dialog === 'guide' ? (
             <GuideAccordion
               open={topic}

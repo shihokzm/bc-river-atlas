@@ -8,6 +8,8 @@ export interface AtlasMapProps {
   onSelectRiver?: (id: string) => void;
   /** The mouse or the keyboard is on a river. Null when it leaves. */
   onPreviewRiver?: (id: string | null) => void;
+  /** The map cannot be shown. The parent shows the rivers as a list. */
+  onProblem?: (message: string) => void;
 }
 
 export interface AtlasRiver {

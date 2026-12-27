@@ -66,12 +66,15 @@ The introduction on the left of the map screen: it says what the app does. Text 
 - Both modes say "Click any river name to start." beside the Cowichan label, with an arrow (**MapCallout**). On a phone and in a small window the line is under the body text in Standard, and in the first step in Kids. It says "Tap" on a touch screen.
 - **RiverPreview** (Standard): the river under the pointer, below the text: name, time, water level, flow rate and a small line of the level over 30 days. The callout fades out meanwhile. Not on a touch screen, a phone on its side or a screen held upright: there a tap opens the river.
 
+- **River list**: in the place of the names on the map, under the text or beside it. It is there on a very small screen (the `listed` variant in `app/globals.css`), and on every screen when the map cannot be shown. Then a line says why.
+- The soft wash is under the river names, the pins and the Mapbox logo.
+
 ## SceneControls
 
 Small things that sit on the 3D scene.
 
 - **Back to surface** and **Salmon** pills (white, 48px high).
-- **Scroll hint**: white text and a moving arrow that dips into the water, in the middle of the bottom. Desktop: "Scroll down to explore underwater" with the arrow below. Phone: "Swipe up to explore underwater" with the arrow above. Kids ends with "to meet the salmon!". The arrow stands still under reduced motion.
+- **Scroll hint**: white text and a moving arrow that dips into the water, in the middle of the bottom. It is a button that goes there. Mouse: "Scroll down to explore underwater" with the arrow below. Finger: "Swipe up to explore underwater" with the arrow above. Kids ends with "to meet the salmon!". The arrow stands still under reduced motion.
 - **Note**: "Illustrative watershed · Not to scale" or "Illustrated fish · Not a live count", 12px white, bottom right on desktop, centred on a phone. Required wording, always visible.
 
 The bottom of every scene fades to dark ink so the white text stays readable.
@@ -120,6 +123,8 @@ Standard mode chart panel. Metric tabs (Water level, Flow rate) with a chevron t
 - Line and end point are `accent` (3px line); the area under it is `accent` at 16%. Gridlines are dashed `line`. Axis text is `ink-3` 11px.
 - The selected tab has a 2px `ink` outline, never a filled tile.
 - Do not colour a rise or a fall.
+
+Under the chart: the lowest and the highest reading with the day, and "Data table", closed at first. The table has every hour for 24h, and the lowest and highest of each day for 7d and 30d.
 
 ## WaterCompare
 

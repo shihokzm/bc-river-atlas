@@ -12,6 +12,20 @@
 /* A phone on its side. Comes last, so it wins over sm, kids and tight. */
 @custom-variant short (@media (height < 500px) and (orientation: landscape));
 
+/* The rivers are a list: there is no room for the names on the map, or the map
+   cannot load (data-map-problem, set in app/page.tsx). */
+@custom-variant listed {
+  @media (orientation: landscape) and ((height < 350px) or (width < 660px)) {
+    @slot;
+  }
+  @media (orientation: portrait) and ((width < 360px) or ((width < 640px) and (height < 620px))) {
+    @slot;
+  }
+  &:where([data-map-problem] *) {
+    @slot;
+  }
+}
+
 @theme static {
   /* Colours: Day. Night overrides are below. */
   --color-ink: #10302f;

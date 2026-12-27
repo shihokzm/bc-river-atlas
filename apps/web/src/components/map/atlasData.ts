@@ -147,6 +147,14 @@ export function overviewCamera(w: number, h: number) {
   const zoom = 8.017 + Math.log2(Math.max(w / 1360, h / 844));
   // On a low screen its name must stay below the buttons at the top.
   const tallScale = ((512 * 2 ** zoom) / 360) * 1.527;
+  // A phone on its side: the rivers move up, clear of the credits.
+  if (h < 500)
+    return {
+      center: [-123.947, lat - (h / 2 - 140) / tallScale] as [number, number],
+      pitch: 0,
+      bearing: 0,
+      zoom,
+    };
   return {
     center: [-123.947, Math.max(49.037, lat - (h / 2 - 176) / tallScale)] as [
       number,

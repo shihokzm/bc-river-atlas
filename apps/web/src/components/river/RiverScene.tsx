@@ -240,6 +240,7 @@ export function RiverScene(props: RiverSceneProps) {
       <canvas
         ref={canvas}
         className={styles.canvas}
+        role="img"
         aria-label={`Illustrative ${props.landmarkNames.river ?? 'river'} watershed`}
       />
       <canvas

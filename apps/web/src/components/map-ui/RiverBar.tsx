@@ -21,7 +21,11 @@ export default function RiverBar({ riverName, onBack }: Props) {
         aria-hidden="true"
         className="h-6 w-px max-sm:h-[18px] shrink-0 bg-line"
       />
-      <h1 className="truncate px-3 text-std-title max-sm:pr-2 max-sm:pl-1.5 max-sm:text-[13px] max-sm:tracking-[-0.02em] kids:text-kids-title max-sm:kids:text-[13px]">
+      <h1
+        data-river-title
+        tabIndex={-1}
+        className="outline-none truncate px-3 text-std-title max-sm:pr-2 max-sm:pl-1.5 max-sm:text-[13px] max-sm:tracking-[-0.02em] kids:text-kids-title max-sm:kids:text-[13px]"
+      >
         {riverName}
       </h1>
     </div>

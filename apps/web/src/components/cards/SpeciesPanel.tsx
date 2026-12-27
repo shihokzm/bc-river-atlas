@@ -55,7 +55,8 @@ export default function SpeciesPanel({
   return (
     <section
       aria-label="Salmon"
-      className="flex w-full flex-col gap-4 text-white sm:w-[380px]"
+      tabIndex={-1}
+      className="flex outline-none w-full flex-col gap-4 text-white sm:w-[380px]"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="text-shadow-md">

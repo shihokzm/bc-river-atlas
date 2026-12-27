@@ -92,6 +92,27 @@ pnpm --filter web lint
 pnpm --filter web build
 ```
 
+The tests in a real browser build the app themselves. They need no keys: the readings are made up, and the rivers are a list instead of the map. Install the browser once:
+
+```bash
+pnpm --filter web exec playwright install chromium
+```
+
+```bash
+pnpm --filter web e2e
+```
+
+## Accessibility
+
+- **Keyboard.** Everything can be reached without a mouse. When a part of the screen goes away, the focus moves to the part that took its place.
+- **No map needed.** On a very small screen, or when the map cannot load (for example without WebGL), the rivers are a list of buttons.
+- **The way down is a button.** Scrolling is not the only way to the salmon.
+- **Numbers, not only a picture.** The chart has its lowest and highest reading in text, and a table.
+- **Motion and memory.** The app follows the reduced motion setting of the system, and keeps Kids mode for the next visit.
+- **Checked in CI.** Playwright goes through the app with the keyboard, and axe checks each screen in Standard, Kids, Day and Night.
+
+Not tested yet: a screen reader, and Safari on a real phone.
+
 ## Add a river
 
 1. Check that the ECCC station reports both water level and discharge in real time.

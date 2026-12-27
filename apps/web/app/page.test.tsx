@@ -26,6 +26,7 @@ vi.mock('@/src/components/map', async () => {
       RIVERS.map((r) => (
         <button
           key={r.id}
+          data-river={r.id}
           onClick={() => onSelectRiver(r.id)}
           onMouseEnter={() => onPreviewRiver(r.id)}
           onMouseLeave={() => onPreviewRiver(null)}
@@ -373,6 +374,63 @@ describe('Kids mode', () => {
     );
     await enter();
     expect(window.location.hash).toBe('#cowichan');
+  });
+});
+
+describe('where the keyboard is', () => {
+  const focused = () => document.activeElement;
+  const open = async (id: string, station: string) => {
+    pick(id);
+    await answer(station);
+    await enter();
+  };
+
+  it('goes to the river, and back to its name on the map', async () => {
+    render(<Home />);
+    await open('nanaimo', '08HB034');
+    expect(focused()?.textContent).toBe('Nanaimo River');
+    expect(focused()?.tagName).toBe('H1');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    expect(focused()?.getAttribute('data-river')).toBe('nanaimo');
+  });
+
+  it('goes to the chart, and back to the button that opened it', async () => {
+    render(<Home />);
+    await open('nanaimo', '08HB034');
+    const button = screen.getByRole('button', { name: /30-day trends/ });
+    button.focus();
+    fireEvent.click(button);
+    expect(focused()?.getAttribute('aria-label')).toBe('River trends');
+    const close = screen.getByRole('button', { name: 'Close chart' });
+    close.focus();
+    fireEvent.click(close);
+    expect(focused()).toBe(button);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('stays on the switch when Kids mode changes an open chart', async () => {
+    render(<Home />);
+    await open('nanaimo', '08HB034');
+    fireEvent.click(screen.getByRole('button', { name: /30-day trends/ }));
+    screen.getByRole('switch', { name: 'Kids mode' }).focus();
+    turnOnKids();
+    expect(focused()?.getAttribute('role')).toBe('switch');
+  });
+});
+
+describe('the chart', () => {
+  it('is closed when the next river opens', async () => {
+    render(<Home />);
+    pick('nanaimo');
+    await answer('08HB034');
+    await enter();
+    fireEvent.click(screen.getByRole('button', { name: /30-day trends/ }));
+    expect(screen.getByLabelText('River trends')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Back to map' }));
+    pick('englishman');
+    await answer('08HB002');
+    await enter();
+    expect(screen.queryByLabelText('River trends')).toBeNull();
   });
 });
 

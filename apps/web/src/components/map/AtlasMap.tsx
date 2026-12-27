@@ -31,13 +31,14 @@ const CREDITS = [
 const OVERLAYS = [...AREAS, ...TOWNS];
 
 const labelSides = {
-  above: 'bottom-7 left-0 -translate-x-1/2 before:top-full before:left-1/2',
+  above:
+    'bottom-7 short:bottom-5 left-0 -translate-x-1/2 before:top-full before:left-1/2',
   below: 'top-7 left-0 -translate-x-1/2 before:bottom-full before:left-1/2',
   left: 'right-7 top-0 -translate-y-1/2 before:top-1/2 before:left-full',
   right: 'left-7 top-0 -translate-y-1/2 before:top-1/2 before:right-full',
 };
 const lineSizes = {
-  above: 'before:h-3 before:w-px',
+  above: 'before:h-3 short:before:h-1.5 before:w-px',
   below: 'before:h-3 before:w-px',
   left: 'before:h-px before:w-3',
   right: 'before:h-px before:w-3',
@@ -49,20 +50,20 @@ export function AtlasMap({
   activeRiver = null,
   onSelectRiver,
   onPreviewRiver,
+  onProblem,
 }: AtlasMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const labelEls = useRef<(HTMLElement | null)[]>([]);
   const markerEls = useRef<(HTMLDivElement | null)[]>([]);
-  const latest = useRef({ onSelectRiver });
+  const latest = useRef({ onSelectRiver, onProblem });
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [ready, setReady] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const currentLight = useRef(light);
   const p = PALETTES[light];
 
   useEffect(() => {
-    latest.current = { onSelectRiver };
+    latest.current = { onSelectRiver, onProblem };
   });
 
   // Create the map once. Light changes restyle it below.
@@ -76,8 +77,8 @@ export function AtlasMap({
         ? 'Map unavailable: WebGL is turned off in this browser.'
         : null;
     if (problem) {
-      const timer = setTimeout(() => setError(problem));
-      return () => clearTimeout(timer);
+      latest.current.onProblem?.(problem);
+      return;
     }
     let disposed = false;
     let map: mapboxgl.Map | null = null;
@@ -160,14 +161,16 @@ export function AtlasMap({
         map.on('error', (e) => {
           const msg = String(e.error?.message ?? '');
           if (/401|403|unauthorized|forbidden|access token/i.test(msg))
-            setError(
+            latest.current.onProblem?.(
               'Mapbox rejected the token. Check its scopes and allowed URLs.',
             );
         });
       })
       .catch(() => {
         if (!disposed)
-          setError('Map unavailable: the atlas images could not load.');
+          latest.current.onProblem?.(
+            'Map unavailable: the atlas images could not load.',
+          );
       });
     return () => {
       disposed = true;
@@ -208,9 +211,10 @@ export function AtlasMap({
       <div
         ref={container}
         className={styles.map}
+        role="region"
         aria-label="Map of southern Vancouver Island and Vancouver"
       />
-      <div className={styles.key} hidden={!ready}>
+      <div className={`${styles.key} listed:hidden`} hidden={!ready}>
         {OVERLAYS.map((l, i) => (
           // A point on the map. The text is placed around it.
           <div
@@ -226,7 +230,7 @@ export function AtlasMap({
               </span>
             ) : (
               <span
-                className={`${styles.area} ${styles[l.kind]}`}
+                className={`${styles.area} ${styles[l.kind]} short:hidden`}
                 style={{ rotate: `${l.angle}deg` }}
               >
                 {l.name}
@@ -273,6 +277,7 @@ export function AtlasMap({
               className={`absolute before:absolute before:bg-accent ${labelSides[r.label]} ${lineSizes[r.label]}`}
             >
               <RiverLabel
+                id={r.id}
                 name={r.name}
                 active={activeRiver === r.id}
                 onClick={() => onSelectRiver?.(r.id)}
@@ -297,14 +302,12 @@ export function AtlasMap({
         </button>
       </p>
       {sourcesOpen && (
-        <Dialog onClose={() => setSourcesOpen(false)}>
+        <Dialog
+          label="Sources and licences"
+          onClose={() => setSourcesOpen(false)}
+        >
           <SourcesPanel onClose={() => setSourcesOpen(false)} />
         </Dialog>
-      )}
-      {error && (
-        <p className={styles.status} role="alert">
-          {error}
-        </p>
       )}
     </div>
   );

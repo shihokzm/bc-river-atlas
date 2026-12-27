@@ -25,7 +25,7 @@ export default function Panel({ size = 'card', ...props }: Props) {
   return (
     <section
       {...props}
-      className={`flex max-w-full flex-col rounded-panel bg-surface text-ink shadow-panel kids:rounded-kids kids:border-3 kids:border-kids-line kids:shadow-kids-box ${sizes[size]}`}
+      className={`flex max-w-full flex-col outline-none rounded-panel bg-surface text-ink shadow-panel kids:rounded-kids kids:border-3 kids:border-kids-line kids:shadow-kids-box ${sizes[size]}`}
     />
   );
 }

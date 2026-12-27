@@ -32,7 +32,8 @@ export default function ChartShell({
   children,
 }: Props) {
   return (
-    <Panel size="chart" aria-label="River trends">
+    // The page moves the focus here when the chart opens.
+    <Panel size="chart" aria-label="River trends" tabIndex={-1}>
       <div className="flex items-center justify-between gap-2">
         <SegmentedControl
           label="Measurement"

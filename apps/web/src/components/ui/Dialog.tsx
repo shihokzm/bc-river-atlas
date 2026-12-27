@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 type Props = {
+  /** Read by screen readers when the dialog opens. */
+  label: string;
   /** Called after Escape, or when the browser closes the dialog. */
   onClose: () => void;
   children: ReactNode;
@@ -15,10 +17,11 @@ function openModal(dialog: HTMLDialogElement) {
 }
 
 /** Shows a dialog panel over the page. Render it only while it is open. */
-export default function Dialog({ onClose, children }: Props) {
+export default function Dialog({ label, onClose, children }: Props) {
   return (
     <dialog
       ref={openModal}
+      aria-label={label}
       onClose={(event) => {
         // In development React opens it twice, so the first close is ignored.
         if (!event.currentTarget.open) onClose();
