@@ -18,6 +18,8 @@ It is made above all for families:
 - **Children who find graphs and maths difficult.** Kids mode explains the same numbers with things they know, such as hockey pucks.
 - **Parents who want to share nature with their children**, with a Standard mode for more detail.
 
+The project brings three things together:
+
 - **Engineering.** One path from government open data to the screen: collection, database, API and web app.
 - **Data visualization.** Charts, everyday comparisons and a 3D scene for the same readings.
 - **Inclusive design.** Two ways to read the data, and more than one way to operate everything.
@@ -28,11 +30,12 @@ The atlas covers the Cowichan, Nanaimo, Englishman and Capilano rivers.
 
 **https://bc-river-atlas.vercel.app/**
 
-|                             Standard                             |                                         Kids                                          |
-| :--------------------------------------------------------------: | :-----------------------------------------------------------------------------------: |
-| ![Line chart of the water level over 30 days](docs/standard.jpg) | ![The water dropped 10.3 cm in a day, about 4 hockey pucks stacked up](docs/kids.jpg) |
+|                                                        Standard                                                         |                                               Kids                                               |
+| :---------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------: |
+| ![The map in Standard: green, faceted land, blue sea, and buttons with the names of four rivers](docs/map-standard.jpg) | ![The same map in Kids mode, with four picture steps that explain what to do](docs/map-kids.jpg) |
+|                            ![Line chart of the water level over 30 days](docs/standard.jpg)                             |      ![The water dropped 10.3 cm in a day, about 4 hockey pucks stacked up](docs/kids.jpg)       |
 
-The recording and the pictures show real readings for the Englishman River on 26 December 2026.
+The recording and the river pictures show real readings for the Englishman River on 26 December 2026.
 
 ## Features
 
