@@ -1,3 +1,5 @@
+import type { NusedsPlace } from './nusedsStations';
+
 // One row of the NuSEDS CSV. Every value arrives as text, and empty cells are ''.
 export type NusedsRow = Record<string, string>;
 
@@ -15,18 +17,27 @@ function toCount(value: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+const clean = (value: string | undefined) => (value ?? '').trim().toUpperCase();
+
+// True when the row belongs to one of the places: WATERBODY and AREA must both match.
+export function isInPlaces(row: NusedsRow, places: NusedsPlace[]): boolean {
+  return places.some(
+    (place) =>
+      clean(row.WATERBODY) === clean(place.waterbody) &&
+      clean(row.AREA) === clean(place.area),
+  );
+}
+
 // Lists the species that NuSEDS records with at least one counted fish
-// in any of the given waterbodies.
+// in any of the given places.
 export function extractSpecies(
   rows: NusedsRow[],
-  waterbodies: string[],
+  places: NusedsPlace[],
 ): SpeciesFound[] {
-  const targets = new Set(waterbodies.map((w) => w.trim().toUpperCase()));
   const latestBySpecies = new Map<string, number>();
 
   for (const row of rows) {
-    const waterbody = (row.WATERBODY ?? '').trim().toUpperCase();
-    if (!targets.has(waterbody)) continue;
+    if (!isInPlaces(row, places)) continue;
 
     const spawners = toCount(row.NATURAL_SPAWNERS_TOTAL);
     const returns = toCount(row.TOTAL_RETURN_TO_RIVER);

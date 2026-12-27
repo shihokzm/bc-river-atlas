@@ -5,6 +5,8 @@ import { parseRange } from './observations/parseRange';
 import { getObservationsInRange } from './observations/getObservationsInRange';
 import { downsampleHourly } from './observations/downsampleHourly';
 import { getLastSuccessfulIngest } from './ingest/getLastSuccessfulIngest';
+import { oldestIngest } from './ingest/oldestIngest';
+import { STATIONS } from './stations';
 import { getSpecies } from './species/getSpecies';
 
 const originUrl: string = process.env.CORS_ORIGIN || 'http://localhost:3000';
@@ -14,8 +16,17 @@ app.use(cors({ origin: originUrl }));
 
 app.get('/health', async (_req, res) => {
   try {
-    const lastInsert = await getLastSuccessfulIngest();
-    res.status(200).json({ status: 'ok', lastSuccessfulIngestAt: lastInsert });
+    const stations = await Promise.all(
+      STATIONS.map(async (stationNumber) => ({
+        stationNumber,
+        lastSuccessfulIngestAt: await getLastSuccessfulIngest(stationNumber),
+      })),
+    );
+    res.status(200).json({
+      status: 'ok',
+      lastSuccessfulIngestAt: oldestIngest(stations),
+      stations,
+    });
   } catch (error) {
     console.error(`Unexpected error fetching last insert time:`, error);
     res.status(500).json({ error: 'Internal server error' });

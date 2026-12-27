@@ -1,0 +1,25 @@
+/* A postage stamp: small half circles cut out of all four edges, every 8px.
+   The size of the stamp must be a multiple of 8px. */
+.stamp {
+  --cut: transparent 1.8px, #000 2.2px;
+  mask:
+    radial-gradient(circle at 50% 0, var(--cut)) 0 0 / 8px 100%,
+    radial-gradient(circle at 50% 100%, var(--cut)) 0 0 / 8px 100%,
+    radial-gradient(circle at 0 50%, var(--cut)) 0 0 / 100% 8px,
+    radial-gradient(circle at 100% 50%, var(--cut)) 0 0 / 100% 8px;
+  mask-composite: intersect;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The stamp lands on the page. */
+  .press {
+    animation: press 260ms ease-out;
+  }
+}
+
+@keyframes press {
+  from {
+    scale: 1.35;
+    opacity: 0;
+  }
+}

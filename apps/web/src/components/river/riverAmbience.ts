@@ -1,5 +1,6 @@
 import {
   cameraAt,
+  phoneShift,
   cross,
   norm,
   sub,
@@ -20,6 +21,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
     fw: number[] = [],
     rt: number[] = [],
     up: number[] = [],
+    shift = 0,
     focal = 1,
     reduced = false,
     mode: Light = 'day';
@@ -41,7 +43,10 @@ export function createAmbience(canvas: HTMLCanvasElement) {
     ];
   }
   function screen(p: number[]): [number, number] {
-    return [W * 0.5 + (p[0] * focal) / p[2], H * 0.5 - (p[1] * focal) / p[2]];
+    return [
+      W * 0.5 + (p[0] * focal) / p[2],
+      H * 0.5 - shift - (p[1] * focal) / p[2],
+    ];
   }
   let lastAmbience = -Infinity,
     lastAmbientProgress = -1,
@@ -78,20 +83,23 @@ export function createAmbience(canvas: HTMLCanvasElement) {
       // Soft refracted rays. Screen-space, intentionally illustrative.
       ac!.save();
       ac!.globalCompositeOperation = 'screen';
-      for (let i = 0; i < 5; i++) {
-        const x = W * (0.19 + i * 0.19 + 0.022 * Math.sin(t * 0.19 + i)),
-          w = W * (0.048 + 0.012 * (i % 2)),
-          bend = W * (-0.19 + 0.07 * i);
-        const g = ac!.createLinearGradient(0, 0, 0, H * 0.78);
-        g.addColorStop(0, 'rgba(225,248,216,' + 0.12 * fade + ')');
-        g.addColorStop(0.34, 'rgba(210,244,224,' + 0.065 * fade + ')');
+      for (let i = 0; i < 13; i++) {
+        const top = W * (0.3 + i * 0.056 + 0.008 * Math.sin(t * 0.19 + i)),
+          // Rays lean left on the left and stand up on the right.
+          bend = H * (-0.62 + i * 0.054) * (W < 640 ? 0.5 : 1),
+          w = Math.max(W, 640) * (0.006 + 0.007 * ((i * 5) % 4)),
+          end = H * (0.62 + 0.14 * ((i * 3) % 4)) * 0.8,
+          alpha = (0.14 + 0.06 * Math.sin(t * 0.31 + i * 2.1)) * fade;
+        const g = ac!.createLinearGradient(0, 0, 0, end);
+        g.addColorStop(0, 'rgba(236,255,214,' + alpha + ')');
+        g.addColorStop(0.45, 'rgba(210,248,224,' + alpha * 0.55 + ')');
         g.addColorStop(1, 'rgba(210,244,224,0)');
         ac!.fillStyle = g;
         ac!.beginPath();
-        ac!.moveTo(x - w * 0.35, -20);
-        ac!.lineTo(x + w * 0.35, -20);
-        ac!.lineTo(x + bend + w * 2.3, H * 0.82);
-        ac!.lineTo(x + bend - w * 2.3, H * 0.82);
+        ac!.moveTo(top - w, -4);
+        ac!.lineTo(top + w, -4);
+        ac!.lineTo(top + bend + w * 2.6, end);
+        ac!.lineTo(top + bend - w * 2.6, end);
         ac!.closePath();
         ac!.fill();
       }
@@ -115,30 +123,49 @@ export function createAmbience(canvas: HTMLCanvasElement) {
         ac!.stroke();
       }
       ac!.restore();
-      for (let i = 0; i < 15; i++) {
+      // Specks that drift with the water.
+      for (let i = 0; i < 70; i++) {
+        const x = W * ((i * 0.6180339 + t * 0.0022 * (1 + (i % 3))) % 1),
+          y =
+            H * (0.1 + 0.86 * ((i * 0.7548777) % 1)) +
+            Math.sin(t * 0.3 + i) * 5;
+        ac!.fillStyle =
+          'rgba(222,250,214,' + (0.22 + 0.13 * (i % 4)) * fade + ')';
+        ac!.beginPath();
+        ac!.arc(x, y, 0.8 + 0.4 * (i % 3), 0, TAU);
+        ac!.fill();
+      }
+      // Bubbles rise in a few loose columns, away from the middle.
+      for (let i = 0; i < 18; i++) {
         const u = (i * 0.137 + t * (0.014 + (i % 3) * 0.005)) % 1,
-          x =
-            W * (0.08 + (((i * 7) % 17) / 17) * 0.84) +
-            Math.sin(u * 8 + i) * W * 0.018,
-          y = H * (1.08 - u * 1.16),
-          r = (1 + (i % 4) * 0.62) * Math.min(1.4, W / 700);
-        ac!.strokeStyle = 'rgba(228,247,235,' + 0.19 * fade + ')';
-        ac!.lineWidth = 0.8;
+          column = (
+            W < 640 ? [0.05, 0.11, 0.9, 0.96] : [0.08, 0.3, 0.86, 0.945]
+          )[i % 4],
+          x = W * column + Math.sin(u * 8 + i) * W * 0.012,
+          y = H * (0.8 - u * 0.72),
+          r = 2 + (i % 4) * 1.1,
+          alpha = fade * Math.min(1, u * 6, (1 - u) * 4);
+        ac!.strokeStyle = 'rgba(228,250,240,' + 0.62 * alpha + ')';
+        ac!.lineWidth = 1;
         ac!.beginPath();
         ac!.arc(x, y, r, 0, TAU);
         ac!.stroke();
+        ac!.fillStyle = 'rgba(240,255,248,' + 0.7 * alpha + ')';
+        ac!.beginPath();
+        ac!.arc(x - r * 0.35, y - r * 0.35, r * 0.22, 0, TAU);
+        ac!.fill();
       }
     } else {
       // Subtle water-surface ripples placed along the actual river's edges.
       for (let i = 0; i < 16; i++) {
-        let x = -8 + i * 1.12,
+        const x = -8 + i * 1.12,
           lane = (i % 2 ? 1 : -1) * (0.68 + 0.12 * Math.sin(i)),
           z = riverCenter(x) + riverWidth(x) * lane;
-        let k = (i * 0.23 + t * 0.22) % 1,
+        const k = (i * 0.23 + t * 0.22) % 1,
           r = 0.045 + k * 0.17;
         const pts: [number, number][] = [];
         for (let j = 0; j <= 12; j++) {
-          let a = (j / 12) * Math.PI * 1.55,
+          const a = (j / 12) * Math.PI * 1.55,
             xx = x + Math.cos(a) * r,
             zz = z + Math.sin(a) * r * 0.62,
             p = point(xx, waterHeight(xx) + 0.036, zz);
@@ -154,7 +181,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
         ac!.lineWidth = 1;
         ac!.beginPath();
         ac!.moveTo(...pts[0]);
-        for (let p of pts.slice(1)) ac!.lineTo(...p);
+        for (const p of pts.slice(1)) ac!.lineTo(...p);
         ac!.stroke();
       }
     }
@@ -187,6 +214,7 @@ export function createAmbience(canvas: HTMLCanvasElement) {
       current = progress;
       mode = light;
       reduced = reduce;
+      shift = phoneShift(progress, W, H);
       setup(cameraAt(progress));
       drawAmbience(ms, t);
     },

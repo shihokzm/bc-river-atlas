@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   cameraAt,
+  phoneShift,
   createLandscape,
   fishMesh,
   paintSky,
@@ -9,6 +10,7 @@ import {
   waterHeight,
   type MeshData,
 } from './riverGeometry';
+import { paintUnderwater, underwaterFade } from './riverUnderwater';
 import type { createFishMotion } from './fishMotion';
 import type { Light } from './types';
 export function createRiverRenderer(
@@ -71,14 +73,38 @@ export function createRiverRenderer(
   );
   water.renderOrder = 2;
   scene.add(water);
+  // The underwater picture fills the screen, in front of the land and behind the fish.
+  const pictureCanvas = canvas.ownerDocument.createElement('canvas');
+  const picture = new THREE.CanvasTexture(pictureCanvas);
+  picture.colorSpace = THREE.SRGBColorSpace;
+  const backdrop = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({
+      uniforms: { map: { value: picture }, opacity: { value: 0 } },
+      vertexShader:
+        'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader:
+        'uniform sampler2D map; uniform float opacity; varying vec2 vUv; void main() { gl_FragColor = vec4(texture2D(map, vUv).rgb, opacity);\n#include <colorspace_fragment>\n}',
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+    }),
+  );
+  backdrop.frustumCulled = false;
+  backdrop.renderOrder = 4;
+  scene.add(backdrop);
+  let pictureKey = '';
   const fishes = Array.from({ length: fishVariants.length }, (_, i) => {
     const f = new THREE.Mesh(
       toGeometry(fishMesh(fishVariants[i])),
       new THREE.MeshBasicMaterial({
         vertexColors: true,
         side: THREE.DoubleSide,
+        // Draws after the backdrop.
+        transparent: true,
       }),
     );
+    f.renderOrder = 5;
     f.geometry.userData.base = f.geometry.attributes.position.array.slice();
     f.userData.variant = fishVariants[i];
     f.frustumCulled = false;
@@ -99,7 +125,11 @@ export function createRiverRenderer(
   flow.frustumCulled = false;
   flow.renderOrder = 3;
   scene.add(flow);
+  let W = 1,
+    H = 1;
   function resize(w: number, h: number) {
+    W = w;
+    H = h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -109,7 +139,8 @@ export function createRiverRenderer(
     camera.position.set(k.eye[0], k.eye[1], k.eye[2]);
     camera.lookAt(k.look[0], k.look[1], k.look[2]);
     camera.fov = k.fov;
-    camera.updateProjectionMatrix();
+    // This also updates the projection matrix.
+    camera.setViewOffset(W, H, 0, phoneShift(progress, W, H), W, H);
     water.material.opacity = k.waterOpacity;
     const key = [
       light,
@@ -133,7 +164,7 @@ export function createRiverRenderer(
       skyTexture.needsUpdate = true;
       fog.color.set(
         k.underwater > 0.5
-          ? '#569eab'
+          ? '#3f9fa6'
           : light === 'day'
             ? '#bbd7d6'
             : light === 'dawn'
@@ -141,11 +172,26 @@ export function createRiverRenderer(
               : '#52718a',
       );
       fog.near = k.underwater > 0.5 ? 3 : 10;
-      fog.far = k.underwater > 0.5 ? 23 : 40;
+      fog.far = k.underwater > 0.5 ? 13 : 40;
     }
-    flow.visible = k.underwater < 0.8;
+    const fade = underwaterFade(k.underwater);
+    backdrop.visible = fade > 0;
+    backdrop.material.uniforms.opacity.value = fade;
+    land.visible = water.visible = flow.visible = fade < 1;
+    if (backdrop.visible && pictureKey !== `${W}:${H}`) {
+      pictureKey = `${W}:${H}`;
+      const ratio = renderer.getPixelRatio();
+      pictureCanvas.width = Math.round(W * ratio);
+      pictureCanvas.height = Math.round(H * ratio);
+      const c = pictureCanvas.getContext('2d')!;
+      c.scale(ratio, ratio);
+      paintUnderwater(c, W, H);
+      // A texture cannot change size, so upload a new one.
+      picture.dispose();
+      picture.needsUpdate = true;
+    }
     for (let i = 0; i < fishes.length; i++) {
-      let f = fishes[i],
+      const f = fishes[i],
         p = fishPose(i, t, progress),
         variant = p.variant ?? fishVariants[i];
       if (f.userData.variant !== variant) {
@@ -158,10 +204,10 @@ export function createRiverRenderer(
       f.position.set(p.x, p.y, p.z);
       f.rotation.y = -p.yaw;
       f.scale.setScalar(p.scale);
-      let a = f.geometry.attributes.position,
+      const a = f.geometry.attributes.position,
         b = f.geometry.userData.base;
       for (let j = 0; j < a.array.length; j += 3) {
-        let x = b[j];
+        const x = b[j];
         a.array[j + 2] =
           b[j + 2] +
           (p.tailAmplitude ?? 0.12) *
@@ -171,7 +217,7 @@ export function createRiverRenderer(
       a.needsUpdate = true;
     }
     for (let i = 0; i < 80; i++) {
-      let x = -12 + ((i / 80 + t * 0.028) % 1) * 29,
+      const x = -12 + ((i / 80 + t * 0.028) % 1) * 29,
         lane = Math.sin(i * 12.989) * 0.77,
         xx = x + 0.12 + 0.12 * (i % 3);
       flowPositions.set(
@@ -206,6 +252,7 @@ export function createRiverRenderer(
       }
     });
     skyTexture.dispose();
+    picture.dispose();
     scene.background = null;
     scene.clear();
     renderer.dispose();

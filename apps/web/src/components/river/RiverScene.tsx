@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRiverRenderer } from './riverRenderer';
 import { createRiverFallback } from './riverFallback';
+import { underwaterFade } from './riverUnderwater';
 import { createAmbience } from './riverAmbience';
 import { createFishMotion } from './fishMotion';
 import {
@@ -69,8 +70,10 @@ export function RiverScene(props: RiverSceneProps) {
         fb.hidden = false;
         fc.hidden = false;
       } catch {
-        setError('River rendering is unavailable.');
-        return;
+        const timer = setTimeout(() =>
+          setError('River rendering is unavailable.'),
+        );
+        return () => clearTimeout(timer);
       }
     }
     const atmosphere = createAmbience(ac);
@@ -89,14 +92,20 @@ export function RiverScene(props: RiverSceneProps) {
       landmarks.forEach((a, i) => {
         const e = pins.current[i];
         if (!e) return;
+        const names = latest.current.landmarkNames,
+          name = names[a.id];
         const p = renderer.project([a.x, a.y, a.z]),
           visibility = 1 - smooth(0.72, 0.8, current);
         const inside =
           p[2] && p[0] > 65 && p[0] < W - 65 && p[1] > 70 && p[1] < H - 100;
-        e.hidden = !(visibility > 0.001 && inside);
+        // A phone only has room for one: the lake, or else the river.
+        const shown =
+          name !== undefined &&
+          (W >= 640 || a.id === (names.lake ? 'lake' : 'river'));
+        e.hidden = !(visibility > 0.001 && inside && shown);
         e.style.opacity = String(visibility);
         if (e.hidden) return;
-        const w = e.offsetWidth || a.name.length * 7 + 25,
+        const w = e.offsetWidth || name!.length * 7 + 25,
           h = e.offsetHeight || 28;
         const offsets = [
           [0, -16],
@@ -168,7 +177,11 @@ export function RiverScene(props: RiverSceneProps) {
         positionPins(current);
         atmosphere.render(current, ms, seconds, light, reducedMotion);
         if (tint.current)
-          tint.current.style.opacity = String(cameraAt(current).underwater);
+          // Only while the water closes in. The picture has its own colours.
+          tint.current.style.opacity = String(
+            cameraAt(current).underwater *
+              (1 - underwaterFade(cameraAt(current).underwater)),
+          );
         lastDraw = ms;
       },
     });
@@ -227,7 +240,8 @@ export function RiverScene(props: RiverSceneProps) {
       <canvas
         ref={canvas}
         className={styles.canvas}
-        aria-label="Illustrative Cowichan River watershed"
+        role="img"
+        aria-label={`Illustrative ${props.landmarkNames.river ?? 'river'} watershed`}
       />
       <canvas
         ref={fallback}
@@ -250,16 +264,14 @@ export function RiverScene(props: RiverSceneProps) {
           disabled={!props.onLandmarkSelect}
           onClick={() => props.onLandmarkSelect?.(a.id)}
         >
-          {a.name}
+          {props.landmarkNames[a.id]}
         </button>
       ))}
+      <div className={styles.shade} aria-hidden="true" />
       <div className={styles.disclaimer}>
-        <span>Illustrative watershed · Not to scale</span>
-        {underwater && (
-          <span>
-            Illustrative fish · not an observation or population count
-          </span>
-        )}
+        {underwater
+          ? 'Illustrated fish · Not a live count'
+          : 'Illustrative watershed · Not to scale'}
       </div>
       {error && (
         <p className={styles.status} role="alert">

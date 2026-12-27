@@ -12,8 +12,11 @@ if (!url) {
 
 export async function fetchLatest(
   stationNumber: string,
+  signal?: AbortSignal,
 ): Promise<LatestObservation | null> {
-  const response = await fetch(`${url}/stations/${stationNumber}/latest`);
+  const response = await fetch(`${url}/stations/${stationNumber}/latest`, {
+    signal,
+  });
 
   if (response.status === 404) {
     return null;
@@ -26,8 +29,11 @@ export async function fetchLatest(
 
 export async function fetchRange(
   stationNumber: string,
+  signal?: AbortSignal,
 ): Promise<ObservationRange> {
-  const response = await fetch(`${url}/stations/${stationNumber}/range`);
+  const response = await fetch(`${url}/stations/${stationNumber}/range`, {
+    signal,
+  });
   if (!response.ok) {
     throw new Error('Failed to fetch range data:' + response.status);
   } else {
@@ -37,8 +43,11 @@ export async function fetchRange(
 
 export async function fetchSpecies(
   stationNumber: string,
+  signal?: AbortSignal,
 ): Promise<StationSpecies> {
-  const response = await fetch(`${url}/stations/${stationNumber}/species`);
+  const response = await fetch(`${url}/stations/${stationNumber}/species`, {
+    signal,
+  });
   if (!response.ok) {
     throw new Error('Failed to fetch species data:' + response.status);
   } else {

@@ -1,0 +1,8 @@
+<svg font-family="Figtree, Arial, sans-serif" font-weight="600" viewBox="0 0 330 83" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#10302f" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+ <g transform="translate(6 14)" stroke-width="1.9">
+ <path d="M25 30C47 24 59 10 82 19Q97 23 112 32l-5 5Q96 43 75 45c-20 1-32-7-50-9L5 46l8-13-9-14z"/>
+ <path d="M52 20l-3-9 8 1 12 5M34 27l-4-5 7 1 4 2M46 40l-6 7 11-5m13 3-6 7 12-7M83 20q10 12-1 24M80 35l-14 5 6-6m29 1h9"/>
+ <circle fill="#10302f" cx="97" cy="30" r="1.45" stroke="none"/>
+ </g>
+ <g stroke="none"><text fill="#10302F" x="138" y="23" font-size="11" letter-spacing="1.4">EXAMPLE</text><text fill="#10302F" x="138" y="46" font-size="17">Sockeye salmon</text>
+ <text fill="#10302F" x="138" y="66" font-size="14" style="font-weight:550">Last recorded in 2015</text></g></svg>
