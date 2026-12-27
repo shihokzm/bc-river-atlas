@@ -6,7 +6,7 @@
 -- 2026-12-14  species_records: add latest_counted_year integer
 -- 2026-12-26  ingest_runs: add station_number (older rows were all 08HA011).
 --             stations: add 08HB034, 08HB002 and 08GA031.
---             NOT APPLIED YET. Run supabase/2026-12-26-add-three-rivers.sql
+--             See supabase/2026-12-26-add-three-rivers.sql
 --
 -- To change the database: run the change in the Supabase SQL editor,
 -- update the create table below, and add a line to this change log.
