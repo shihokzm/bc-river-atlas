@@ -300,4 +300,11 @@ Do not use this app for navigation or safety decisions.
 
 The full credits are in the app, under "Sources and licences".
 
-AI tools were used to assist with design exploration and software development.
+
+## My role
+
+This is a solo project. I was responsible for the concept, UX and visual design,
+data pipeline, API, database, front end, and testing.
+
+I used AI tools(Claude Code and Claude Design) for [CSS styling] and worked with them on [connecting the front end to the API].
+I reviewed the code and made the final design and technical decisions.
