@@ -303,8 +303,6 @@ The full credits are in the app, under "Sources and licences".
 
 ## My role
 
-This is a solo project. I was responsible for the concept, UX and visual design,
-data pipeline, API, database, front end, and testing.
+This is a solo project. I was responsible for the concept, UX and visual design, data pipeline, API, database, front end, and testing.
 
-I used AI tools(Claude Code and Claude Design) for [CSS styling] and worked with them on [connecting the front end to the API].
-I reviewed the code and made the final design and technical decisions.
+I used Claude Design to explore visual ideas and Claude Code to help with CSS styling and connecting the front end to the API. I reviewed the code and made the final design and technical decisions.
