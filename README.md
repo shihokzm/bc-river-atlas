@@ -300,7 +300,6 @@ Do not use this app for navigation or safety decisions.
 
 The full credits are in the app, under "Sources and licences".
 
-
 ## My role
 
 This is a solo project. I was responsible for the concept, UX and visual design, data pipeline, API, database, front end, and testing.
